@@ -1,0 +1,87 @@
+# .NET: derleme, paketleme ve test ciktisi
+[Bb]in/
+[Oo]bj/
+/artifacts/
+/publish/
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+*.trx
+*.nupkg
+*.snupkg
+*.log
+
+# Visual Studio, Rider ve Visual Studio Code yerel ayarlari
+.vs/
+.idea/
+.vscode/
+.history/
+*.code-workspace
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+Icon?
+
+# Ogretici belgeler ve PDF'ler: commit/push kapsaminda OLMAMALI
+/exports/
+*.[pP][dD][fF]
+
+# Yalnizca yerelde kullanilan gelistirme talimatlari ve araclari
+/AGENTS.md
+/scripts/create_tutorial_pdf.py
+/scripts/requirements-pdf.txt
+/scripts/verify_git_safety.py
+
+# Yerel gizli bilgiler; yalnizca sahte degerli ornekler paylasilabilir
+.env
+.env.*
+!.env.example
+!.env.sample
+secrets.json
+secrets.*.json
+appsettings.*.json
+*.local.json
+*.local.config
+*.pfx
+*.p12
+*.pem
+*.key
+*.pubxml
+*.pubxml.user
+.secrets/
+.credentials/
+credentials.json
+service-account*.json
+NuGet.Config
+nuget.config
+
+# Yerel veritabanlari ve yedekler
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.mdf
+*.ldf
+*.bak
+*.dump
+
+# PDF araclarinin sanal ortami ve gecici dosyalari
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+/tmp/
