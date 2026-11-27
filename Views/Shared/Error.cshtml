@@ -1,0 +1,16 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Bir hata oluştu";
+}
+<section class="sample-section">
+    <div class="container">
+        <p class="eyebrow">İŞLEM TAMAMLANAMADI</p>
+        <h1>Beklenmeyen bir hata oluştu.</h1>
+        <p>Lütfen daha sonra tekrar deneyin veya ana sayfaya dönün.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p>İstek numarası: <code>@Model.RequestId</code></p>
+        }
+        <a class="btn btn-clinic" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+    </div>
+</section>

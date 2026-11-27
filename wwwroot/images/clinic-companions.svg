@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="380" viewBox="0 0 560 380" fill="none">
+  <title>Bir köpek ve kedi</title>
+  <ellipse cx="280" cy="334" rx="205" ry="18" fill="#D4DFC9"/>
+  <circle cx="275" cy="183" r="145" fill="#F7F4DE"/>
+  <path d="M88 78v20m-10-10h20M460 246v16m-8-8h16" stroke="#9CB28A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="453" cy="96" r="5" fill="#B2C397"/>
+  <circle cx="105" cy="256" r="4" fill="#B2C397"/>
+  <g stroke="#315443" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M126 323c1-73 34-111 85-111s83 38 84 111" fill="#D8AC78"/>
+    <path d="M156 235c-37 26-77 5-70-49 3-29 18-71 45-69 20 2 33 36 33 64" fill="#B58A5E"/>
+    <path d="M256 235c38 26 77 5 70-49-3-29-18-71-45-69-20 2-33 36-33 64" fill="#B58A5E"/>
+    <path d="M128 174c0-52 30-85 78-85s78 33 78 85v40c0 50-31 85-78 85s-78-35-78-85z" fill="#E9C89D"/>
+    <path d="M168 265c0-23 16-43 38-43s38 20 38 43" fill="#F6E7CF" stroke="none"/>
+    <path d="M165 188v8m82-8v8" stroke-width="8"/>
+    <path d="M193 226q13-10 26 0l-13 12z" fill="#315443"/>
+    <path d="M206 239v12m-17 2q17 14 34 0"/>
+    <path d="M153 304q53 25 106 0" stroke="#668B6A" stroke-width="14"/>
+    <circle cx="206" cy="319" r="10" fill="#EEDC98" stroke-width="3"/>
+    <path d="M312 324c1-64 21-92 60-92s61 28 62 92" fill="#FBF9EF"/>
+    <path d="M310 192l-2-65 49 31m24-1 49-30-1 65" fill="#FBF9EF"/>
+    <path d="M321 168v-20l19 17m63 0 15-17v22" stroke="#D6A08F" stroke-width="7"/>
+    <path d="M302 219c0-41 28-65 69-65s69 24 69 65v25c0 40-29 68-69 68s-69-28-69-68z" fill="#FBF9EF"/>
+    <path d="M338 220v5m67-5v5" stroke-width="7"/>
+    <path d="M364 248l7 6 7-6" fill="#CE9D87" stroke="#CE9D87"/>
+    <path d="M371 256v9m-12 0q12 10 24 0" stroke-width="4"/>
+    <path d="m324 249-24-4m25 16-24 5m116-17 24-4m-25 16 24 5" stroke-width="3"/>
+    <path d="M331 308q40 16 79 0" stroke="#77977C" stroke-width="9"/>
+  </g>
+</svg>

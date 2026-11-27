@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Vetsystem veteriner kliniği randevu ve hasta takip projesinin ilk tanıtım sürümü." />
+    <title>@ViewData["Title"] - Vetsystem</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-md" aria-label="Ana menü">
+            <div class="container">
+                <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
+                    <img src="~/favicon.svg" width="36" height="36" alt="" />
+                    <span>Vetsystem<span class="brand-dot">.</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#anaMenu" aria-controls="anaMenu"
+                        aria-expanded="false" aria-label="Menüyü aç veya kapat">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav ms-auto align-items-md-center gap-md-3">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="randevular">Randevular</a></li>
+                        <li class="nav-item ms-md-2"><a class="btn btn-outline-clinic btn-sm" asp-controller="Klinik" asp-action="Ornek">Örnek kayıtlar <span aria-hidden="true">↗</span></a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="ana-icerik" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span class="footer-brand">Vetsystem<span class="brand-dot">.</span></span>
+            <span>Veteriner kliniği yönetimine küçük bir başlangıç.</span>
+            <span class="footer-status"><span class="status-dot" aria-hidden="true"></span> Geliştirme sürümü</span>
+        </div>
+    </footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
