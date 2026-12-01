@@ -1,0 +1,25 @@
+@model Vetsystem.Models.InputModels.HayvanSahibiInputModel
+<div asp-validation-summary="All" class="text-danger validation-summary" role="alert"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" autocomplete="given-name" maxlength="80" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" autocomplete="family-name" maxlength="80" />
+        <span asp-validation-for="Soyad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" type="tel" class="form-control" autocomplete="tel" maxlength="20" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Eposta" class="form-label"></label>
+        <input asp-for="Eposta" type="email" class="form-control" autocomplete="email" maxlength="254" />
+        <span asp-validation-for="Eposta" class="text-danger"></span>
+        <div class="form-text">İsteğe bağlı.</div>
+    </div>
+</div>

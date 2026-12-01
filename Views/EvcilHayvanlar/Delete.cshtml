@@ -1,0 +1,16 @@
+@model Vetsystem.Models.Entities.EvcilHayvan
+@{ ViewData["Title"] = "Evcil hayvanı sil"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" />
+    <p class="eyebrow">Silme onayı</p><h1>Evcil hayvanı sil</h1>
+    <div class="record-card record-form">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <h2 class="h4">@Model.Ad · @Model.Tur</h2>
+        <p>Sahibi: @Model.HayvanSahibi.Ad @Model.HayvanSahibi.Soyad</p>
+        <p>Hayvan kaydı silinecek; sahip kaydı korunacak. Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-3 flex-wrap">
+            <button type="submit" class="btn btn-danger">Evet, hayvanı sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç</a>
+        </form>
+    </div>
+</div></section>

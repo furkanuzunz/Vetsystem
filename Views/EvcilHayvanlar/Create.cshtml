@@ -1,0 +1,15 @@
+@model EvcilHayvanFormViewModel
+@{ ViewData["Title"] = "Yeni evcil hayvan"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" />
+    <p class="eyebrow">Yeni kayıt</p><h1>Evcil hayvan ekle</h1>
+    <p class="text-muted">Hayvanı veritabanında kayıtlı bir sahiple ilişkilendirin.</p>
+    <form asp-action="Create" method="post" class="record-card record-form">
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+            <button type="submit" class="btn btn-clinic" disabled="@(Model.Sahipler.Count == 0)">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a>
+        </div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,18 @@
+@model Vetsystem.Models.Entities.EvcilHayvan
+@{ ViewData["Title"] = "Evcil hayvan detayı"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" />
+    <p class="eyebrow">Evcil hayvan</p><h1>@Model.Ad</h1>
+    <dl class="record-card record-details">
+        <dt>Tür</dt><dd>@Model.Tur</dd>
+        <dt>Irk</dt><dd>@(Model.Irk ?? "Belirtilmedi")</dd>
+        <dt>Doğum tarihi</dt><dd>@(Model.DogumTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</dd>
+        <dt>Kilo</dt><dd>@Model.Kilo.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) kg</dd>
+        <dt>Hayvan sahibi</dt><dd><a asp-controller="HayvanSahipleri" asp-action="Details" asp-route-id="@Model.HayvanSahibiId">@Model.HayvanSahibi.Ad @Model.HayvanSahibi.Soyad</a></dd>
+    </dl>
+    <div class="d-flex gap-3 flex-wrap mt-4">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-clinic">Listeye dön</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+    </div>
+</div></section>

@@ -8,7 +8,7 @@
 
 ## Proje açıklaması
 
-Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. MVC ana sayfası ve örnek hasta görünümünün ardından, hayvan sahibi ve evcil hayvan kayıtları için SQLite veritabanı altyapısını hazırladım.
+Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Şu anda hayvan sahibi ve evcil hayvan kayıtları SQLite üzerinde eklenebiliyor, listelenebiliyor, düzenlenebiliyor ve silinebiliyor. Randevu ve muayene modülleri henüz geliştirilmedi.
 
 ## Geliştirme durumu
 
@@ -22,12 +22,19 @@ Tamamlananlar:
 - EF Core ile hayvan sahibi ve evcil hayvan entity sınıfları ve bire-çok ilişkisi oluşturuldu.
 - `ApplicationDbContext`, alan doğrulamaları ve ilk migration hazırlandı.
 - SQLite veritabanı migration ile oluşturuldu; veritabanı ve ilişki kontrolleri otomatik testlerle doğrulandı.
+- Hayvan sahibi ve evcil hayvan için liste, detay, ekleme, düzenleme ve silme onayı ekranları hazırlandı.
+- Sahip listesi ad, soyad veya telefonla; hayvan listesi ad, tür veya sahip adıyla filtrelenebiliyor.
+- Hayvan formunda veritabanındaki sahipler seçiliyor. Hayvanı bulunan sahibin silinmesi engelleniyor; hayvan başka bir sahibe aktarılabiliyor.
+- Formlarda input ViewModel, istemci/sunucu doğrulaması, antiforgery ve başarılı işlemden sonra yönlendirme kullanılıyor.
+- Veri işlemleri, ileride API ve MCP tarafından da kullanılabilecek `IKlinikKayitService` / `KlinikKayitService` katmanına taşındı.
 
-Örnek sayfadaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Kalıcı kayıt altyapısı hazırdır; uygulamada veri ekleme, düzenleme veya silme ekranları henüz yoktur. Yerel veritabanına gerçek hasta veya hayvan sahibi kaydı eklenmedi.
+`/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Gerçek veritabanı ekranları `/HayvanSahipleri` ve `/EvcilHayvanlar` adreslerindedir. Denemelerde yalnızca kurgusal kayıtlar kullanıldı.
+
+Kullanıcı girişi ve roller henüz yoktur. CRUD Controller'ları ortak bir filtreyle yalnızca `Development` ortamında açılır; diğer ortamlarda geçerli CRUD rotaları HTTP 404 döndürür. Bu bir kullanıcı yetkilendirme sistemi değildir. Şimdilik uygulama yalnızca yerel geliştirme ve test için kullanılmalıdır.
 
 Planlananlar:
 
-- Hayvan sahibi, hasta ve muayene kayıtlarının yönetimi.
+- Klinik ve hizmet yönetimi; aşı ve muayene geçmişi.
 - Randevu oluşturma, güncelleme, iptal etme ve çakışma kontrolü.
 - Veteriner bilgileri ve çalışma takvimi.
 - Kullanıcı girişi ve rollere göre yetkilendirme.
@@ -55,6 +62,12 @@ Ana sayfa: http://localhost:5080
 
 Örnek hasta sayfası: http://localhost:5080/Klinik/Ornek
 
+Hayvan sahipleri: http://localhost:5080/HayvanSahipleri
+
+Evcil hayvanlar: http://localhost:5080/EvcilHayvanlar
+
+CRUD denemesinde önce bir sahip, ardından bu sahibe bağlı bir hayvan oluşturulur. Her iki bölümde de liste üzerindeki bağlantılardan detay, düzenleme ve silme onayı ekranlarına ulaşılır. GET isteği kayıt silmez; silme ancak onay formunun POST isteğiyle yapılır.
+
 Uygulamayı durdurmak için terminalde `Ctrl+C` kullanılır. `http` profili geliştirme ortamında çalışır. Farklı port gerekirse son komuta `--urls http://localhost:5081` eklenebilir.
 
 macOS'ta SDK kullanıcı dizinindeki `.dotnet` klasörüne kuruluysa, aynı terminalde önce şu ayarlar yapılabilir:
@@ -78,6 +91,8 @@ dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj
 ```
 
 `migrations add`, model değişikliğini C# kaynak dosyalarına dönüştürür. `database update`, bu dosyalardaki uygulanmamış değişiklikleri veritabanına işler. Uygulama başlangıcında otomatik migration çalıştırılmaz. Komutlar proje kökünden çalıştırılır; bağlantı `appsettings.json` içindeki `DefaultConnection` ayarından okunur. `vetsystem.db` yerel olarak oluşur, depoya eklenmez. Migration kaynakları ise paylaşılır.
+
+CRUD aşamasında tablo yapısı değişmediği için yeni migration gerekmedi; mevcut `InitialCreate` kullanılmaya devam ediyor.
 
 Global EF aracının sürümü değiştirilmedi. Yerel sürüm `dotnet tool run dotnet-ef --version` ile kontrol edilebilir; gerekirse EF komutları `dotnet tool run dotnet-ef -- migrations list --project Vetsystem.csproj` biçiminde açıkça yerel araçla çalıştırılabilir.
 
@@ -103,7 +118,13 @@ Bir sahibin sıfır veya daha fazla evcil hayvanı olabilir. Her evcil hayvanın
 
 Ad, soyad, telefon ve hayvan türü zorunludur. E-posta, ırk ve doğum tarihi bilinmiyorsa boş bırakılabilir. Ad/soyad ve ırk en fazla 80, tür 50, telefon 20, e-posta 254 karakterdir. Doğum tarihi gelecekte olamaz. Kilo 0,01–1000 kg aralığındadır ve SQLite `REAL` türünde tutulur; doğum tarihi C# tarafında `DateOnly?`, SQLite tarafında `TEXT` türündedir.
 
-Data Annotations ve `IValidatableObject`, uygulama doğrulaması içindir; EF Core `SaveChanges` bunları kendiliğinden çalıştırmaz. Gelecek kayıt ekranlarında sunucu tarafında doğrulama yapılacak. SQLite'ta uzunluk bilgisi tek başına karakter sınırını zorlamaz. Veritabanı tarafında PK, FK, zorunlu sütunlar ve kilo için ayrıca `CHECK` kuralı bulunur.
+Data Annotations ve `IValidatableObject`, uygulama doğrulaması içindir; EF Core `SaveChanges` bunları kendiliğinden çalıştırmaz. Form ViewModel'leri MVC tarafından doğrulanır; servis katmanı da kendisine gelen girdileri kayıttan önce doğrular. Böylece gelecekte MVC dışından çağrıldığında da iş kuralları korunur. SQLite'ta uzunluk bilgisi tek başına karakter sınırını zorlamaz. Veritabanı tarafında PK, FK, zorunlu sütunlar ve kilo için ayrıca `CHECK` kuralı bulunur.
+
+## CRUD istek akışı
+
+Controller form verisini entity yerine input ViewModel olarak alır ve `ModelState` sonucunu kontrol eder. Servis, kaydı veya seçilen sahibi bulur, kuralları denetler ve izin verilen alanları entity'ye aktarır. `ApplicationDbContext.SaveChangesAsync` değişikliği SQLite'a yazar. Başarılı POST, detay veya liste sayfasına yönlendirilir; doğrulama hatasında form ve Türkçe hata mesajları tekrar gösterilir. Bulunamayan kayıtlar HTTP 404 döndürür.
+
+Liste sorguları LINQ ile hazırlanıp EF Core tarafından SQL'e çevrilir. Okuma sorgularında `AsNoTracking`, ilişkili kayıtları getirmek için `Include` kullanılır. Veritabanı çağrıları `async/await` ile beklenir. Formlarda istemci doğrulaması için proje içindeki jQuery Validation dosyaları da kullanılır; sunucu doğrulaması her durumda uygulanır.
 
 ### Gelecekte Identity bağlantısı
 
@@ -111,7 +132,7 @@ Hayvan sahibi, klinikte takip edilen kişiyi temsil eder; giriş hesabı değild
 
 ## Ekran görüntüleri
 
-Ana sayfa ve örnek hasta sayfası çalışıyor. Henüz ekran görüntüsü eklenmedi; uygulamadan alınan gerçek görüntüler daha sonra bu bölüme eklenecek.
+Ana sayfa, örnek hasta sayfası ve CRUD ekranları çalışıyor. Henüz ekran görüntüsü eklenmedi; uygulamadan alınan gerçek görüntüler daha sonra bu bölüme eklenecek.
 
 ## REST API
 
@@ -127,8 +148,10 @@ Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların gör
 - `/`, `/Home/Index` ve `/Klinik/Ornek` istekleri HTTP 200 döndürüyor.
 - Ana sayfadaki bağlantılar ve yerel CSS, JavaScript, SVG dosyaları HTTP üzerinden kontrol edildi.
 - Tanımlanmayan bir sayfa adresi HTTP 404 döndürüyor.
-- `tests/Vetsystem.Tests` projesindeki 6 xUnit testi başarılı. Testler gerçek SQLite sağlayıcısını bellek içinde kullanır; yerel veritabanını açmaz veya silmez.
-- Testler migration, kayıtların yeniden okunması, LINQ ile bire-çok ilişki, geçersiz FK, silme kısıtı, kilo kısıtı ve alan doğrulamasını kapsar.
+- `tests/Vetsystem.Tests` projesindeki 35 xUnit testi başarılı. Önceki 6 test korundu. Veritabanı testleri gerçek SQLite sağlayıcısını bellek içinde kullanır; yerel veritabanını açmaz veya silmez.
+- Testler migration, sahip/hayvan CRUD, sahip değiştirme, LINQ filtreleri, geçersiz FK, silme kısıtı, gelecekteki doğum tarihi, kilo sınırları ve alan doğrulamasını kapsar. Ortam filtresi ve POST action'larının antiforgery koruması ayrıca test edilir.
+- Ayrı bir deneme veritabanında 80 Development HTTP kontrolü geçti: ekranlar, gerçek POST işlemleri, hatalı girdiler, 404, antiforgery, izin verilmeyen ek form alanları ve yönlendirmeler doğrulandı.
+- Yerel HTTPS üzerinden 22 Production kontrolü geçti. CRUD GET/POST action'ları HTTP 404, tanımlanmayan HTTP metotları 405 döndürüyor; ana sayfa ve örnek sayfa 200 dönüyor. Bu kontroller public sunucuya dağıtım içermez.
 - İlk migration uygulandı; bekleyen migration veya model değişikliği yok. Gerçek veritabanında tablo, FK ve bütünlük kontrolleri başarılı.
 
 Testleri çalıştırmak için:
@@ -140,4 +163,4 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 
 ## Sonraki adım
 
-Hayvan sahibi ve evcil hayvan ekleme/listeleme ekranlarını, sunucu doğrulaması ve veritabanı bağlantısıyla geliştirmek.
+Klinik ve hizmet yönetimi: klinik bilgileri, hizmet adları ve süreleri için veri modeli ve yönetim ekranlarını geliştirmek. Identity ve rol tabanlı erişim ayrı bir sonraki aşamada ele alınacak.

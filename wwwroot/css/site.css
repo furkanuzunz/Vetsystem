@@ -6,6 +6,35 @@
   --clinic-paper: #fbfcf8;
 }
 
+/* Kalıcı klinik kayıtları */
+.records-section { padding: 3rem 0 5rem; min-height: 65vh; }
+.records-heading { display: flex; justify-content: space-between;
+  align-items: center; gap: 1.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.records-section h1 { font-size: clamp(1.9rem, 4vw, 2.75rem);
+  font-weight: 750; letter-spacing: -.05em; }
+.local-notice { color: var(--clinic-muted); font-size: .85rem;
+  border-left: 3px solid #9bbf86; padding: .4rem .8rem; }
+.record-card { background: #fff; border: 1px solid var(--clinic-border);
+  border-radius: 1rem; }
+.record-form, .record-details, .empty-state { padding: clamp(1.25rem, 4vw, 2rem); }
+.form-container { max-width: 860px; }
+.record-details dt { color: var(--clinic-muted); font-size: .85rem;
+  margin-top: 1rem; }
+.record-details dt:first-child { margin-top: 0; }
+.record-details dd { overflow-wrap: anywhere; margin-bottom: 0; }
+.record-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.record-actions a { white-space: nowrap; }
+.record-card .table th { background: #f0f5ed; color: var(--clinic-ink); }
+.record-card .table td, .record-card .table th { padding: 1rem; }
+.search-form .form-control { flex: 1 1 220px; width: auto; }
+.form-control:focus, .form-select:focus { border-color: var(--clinic-green);
+  box-shadow: 0 0 0 .2rem #25645320; }
+.input-validation-error { border-color: #b02a37; }
+.field-validation-error { display: block; margin-top: .25rem; font-size: .875rem; }
+.validation-summary-errors { border-left: 3px solid #b02a37;
+  padding: .25rem .75rem; margin-bottom: 1.25rem; }
+.validation-summary-valid, .field-validation-valid { display: none; }
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;

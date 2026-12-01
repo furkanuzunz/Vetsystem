@@ -1,0 +1,22 @@
+@model Vetsystem.Models.Entities.HayvanSahibi
+@{ ViewData["Title"] = "Hayvan sahibini sil"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" />
+    <p class="eyebrow">Silme onayı</p><h1>Hayvan sahibini sil</h1>
+    <div class="record-card record-form">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <h2 class="h4">@Model.Ad @Model.Soyad</h2><p>@Model.Telefon</p>
+        @if (Model.EvcilHayvanlar.Count > 0)
+        {
+            <div class="alert alert-warning" role="alert">Bu sahibin @Model.EvcilHayvanlar.Count hayvanı var. Önce hayvanları başka bir sahibe aktarın veya hayvan kayıtlarını kaldırın. Sahip şu anda silinemez.</div>
+        }
+        else
+        {
+            <p>Bu kaydı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mb-3">
+                <button type="submit" class="btn btn-danger">Evet, sahibi sil</button>
+            </form>
+        }
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç ve kayda dön</a>
+    </div>
+</div></section>

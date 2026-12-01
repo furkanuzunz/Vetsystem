@@ -1,0 +1,44 @@
+@model EvcilHayvanFormViewModel
+<div asp-validation-summary="All" class="text-danger validation-summary" role="alert"></div>
+@if (Model.Sahipler.Count == 0)
+{
+    <div class="alert alert-warning" role="alert">Hayvan kaydetmek için önce bir sahip ekleyin.
+        <a asp-controller="HayvanSahipleri" asp-action="Create">Hayvan sahibi ekle</a></div>
+}
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" maxlength="80" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Tur" class="form-label"></label>
+        <input asp-for="Tur" class="form-control" maxlength="50" placeholder="Örnek: Kedi" />
+        <span asp-validation-for="Tur" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" maxlength="80" />
+        <span asp-validation-for="Irk" class="text-danger"></span>
+        <div class="form-text">Bilinmiyorsa boş bırakılabilir.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="DogumTarihi" class="text-danger"></span>
+        <div class="form-text">Bilinmiyorsa boş bırakılabilir.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Kilo" class="form-label"></label>
+        <input asp-for="Kilo" type="number" class="form-control" step="any" min="0.01" max="1000" />
+        <span asp-validation-for="Kilo" class="text-danger"></span>
+        <div class="form-text">0,01 ile 1000 kg arasında.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="HayvanSahibiId" class="form-label"></label>
+        <select asp-for="HayvanSahibiId" asp-items="Model.Sahipler" class="form-select">
+            <option value="">Sahip seçin</option>
+        </select>
+        <span asp-validation-for="HayvanSahibiId" class="text-danger"></span>
+    </div>
+</div>
