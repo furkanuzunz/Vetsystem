@@ -1,0 +1,27 @@
+@model Vetsystem.Models.InputModels.KlinikInputModel
+@{ ViewData["Title"] = "Klinik bilgilerini düzenle"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" /><p class="eyebrow">Klinik yönetimi</p><h1>Klinik bilgilerini düzenle</h1>
+    <p class="text-muted">Bu sürümde tek klinik yönetilir. Ad, telefon ve adres zorunludur.</p>
+    <form asp-action="Edit" method="post" class="record-card record-form">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" type="text" maxlength="120" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Telefon" class="form-label"></label>
+            <input asp-for="Telefon" type="tel" maxlength="20" class="form-control" />
+            <span asp-validation-for="Telefon" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Eposta" class="form-label"></label>
+            <input asp-for="Eposta" type="email" maxlength="254" class="form-control" />
+            <span asp-validation-for="Eposta" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Adres" class="form-label"></label>
+            <textarea asp-for="Adres" rows="3" maxlength="500" class="form-control"></textarea>
+            <span asp-validation-for="Adres" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Aciklama" class="form-label"></label>
+            <textarea asp-for="Aciklama" rows="3" maxlength="2000" class="form-control"></textarea>
+            <span asp-validation-for="Aciklama" class="text-danger"></span></div>
+        <button class="btn btn-clinic" type="submit">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

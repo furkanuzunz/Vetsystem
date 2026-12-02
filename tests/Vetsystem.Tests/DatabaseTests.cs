@@ -37,7 +37,8 @@ public class DatabaseTests : IAsyncLifetime
     public async Task MigrationCreatesTablesAndHasNoPendingChanges()
     {
         await using var context = CreateContext();
-        Assert.Single(await context.Database.GetAppliedMigrationsAsync(Cancellation));
+        Assert.Equal(context.Database.GetMigrations(),
+            await context.Database.GetAppliedMigrationsAsync(Cancellation));
         Assert.Empty(await context.Database.GetPendingMigrationsAsync(Cancellation));
         Assert.False(context.Database.HasPendingModelChanges());
         Assert.Equal(0, await context.HayvanSahipleri.CountAsync(Cancellation));

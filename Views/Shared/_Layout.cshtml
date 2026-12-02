@@ -28,8 +28,15 @@
                     <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
                         @if (WebEnvironment.IsDevelopment())
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="KlinikYonetimi" asp-action="Index">Klinik ve çalışma saatleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
+                                </ul>
+                            </li>
                         }
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a></li>

@@ -1,0 +1,11 @@
+@model Vetsystem.Models.Entities.Hizmet
+@{ ViewData["Title"] = "Hizmeti sil"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" /><p class="eyebrow">Silme onayı</p><h1>Hizmeti sil</h1>
+    <div class="record-card record-form"><div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <h2 class="h4">@Model.Ad</h2><p>@Model.Klinik.Ad · @Model.SureDakika dakika</p>
+        <p>Hizmet kalıcı olarak silinecek. Klinik kaydı korunur. Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-3 flex-wrap">
+            <button class="btn btn-danger" type="submit">Evet, hizmeti sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç</a></form></div>
+</div></section>

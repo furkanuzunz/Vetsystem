@@ -8,7 +8,7 @@
 
 ## Proje açıklaması
 
-Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Şu anda hayvan sahibi ve evcil hayvan kayıtları SQLite üzerinde eklenebiliyor, listelenebiliyor, düzenlenebiliyor ve silinebiliyor. Randevu ve muayene modülleri henüz geliştirilmedi.
+Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Hayvan sahibi ve evcil hayvan CRUD işlemlerinin yanında klinik bilgileri, haftalık çalışma saatleri ve hizmetler de SQLite üzerinde yönetilebiliyor. Randevu ve muayene modülleri henüz geliştirilmedi.
 
 ## Geliştirme durumu
 
@@ -27,6 +27,9 @@ Tamamlananlar:
 - Hayvan formunda veritabanındaki sahipler seçiliyor. Hayvanı bulunan sahibin silinmesi engelleniyor; hayvan başka bir sahibe aktarılabiliyor.
 - Formlarda input ViewModel, istemci/sunucu doğrulaması, antiforgery ve başarılı işlemden sonra yönlendirme kullanılıyor.
 - Veri işlemleri, ileride API ve MCP tarafından da kullanılabilecek `IKlinikKayitService` / `KlinikKayitService` katmanına taşındı.
+- Tek kliniğin iletişim bilgileri ve haftanın yedi günü için çalışma saatleri görüntülenip düzenlenebiliyor.
+- Hizmetler eklenebiliyor, listelenebiliyor, adla aranabiliyor, düzenlenebiliyor ve onayla silinebiliyor. Aktif/pasif durumu form üzerinden değiştiriliyor.
+- Klinik ve hizmet kuralları ortak `IKlinikYonetimService` / `KlinikYonetimService` katmanında uygulanıyor.
 
 `/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Gerçek veritabanı ekranları `/HayvanSahipleri` ve `/EvcilHayvanlar` adreslerindedir. Denemelerde yalnızca kurgusal kayıtlar kullanıldı.
 
@@ -34,7 +37,7 @@ Kullanıcı girişi ve roller henüz yoktur. CRUD Controller'ları ortak bir fil
 
 Planlananlar:
 
-- Klinik ve hizmet yönetimi; aşı ve muayene geçmişi.
+- Aşı ve muayene geçmişi.
 - Randevu oluşturma, güncelleme, iptal etme ve çakışma kontrolü.
 - Veteriner bilgileri ve çalışma takvimi.
 - Kullanıcı girişi ve rollere göre yetkilendirme.
@@ -66,6 +69,12 @@ Hayvan sahipleri: http://localhost:5080/HayvanSahipleri
 
 Evcil hayvanlar: http://localhost:5080/EvcilHayvanlar
 
+Klinik bilgileri: http://localhost:5080/KlinikYonetimi
+
+Hizmetler: http://localhost:5080/Hizmetler
+
+Klinik ekranında önce ad, telefon ve adres kaydedilir. İlk kayıt, haftanın yedi gününü kapalı olarak hazırlar; çalışma saatleri bu ekrandaki bağlantıyla düzenlenir. Ardından hizmet eklenebilir. Klinik veya örnek hizmetler uygulama açılışında otomatik oluşturulmaz. Menüdeki Yönetim bölümünden bu ekranlara ulaşılır; hepsi yalnızca Development ortamında açıktır.
+
 CRUD denemesinde önce bir sahip, ardından bu sahibe bağlı bir hayvan oluşturulur. Her iki bölümde de liste üzerindeki bağlantılardan detay, düzenleme ve silme onayı ekranlarına ulaşılır. GET isteği kayıt silmez; silme ancak onay formunun POST isteğiyle yapılır.
 
 Uygulamayı durdurmak için terminalde `Ctrl+C` kullanılır. `http` profili geliştirme ortamında çalışır. Farklı port gerekirse son komuta `--urls http://localhost:5081` eklenebilir.
@@ -92,7 +101,7 @@ dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj
 
 `migrations add`, model değişikliğini C# kaynak dosyalarına dönüştürür. `database update`, bu dosyalardaki uygulanmamış değişiklikleri veritabanına işler. Uygulama başlangıcında otomatik migration çalıştırılmaz. Komutlar proje kökünden çalıştırılır; bağlantı `appsettings.json` içindeki `DefaultConnection` ayarından okunur. `vetsystem.db` yerel olarak oluşur, depoya eklenmez. Migration kaynakları ise paylaşılır.
 
-CRUD aşamasında tablo yapısı değişmediği için yeni migration gerekmedi; mevcut `InitialCreate` kullanılmaya devam ediyor.
+Hayvan sahibi/hayvan CRUD aşamasında şema değişmemişti. Klinik ve hizmet aşamasında `AddClinicAndServices` migration'ı eklendi. `database update` artık mevcut `InitialCreate` sonrasında bu migration'ı da uygular; eski tablolar ve kayıtlar korunur.
 
 Global EF aracının sürümü değiştirilmedi. Yerel sürüm `dotnet tool run dotnet-ef --version` ile kontrol edilebilir; gerekirse EF komutları `dotnet tool run dotnet-ef -- migrations list --project Vetsystem.csproj` biçiminde açıkça yerel araçla çalıştırılabilir.
 
@@ -108,10 +117,15 @@ Entity sınıfları `Models/Entities`, context ve migration dosyaları `Data` kl
 | --- | --- |
 | HayvanSahipleri | Id (PK), Ad, Soyad, Telefon, Eposta |
 | EvcilHayvanlar | Id (PK), Ad, Tur, Irk, DogumTarihi, Kilo, HayvanSahibiId (FK) |
+| Klinikler | Id (PK), Ad, Telefon, Eposta, Adres, Aciklama |
+| KlinikCalismaSaatleri | Id (PK), KlinikId (FK), Gun, AcilisSaati, KapanisSaati, Kapali |
+| Hizmetler | Id (PK), KlinikId (FK), Ad, Aciklama, SureDakika, UcretKurus, Aktif |
 
 ```mermaid
 erDiagram
     HayvanSahipleri ||--o{ EvcilHayvanlar : "sahiptir"
+    Klinikler ||--o{ KlinikCalismaSaatleri : "calisma plani"
+    Klinikler ||--o{ Hizmetler : "sunar"
 ```
 
 Bir sahibin sıfır veya daha fazla evcil hayvanı olabilir. Her evcil hayvanın bir sahibi olmalıdır. `EvcilHayvanlar.HayvanSahibiId`, `HayvanSahipleri.Id` alanına bağlanır ve indekslidir. `Restrict` nedeniyle hayvanı bulunan bir sahip doğrudan silinemez; hayvan kayıtları kendiliğinden silinmez.
@@ -119,6 +133,16 @@ Bir sahibin sıfır veya daha fazla evcil hayvanı olabilir. Her evcil hayvanın
 Ad, soyad, telefon ve hayvan türü zorunludur. E-posta, ırk ve doğum tarihi bilinmiyorsa boş bırakılabilir. Ad/soyad ve ırk en fazla 80, tür 50, telefon 20, e-posta 254 karakterdir. Doğum tarihi gelecekte olamaz. Kilo 0,01–1000 kg aralığındadır ve SQLite `REAL` türünde tutulur; doğum tarihi C# tarafında `DateOnly?`, SQLite tarafında `TEXT` türündedir.
 
 Data Annotations ve `IValidatableObject`, uygulama doğrulaması içindir; EF Core `SaveChanges` bunları kendiliğinden çalıştırmaz. Form ViewModel'leri MVC tarafından doğrulanır; servis katmanı da kendisine gelen girdileri kayıttan önce doğrular. Böylece gelecekte MVC dışından çağrıldığında da iş kuralları korunur. SQLite'ta uzunluk bilgisi tek başına karakter sınırını zorlamaz. Veritabanı tarafında PK, FK, zorunlu sütunlar ve kilo için ayrıca `CHECK` kuralı bulunur.
+
+### Klinik, çalışma saatleri ve hizmetler
+
+Bu sürümde tek klinik yönetilir. İlk kayıt ve sonraki düzenlemeler aynı klinik üzerinde yapılır. İlişkilerde `KlinikId` kullanıldığı için veri modeli ileride çoklu kliniğe genişletilebilir; çoklu klinik seçim/yönetim ekranı henüz yoktur.
+
+Her klinik için gün tekildir: `(KlinikId, Gun)` üzerinde benzersiz indeks vardır. Form haftanın yedi gününü birer kez ister. Kapalı günün saatleri boş saklanır. Açık günün açılış ve kapanış saati zorunludur; kapanış açılıştan sonra olmalıdır. Saatler dakika hassasiyetindedir; gece yarısını aşan vardiya yoktur. İlişki, gün ve saat kuralları SQLite kısıtlarıyla da desteklenir.
+
+Hizmet süresi 1–1440 dakika, ücret 0–1.000.000 TL aralığındadır. Ücret en fazla iki ondalık basamak içerebilir. C# tarafında `decimal` kullanılır; EF Core değer dönüşümüyle SQLite'ta `UcretKurus` adlı `INTEGER` sütununda saklanır. Örneğin 1250,75 TL, veritabanında 125075 kuruştur. Böylece para için `double` kullanılmaz. Dönüşümün tamlığı SQLite testleriyle doğrulandı. Bu alanlar için istemci ve sunucu doğrulaması bulunur.
+
+Her hizmet bir kliniğe bağlıdır. Klinik ilişkileri `Restrict` kullanır; bağlı hizmetler ve çalışma saatleri kendiliğinden silinmez. Klinik silme ekranı yoktur. Pasif hizmetler yönetim listesinde kalır; henüz randevuya hizmet seçme işlemi geliştirilmedi.
 
 ## CRUD istek akışı
 
@@ -148,11 +172,12 @@ Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların gör
 - `/`, `/Home/Index` ve `/Klinik/Ornek` istekleri HTTP 200 döndürüyor.
 - Ana sayfadaki bağlantılar ve yerel CSS, JavaScript, SVG dosyaları HTTP üzerinden kontrol edildi.
 - Tanımlanmayan bir sayfa adresi HTTP 404 döndürüyor.
-- `tests/Vetsystem.Tests` projesindeki 35 xUnit testi başarılı. Önceki 6 test korundu. Veritabanı testleri gerçek SQLite sağlayıcısını bellek içinde kullanır; yerel veritabanını açmaz veya silmez.
+- `tests/Vetsystem.Tests` projesindeki 73 xUnit testi başarılı. Önceki 35 testin senaryoları korundu; migration testi artık mevcut migration'ların tamamının uygulanmasını kontrol eder. Veritabanı testleri gerçek SQLite sağlayıcısını bellek içinde kullanır; yerel veritabanını açmaz veya silmez.
 - Testler migration, sahip/hayvan CRUD, sahip değiştirme, LINQ filtreleri, geçersiz FK, silme kısıtı, gelecekteki doğum tarihi, kilo sınırları ve alan doğrulamasını kapsar. Ortam filtresi ve POST action'larının antiforgery koruması ayrıca test edilir.
 - Ayrı bir deneme veritabanında 80 Development HTTP kontrolü geçti: ekranlar, gerçek POST işlemleri, hatalı girdiler, 404, antiforgery, izin verilmeyen ek form alanları ve yönlendirmeler doğrulandı.
-- Yerel HTTPS üzerinden 22 Production kontrolü geçti. CRUD GET/POST action'ları HTTP 404, tanımlanmayan HTTP metotları 405 döndürüyor; ana sayfa ve örnek sayfa 200 dönüyor. Bu kontroller public sunucuya dağıtım içermez.
-- İlk migration uygulandı; bekleyen migration veya model değişikliği yok. Gerçek veritabanında tablo, FK ve bütünlük kontrolleri başarılı.
+- Klinik/hizmet ekranları için ayrıca 55 HTTP kontrolü geçti: ilk klinik, saat hataları, hizmet CRUD, ücret hassasiyeti, arama ve aktif/pasif durumları denetlendi.
+- Yerel HTTPS üzerinden 31 Production kontrolü geçti. Önceki ve yeni yönetim action'ları HTTP 404, ana sayfa ve örnek sayfa 200 döndürüyor. Bu kontroller public sunucuya dağıtım içermez.
+- İki migration uygulandı; bekleyen migration veya model değişikliği yok. Gerçek veritabanında tablo, FK ve bütünlük kontrolleri başarılı. Eski migration'dan yükseltme testi, önceden eklenmiş sahip ve hayvanın korunduğunu doğruluyor.
 
 Testleri çalıştırmak için:
 
@@ -163,4 +188,4 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 
 ## Sonraki adım
 
-Klinik ve hizmet yönetimi: klinik bilgileri, hizmet adları ve süreleri için veri modeli ve yönetim ekranlarını geliştirmek. Identity ve rol tabanlı erişim ayrı bir sonraki aşamada ele alınacak.
+Veteriner profilleri, uzmanlık ilişkileri ve müsaitlik yönetimini geliştirmek. Identity ve rol tabanlı erişim ayrı bir sonraki aşamada ele alınacak.

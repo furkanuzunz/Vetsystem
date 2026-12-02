@@ -1,0 +1,14 @@
+@model HizmetFormViewModel
+@{ ViewData["Title"] = "Hizmeti düzenle"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" /><p class="eyebrow">Klinik yönetimi</p><h1>Hizmeti düzenle</h1>
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="record-card record-form">
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-3 mt-4"><button type="submit" class="btn btn-clinic" disabled="@(Model.KlinikAdi is null)">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/yonetim-validation.js" asp-append-version="true"></script>
+}

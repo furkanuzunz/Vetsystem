@@ -1,0 +1,11 @@
+@model Vetsystem.Models.Entities.Hizmet
+@{ ViewData["Title"] = "Hizmet detayı"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" /><p class="eyebrow">Hizmet detayı</p><h1>@Model.Ad</h1>
+    <dl class="record-card record-details"><dt>Klinik</dt><dd>@Model.Klinik.Ad</dd>
+        <dt>Açıklama</dt><dd>@(Model.Aciklama ?? "Belirtilmedi")</dd><dt>Süre</dt><dd>@Model.SureDakika dakika</dd>
+        <dt>Ücret</dt><dd>@Model.Ucret.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) TL</dd>
+        <dt>Durum</dt><dd>@(Model.Aktif ? "Aktif" : "Pasif")</dd></dl>
+    <div class="d-flex gap-3 flex-wrap"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a><a asp-action="Index" class="btn btn-outline-clinic">Listeye dön</a></div>
+</div></section>

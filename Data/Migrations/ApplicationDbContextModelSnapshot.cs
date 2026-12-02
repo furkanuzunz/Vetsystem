@@ -86,6 +86,114 @@ namespace Vetsystem.Data.Migrations
                     b.ToTable("HayvanSahipleri", (string)null);
                 });
 
+            modelBuilder.Entity("Vetsystem.Models.Entities.Hizmet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Ucret")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("UcretKurus");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.ToTable("Hizmetler", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Hizmet_Sure", "\"SureDakika\" BETWEEN 1 AND 1440");
+
+                            t.HasCheckConstraint("CK_Hizmet_Ucret", "typeof(\"UcretKurus\") = 'integer' AND \"UcretKurus\" BETWEEN 0 AND 100000000");
+                        });
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.Klinik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Eposta")
+                        .HasMaxLength(254)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Klinikler", (string)null);
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.KlinikCalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly?>("AcilisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Kapali")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly?>("KapanisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId", "Gun")
+                        .IsUnique();
+
+                    b.ToTable("KlinikCalismaSaatleri", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Calisma_Gun", "\"Gun\" BETWEEN 0 AND 6");
+
+                            t.HasCheckConstraint("CK_Calisma_Saat", "(\"Kapali\" = 1 AND \"AcilisSaati\" IS NULL AND \"KapanisSaati\" IS NULL) OR (\"Kapali\" = 0 AND \"AcilisSaati\" IS NOT NULL AND \"KapanisSaati\" IS NOT NULL AND \"KapanisSaati\" > \"AcilisSaati\")");
+                        });
+                });
+
             modelBuilder.Entity("Vetsystem.Models.Entities.EvcilHayvan", b =>
                 {
                     b.HasOne("Vetsystem.Models.Entities.HayvanSahibi", "HayvanSahibi")
@@ -97,9 +205,38 @@ namespace Vetsystem.Data.Migrations
                     b.Navigation("HayvanSahibi");
                 });
 
+            modelBuilder.Entity("Vetsystem.Models.Entities.Hizmet", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Entities.Klinik", "Klinik")
+                        .WithMany("Hizmetler")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.KlinikCalismaSaati", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Entities.Klinik", "Klinik")
+                        .WithMany("CalismaSaatleri")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
             modelBuilder.Entity("Vetsystem.Models.Entities.HayvanSahibi", b =>
                 {
                     b.Navigation("EvcilHayvanlar");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.Klinik", b =>
+                {
+                    b.Navigation("CalismaSaatleri");
+
+                    b.Navigation("Hizmetler");
                 });
 #pragma warning restore 612, 618
         }

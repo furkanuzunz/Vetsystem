@@ -22,6 +22,7 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddScoped<IKlinikKayitService, KlinikKayitService>();
+builder.Services.AddScoped<IKlinikYonetimService, KlinikYonetimService>();
 
 var app = builder.Build();
 

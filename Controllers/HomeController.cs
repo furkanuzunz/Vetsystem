@@ -24,7 +24,7 @@ public class HomeController : Controller
                 new()
                 {
                     Kimlik = "hizmetler", Sira = "01", Baslik = "Hizmetler",
-                    Aciklama = "Hasta bilgilerini ve muayene geçmişini aynı yerde takip etmek hedefleniyor. Bu modül henüz geliştirilmedi."
+                    Aciklama = "Klinik ve hizmet kayıtları yerel geliştirme ekranlarında yönetilebiliyor. Muayene geçmişi henüz geliştirilmedi."
                 },
                 new()
                 {

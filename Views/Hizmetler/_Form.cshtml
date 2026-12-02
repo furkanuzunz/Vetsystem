@@ -1,0 +1,20 @@
+@model HizmetFormViewModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.KlinikAdi is null)
+{ <div class="alert alert-warning">Hizmet eklemek için önce <a asp-controller="KlinikYonetimi" asp-action="Edit">klinik bilgilerini kaydedin</a>.</div> }
+else
+{ <p>Klinik: <strong>@Model.KlinikAdi</strong></p> }
+<input asp-for="KlinikId" type="hidden" />
+<span asp-validation-for="KlinikId" class="text-danger"></span>
+<div class="mb-3"><label asp-for="Ad" class="form-label"></label><input asp-for="Ad" class="form-control" maxlength="120" />
+    <span asp-validation-for="Ad" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Aciklama" class="form-label"></label><textarea asp-for="Aciklama" class="form-control" rows="3" maxlength="2000"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span></div>
+<div class="row g-3">
+    <div class="col-md-6"><label asp-for="SureDakika" class="form-label"></label><input asp-for="SureDakika" type="number" min="1" max="1440" step="1" class="form-control" />
+        <span asp-validation-for="SureDakika" class="text-danger"></span><div class="form-text">1–1440 dakika.</div></div>
+    <div class="col-md-6"><label asp-for="Ucret" class="form-label"></label><input asp-for="Ucret" type="number" min="0" max="1000000" step="0.01" class="form-control" />
+        <span asp-validation-for="Ucret" class="text-danger"></span><div class="form-text">En fazla iki ondalık basamak; 0–1.000.000 TL.</div></div>
+</div>
+<div class="form-check mt-4"><input asp-for="Aktif" class="form-check-input" /><label asp-for="Aktif" class="form-check-label"></label></div>
+<p class="form-text">Pasif hizmet kayıtları listede kalır. Randevu modülü henüz yoktur.</p>

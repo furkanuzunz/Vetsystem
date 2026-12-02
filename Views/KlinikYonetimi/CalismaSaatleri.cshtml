@@ -1,0 +1,31 @@
+@model Vetsystem.Models.InputModels.HaftalikCalismaInputModel
+@{ ViewData["Title"] = "Haftalık çalışma saatleri"; }
+<section class="records-section"><div class="container">
+    <partial name="_KayitBildirim" /><p class="eyebrow">Klinik yönetimi</p><h1>Haftalık çalışma saatleri</h1>
+    <p class="text-muted">Açık günlerde iki saati de girin. Kapanış açılıştan sonra olmalı; saatler aynı gün içindir.</p>
+    <form asp-action="CalismaSaatleri" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="record-card record-form" id="hafta-formu">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        @for (var i = 0; i < Model.Gunler.Count; i++)
+        {
+            <fieldset class="row g-3 py-3 border-bottom" data-saat-satiri>
+                <legend class="h5">@HaftaGunleri.Ad(Model.Gunler[i].Gun)</legend>
+                <input asp-for="Gunler[i].Gun" type="hidden" />
+                <div class="col-md-4"><div class="form-check mt-4">
+                    <input asp-for="Gunler[i].Kapali" class="form-check-input kapali-alani" />
+                    <label asp-for="Gunler[i].Kapali" class="form-check-label">Kapalı</label></div></div>
+                <div class="col-md-4"><label asp-for="Gunler[i].AcilisSaati" class="form-label"></label>
+                    <input asp-for="Gunler[i].AcilisSaati" type="time" step="60" class="form-control acilis-alani" />
+                    <span asp-validation-for="Gunler[i].AcilisSaati" class="text-danger"></span></div>
+                <div class="col-md-4"><label asp-for="Gunler[i].KapanisSaati" class="form-label"></label>
+                    <input asp-for="Gunler[i].KapanisSaati" type="time" step="60" class="form-control kapanis-alani" />
+                    <span asp-validation-for="Gunler[i].KapanisSaati" class="text-danger"></span></div>
+            </fieldset>
+        }
+        <div class="d-flex gap-3 mt-4"><button class="btn btn-clinic" type="submit">Saatleri kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/yonetim-validation.js" asp-append-version="true"></script>
+}
