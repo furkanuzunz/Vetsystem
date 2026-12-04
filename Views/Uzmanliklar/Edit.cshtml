@@ -1,0 +1,12 @@
+@model Vetsystem.Models.InputModels.UzmanlikInputModel
+@{ ViewData["Title"] = "Uzmanlığı düzenle"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>Uzmanlığı düzenle</h1><p>Değişiklik bu tanımın atandığı hekimlerde de görünür.</p></div></div>
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="vet-form" autocomplete="off">
+        <partial name="_Form" model="Model" />
+        <div class="vet-form-actions"><button class="btn btn-clinic" type="submit">Değişiklikleri kaydet</button>
+            <a asp-action="Details" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,43 @@
+@model Vetsystem.Models.Entities.Veteriner
+@{ ViewData["Title"] = "Haftalık hekim planı"; }
+<section class="vet-management"><div class="container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>@Model.Ad @Model.Soyad</h1>
+        <p>Haftalık çalışma planı · @(Model.Aktif ? "Aktif hekim" : "Pasif hekim")</p></div>
+        <a asp-action="Create" asp-route-id="@Model.Id" class="btn btn-clinic">Saat aralığı ekle</a></div>
+    <partial name="~/Views/Veterinerler/_Sekmeler.cshtml" model="Model.Id" />
+    <p class="vet-note">Aynı günde birden fazla aralık ekleyebilirsin. Aralıklar kliniğin açık saatleri içinde kalmalı ve çakışmamalıdır. Bu plan, gerçek randevu doluluğunu göstermez.</p>
+    <p class="vet-scroll-hint" id="plan-tablo-ipucu">Diğer sütunları görmek için tabloyu yatay kaydırabilirsin.</p>
+    <div class="vet-table-wrap" tabindex="0" role="region" aria-label="Haftalık hekim planı" aria-describedby="plan-tablo-ipucu">
+        <table class="table align-middle vet-table vet-week-table"><caption>@Model.Klinik.Ad · @Model.Musaitlikler.Count saat aralığı</caption>
+            <thead><tr><th scope="col">Gün</th><th scope="col">Klinik saatleri</th><th scope="col">Hekimin planı</th></tr></thead>
+            <tbody>
+            @foreach (var gun in HaftaGunleri.Sira)
+            {
+                var klinikSaati = Model.Klinik.CalismaSaatleri.SingleOrDefault(s => s.Gun == gun);
+                var araliklar = Model.Musaitlikler.Where(m => m.Gun == gun).OrderBy(m => m.BaslangicSaati).ToList();
+                <tr><th scope="row">@HaftaGunleri.Ad(gun)</th><td>
+                    @if (klinikSaati is null || klinikSaati.Kapali) { <span class="vet-meta">Kapalı</span> }
+                    else { <span class="vet-time">@klinikSaati.AcilisSaati?.ToString("HH:mm")–@klinikSaati.KapanisSaati?.ToString("HH:mm")</span> }
+                </td><td>
+                    @if (araliklar.Count == 0) { <span class="vet-meta">Planlanmış aralık yok</span> }
+                    else
+                    {
+                        <ul class="vet-time-list">
+                        @foreach (var aralik in araliklar)
+                        {
+                            <li><span class="vet-time">@aralik.BaslangicSaati.ToString("HH:mm")–@aralik.BitisSaati.ToString("HH:mm")</span>
+                                <div class="vet-actions"><a asp-action="Edit" asp-route-id="@aralik.Id"
+                                    aria-label="@($"{HaftaGunleri.Ad(gun)} {aralik.BaslangicSaati:HH:mm} aralığını düzenle")">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@aralik.Id" class="text-danger"
+                                       aria-label="@($"{HaftaGunleri.Ad(gun)} {aralik.BaslangicSaati:HH:mm} aralığını sil")">Sil</a></div></li>
+                        }
+                        </ul>
+                    }
+                </td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="vet-form-actions"><a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Hekim bilgilerine dön</a></div>
+</div></section>

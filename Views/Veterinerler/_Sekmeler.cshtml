@@ -1,0 +1,13 @@
+@model int
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLowerInvariant();
+    var action = ViewContext.RouteData.Values["action"]?.ToString()?.ToLowerInvariant();
+}
+<nav class="vet-tabs" aria-label="Veteriner hekim kaydı">
+    <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@Model"
+       aria-current="@(controller == "veterinerler" && action == "details" ? "page" : null)">Bilgiler</a>
+    <a asp-controller="Veterinerler" asp-action="Atamalar" asp-route-id="@Model"
+       aria-current="@(controller == "veterinerler" && action == "atamalar" ? "page" : null)">Uzmanlık ve hizmetler</a>
+    <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@Model"
+       aria-current="@(controller == "musaitlikler" && action == "index" ? "page" : null)">Haftalık plan</a>
+</nav>

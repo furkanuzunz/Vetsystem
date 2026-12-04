@@ -17,4 +17,5 @@ public class Hizmet
     public bool Aktif { get; set; }
     public int KlinikId { get; set; }
     public Klinik Klinik { get; set; } = null!;
+    public ICollection<VeterinerHizmet> Veterinerler { get; set; } = [];
 }

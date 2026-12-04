@@ -1,0 +1,11 @@
+namespace Vetsystem.Models.Entities;
+
+public class VeterinerMusaitlik
+{
+    public int Id { get; set; }
+    public int VeterinerId { get; set; }
+    public DayOfWeek Gun { get; set; }
+    public TimeOnly BaslangicSaati { get; set; }
+    public TimeOnly BitisSaati { get; set; }
+    public Veteriner Veteriner { get; set; } = null!;
+}

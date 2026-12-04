@@ -46,32 +46,71 @@ public class KlinikYonetimService(ApplicationDbContext context)
     public async Task<KayitSonucu> SaatleriKaydetAsync(int klinikId,
         HaftalikCalismaInputModel input, CancellationToken cancellationToken)
     {
-        var klinik = await context.Klinikler.Include(k => k.CalismaSaatleri)
-            .SingleOrDefaultAsync(k => k.Id == klinikId, cancellationToken);
-        if (klinik is null) return KayitSonucu.Yok();
-        var hatalar = Dogrula(input);
-        if (hatalar.Count > 0) return KayitSonucu.Gecersiz(hatalar);
-        for (var i = 0; i < input.Gunler.Count; i++)
+        try
         {
-            foreach (var hata in Dogrula(input.Gunler[i]))
-                hatalar.Add(new ValidationResult(hata.ErrorMessage,
-                    hata.MemberNames.Select(alan => $"Gunler[{i}].{alan}")));
-        }
-        if (hatalar.Count > 0) return KayitSonucu.Gecersiz(hatalar);
-
-        foreach (var gun in input.Gunler)
-        {
-            var saat = klinik.CalismaSaatleri.SingleOrDefault(s => s.Gun == gun.Gun);
-            if (saat is null)
+            // Hekim müsaitliği yazan servisle aynı SQLite yazma kilidini alır.
+            await using var transaction =
+                await context.Database.BeginTransactionAsync(cancellationToken);
+            var klinik = await context.Klinikler.Include(k => k.CalismaSaatleri)
+                .SingleOrDefaultAsync(k => k.Id == klinikId, cancellationToken);
+            if (klinik is null) return KayitSonucu.Yok();
+            var hatalar = Dogrula(input);
+            if (hatalar.Count > 0) return KayitSonucu.Gecersiz(hatalar);
+            for (var i = 0; i < input.Gunler.Count; i++)
             {
-                saat = new KlinikCalismaSaati { Gun = gun.Gun };
-                klinik.CalismaSaatleri.Add(saat);
+                foreach (var hata in Dogrula(input.Gunler[i]))
+                    hatalar.Add(new ValidationResult(hata.ErrorMessage,
+                        hata.MemberNames.Select(alan => $"Gunler[{i}].{alan}")));
             }
-            saat.Kapali = gun.Kapali;
-            saat.AcilisSaati = gun.Kapali ? null : gun.AcilisSaati;
-            saat.KapanisSaati = gun.Kapali ? null : gun.KapanisSaati;
+            if (hatalar.Count > 0) return KayitSonucu.Gecersiz(hatalar);
+
+            var hekimSaatleri = await context.VeterinerMusaitlikleri.AsNoTracking()
+                .Where(m => m.Veteriner.KlinikId == klinikId)
+                .Select(m => new { m.Gun, m.BaslangicSaati, m.BitisSaati })
+                .ToListAsync(cancellationToken);
+            for (var i = 0; i < input.Gunler.Count; i++)
+            {
+                var gun = input.Gunler[i];
+                if (hekimSaatleri.Any(m => m.Gun == gun.Gun &&
+                        (gun.Kapali || m.BaslangicSaati < gun.AcilisSaati!.Value ||
+                         m.BitisSaati > gun.KapanisSaati!.Value)))
+                    return KayitSonucu.Hata(
+                        $"{HaftaGunleri.Ad(gun.Gun)} günü kayıtlı hekim müsaitlikleri " +
+                        "bu saatlerle çelişiyor. Önce hekim saatlerini düzenleyin; " +
+                        "klinik saatleri değiştirilmedi.", $"Gunler[{i}].KapanisSaati");
+            }
+
+            // Bütün hafta doğrulanmadan tek bir günün alanlarını değiştirmeyiz.
+            foreach (var gun in input.Gunler)
+            {
+                var saat = klinik.CalismaSaatleri.SingleOrDefault(
+                    s => s.Gun == gun.Gun);
+                if (saat is null)
+                {
+                    saat = new KlinikCalismaSaati { Gun = gun.Gun };
+                    klinik.CalismaSaatleri.Add(saat);
+                }
+                saat.Kapali = gun.Kapali;
+                saat.AcilisSaati = gun.Kapali ? null : gun.AcilisSaati;
+                saat.KapanisSaati = gun.Kapali ? null : gun.KapanisSaati;
+            }
+            var sonuc = await KaydetAsync(klinikId, cancellationToken);
+            if (sonuc.Basarili) await transaction.CommitAsync(cancellationToken);
+            return sonuc;
         }
-        return await KaydetAsync(klinikId, cancellationToken);
+        catch (DbUpdateException e) when (e.InnerException is SqliteException
+            { SqliteErrorCode: 5 or 6 })
+        {
+            context.ChangeTracker.Clear();
+            return KayitSonucu.Hata(
+                "Başka bir kayıt işlemi sürüyor. Kısa bir süre sonra tekrar deneyin.");
+        }
+        catch (SqliteException e) when (e.SqliteErrorCode is 5 or 6)
+        {
+            context.ChangeTracker.Clear();
+            return KayitSonucu.Hata(
+                "Başka bir kayıt işlemi sürüyor. Kısa bir süre sonra tekrar deneyin.");
+        }
     }
 
     public async Task<IReadOnlyList<Hizmet>> HizmetleriListeleAsync(string? arama,
@@ -126,6 +165,11 @@ public class KlinikYonetimService(ApplicationDbContext context)
         var hizmet = await context.Hizmetler.SingleOrDefaultAsync(
             h => h.Id == id, cancellationToken);
         if (hizmet is null) return KayitSonucu.Yok();
+        if (await context.VeterinerHizmetleri.AnyAsync(
+                a => a.HizmetId == id, cancellationToken))
+            return KayitSonucu.Hata(
+                "Bu hizmet hekimlere atanmış. Önce atamaları kaldırın " +
+                "veya hizmeti pasife alın.");
         context.Hizmetler.Remove(hizmet);
         return await KaydetAsync(id, cancellationToken);
     }
@@ -138,10 +182,15 @@ public class KlinikYonetimService(ApplicationDbContext context)
             await context.SaveChangesAsync(cancellationToken);
             return KayitSonucu.Tamam(id);
         }
-        catch (DbUpdateConcurrencyException) { return KayitSonucu.Yok(); }
+        catch (DbUpdateConcurrencyException)
+        {
+            context.ChangeTracker.Clear();
+            return KayitSonucu.Yok();
+        }
         catch (DbUpdateException e) when (e.InnerException is SqliteException
             { SqliteExtendedErrorCode: 787 or 1811 })
         {
+            context.ChangeTracker.Clear();
             return KayitSonucu.Hata(
                 "Bağlı kayıt değiştiği için işlem tamamlanamadı. Sayfayı yenileyin.");
         }

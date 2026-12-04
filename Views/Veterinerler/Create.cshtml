@@ -1,0 +1,13 @@
+@model VeterinerFormViewModel
+@{ ViewData["Title"] = "Veteriner hekim ekle"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="_YonetimMenusu" />
+    <div class="vet-heading"><div><h1>Yeni bir hekim</h1>
+        <p>Önce temel bilgileri kaydet; uzmanlık, hizmet ve saatleri ardından seçebilirsin.</p></div></div>
+    <form asp-action="Create" method="post" class="vet-form" autocomplete="off">
+        <partial name="_Form" model="Model" />
+        <div class="vet-form-actions"><button type="submit" class="btn btn-clinic" disabled="@(Model.KlinikAdi is null)">Hekimi kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

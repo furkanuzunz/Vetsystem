@@ -1,0 +1,12 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLowerInvariant();
+    var action = ViewContext.RouteData.Values["action"]?.ToString()?.ToLowerInvariant();
+}
+<nav class="vet-module-nav" aria-label="Hekim yönetimi bölümleri">
+    <a asp-controller="Veterinerler" asp-action="Index"
+       class="@(controller is "veterinerler" or "musaitlikler" ? "is-active" : null)"
+       aria-current="@(controller == "veterinerler" && action == "index" ? "page" : null)">Hekimler</a>
+    <a asp-controller="Uzmanliklar" asp-action="Index"
+       class="@(controller == "uzmanliklar" ? "is-active" : null)"
+       aria-current="@(controller == "uzmanliklar" && action == "index" ? "page" : null)">Uzmanlık tanımları</a>
+</nav>

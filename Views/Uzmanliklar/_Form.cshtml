@@ -1,0 +1,8 @@
+@model Vetsystem.Models.InputModels.UzmanlikInputModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<div class="mb-4"><label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" maxlength="120" required />
+    <span asp-validation-for="Ad" class="text-danger"></span></div>
+<div><label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="4" maxlength="2000"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span></div>

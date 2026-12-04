@@ -1,0 +1,141 @@
+/* Yalnız hekim, uzmanlık ve haftalık plan ekranlarında kullanılan kurallar. */
+.vet-management {
+  --vet-ink: #213f35;
+  --vet-accent: #285c47;
+  --vet-paper: #f7f8f5;
+  --vet-muted: #56665d;
+  --vet-line: #d9e0d9;
+  --vet-error: #a43d30;
+  color: var(--vet-ink);
+  background: var(--vet-paper);
+  padding: 2rem 0 4rem;
+  min-height: 65vh;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.vet-management h1 {
+  font: 400 clamp(2rem, 4.5vw, 3.25rem)/1.14 Georgia, "Times New Roman", serif;
+  letter-spacing: -.04em;
+  margin: 0 0 .75rem;
+  overflow-wrap: anywhere;
+}
+.vet-management h2, .vet-management legend {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  margin-bottom: 1rem;
+}
+.vet-heading { display: flex; align-items: end; justify-content: space-between;
+  gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; }
+.vet-heading p { margin: 0; color: var(--vet-muted); max-width: 65ch; }
+.vet-module-nav, .vet-tabs { display: flex; gap: 1.5rem;
+  border-bottom: 1px solid var(--vet-line); overflow-x: auto; }
+.vet-module-nav { margin-bottom: 2rem; }
+.vet-tabs { margin-bottom: 2rem; }
+.vet-module-nav a, .vet-tabs a { position: relative; display: inline-flex;
+  align-items: center; min-height: 2.75rem; flex-shrink: 0;
+  color: var(--vet-muted); font-size: .875rem; text-decoration: none; }
+.vet-module-nav a::after, .vet-tabs a::after { content: ""; position: absolute;
+  height: 2px; inset: auto 0 0; background: var(--vet-accent);
+  transform: scaleX(0); transition: transform 200ms ease; }
+.vet-module-nav .is-active, .vet-tabs [aria-current="page"] {
+  color: var(--vet-ink); font-weight: 600;
+}
+.vet-module-nav .is-active::after, .vet-tabs [aria-current="page"]::after,
+.vet-module-nav a:hover::after, .vet-tabs a:hover::after { transform: scaleX(1); }
+.vet-management a { color: var(--vet-accent); text-underline-offset: 4px; }
+.vet-management .text-danger { color: var(--vet-error) !important; }
+.vet-management :focus-visible { outline: 3px solid var(--vet-accent);
+  outline-offset: 4px; box-shadow: none; }
+.vet-management .btn { border-radius: 6px; min-height: 2.75rem;
+  padding: .65rem 1rem; font-size: .875rem;
+  transition: transform 150ms ease, background-color 150ms ease; }
+.vet-management .btn:active { transform: translateY(1px); }
+.vet-management .btn-clinic { background: var(--vet-accent);
+  border-color: var(--vet-accent); color: #fff; }
+.vet-management .btn-clinic:hover { background: #204b3a; }
+.vet-management .btn-outline-clinic { border-color: #a9b6ab; color: var(--vet-ink); }
+.vet-management .btn-outline-danger { color: var(--vet-error); }
+.vet-management .btn-outline-danger:hover { color: #fff; }
+.vet-management .form-label, .vet-management .form-check-label { font-size: .875rem; }
+.vet-management .form-control, .vet-management .form-select {
+  border-color: #a9b6ab; border-radius: 6px; min-height: 2.75rem;
+  font-size: 1rem; color: var(--vet-ink); background-color: #fff;
+}
+.vet-management .form-control:focus, .vet-management .form-select:focus {
+  border-color: var(--vet-accent); box-shadow: none;
+}
+.vet-management .input-validation-error { border-color: var(--vet-error); }
+.vet-management .form-check-input:checked { background-color: var(--vet-accent);
+  border-color: var(--vet-accent); }
+.vet-management .form-check-input { margin-top: .2rem; }
+.vet-management .form-text, .vet-management .local-notice,
+.vet-meta { font-size: .875rem; color: var(--vet-muted); }
+.vet-form-container { max-width: 860px; }
+.vet-form { border-top: 1px solid var(--vet-line); padding-top: 1.5rem; }
+.vet-form-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+.vet-note { color: var(--vet-muted); border-left: 2px solid var(--vet-line);
+  padding-left: 1rem; margin-bottom: 1.5rem; max-width: 80ch; font-size: .875rem; }
+.vet-search { max-width: 680px; margin-bottom: 2rem; }
+.vet-search .form-control { flex: 1 1 220px; width: auto; }
+.vet-table-wrap { overflow-x: auto; border-top: 1px solid var(--vet-ink); }
+.vet-table { min-width: 700px; margin-bottom: 0; background: #fff;
+  --bs-table-color: var(--vet-ink); --bs-table-border-color: var(--vet-line); }
+.vet-table caption { font-size: .8125rem; color: var(--vet-muted);
+  caption-side: bottom; padding-top: 1rem; }
+.vet-table > :not(caption) > * > * { padding: 1rem; }
+.vet-table thead th { background: var(--vet-paper); color: var(--vet-muted);
+  font-weight: 500; font-size: .875rem; }
+.vet-table tbody th, .vet-table tbody td { font-size: .875rem;
+  height: 4rem; max-width: 32rem; overflow-wrap: anywhere; }
+.vet-table tbody th { font-weight: 600; }
+.vet-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.vet-actions a { min-height: 2.75rem; display: inline-flex; align-items: center;
+  white-space: nowrap; font-size: .875rem; }
+.vet-state { display: inline-block; background: #eaf0e9; color: var(--vet-accent);
+  border-radius: 3px; padding: .2rem .5rem; font-size: .875rem; }
+.vet-state.is-passive { color: var(--vet-muted); background: #ecefec; }
+.vet-empty { padding: 2rem 0; border-top: 1px solid var(--vet-line); }
+.vet-empty p { color: var(--vet-muted); margin-bottom: 0; }
+.vet-scroll-hint { display: none; color: var(--vet-muted); font-size: .8125rem; }
+.vet-details { display: grid; grid-template-columns: 12rem minmax(0, 1fr);
+  max-width: 860px; margin-bottom: 2rem; border-top: 1px solid var(--vet-line); }
+.vet-details dt, .vet-details dd { padding: 1rem 0; margin: 0;
+  border-bottom: 1px solid var(--vet-line); overflow-wrap: anywhere; }
+.vet-details dt { color: var(--vet-muted); font-size: .875rem; font-weight: 500; }
+.vet-details dd { padding-left: 1.5rem; }
+.vet-preserve-lines { white-space: pre-wrap; }
+.vet-plain-list { padding: 0; margin: 0; list-style: none; }
+.vet-plain-list li + li { margin-top: .5rem; }
+.vet-related-links { display: flex; gap: 1rem; flex-wrap: wrap; }
+.vet-choice { display: flex; align-items: start; padding-left: 0; gap: .75rem; }
+.vet-choice .form-check-input { float: none; flex-shrink: 0; margin-left: 0; }
+.vet-choice .form-check-label { min-height: 2.75rem; padding: 0 0 .5rem;
+  flex-grow: 1; cursor: pointer; overflow-wrap: anywhere; }
+.vet-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vet-time-list { margin: 0; padding: 0; list-style: none; }
+.vet-time-list li { display: flex; align-items: center; flex-wrap: wrap;
+  gap: .5rem 1.5rem; padding-block: .25rem; }
+.vet-small-heading { margin-top: 2rem; }
+.vet-clinic-hours { list-style: none; padding: 0; margin: 0; max-width: 26rem; }
+.vet-clinic-hours li { display: flex; justify-content: space-between;
+  gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--vet-line);
+  font-size: .875rem; color: var(--vet-muted); }
+.vet-management .alert-success { animation: vet-confirm 200ms ease; }
+@keyframes vet-confirm { from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 767.98px) {
+  .vet-management { padding-top: 1.5rem; }
+  .vet-module-nav, .vet-tabs { gap: 1.25rem; }
+  .vet-heading { align-items: start; flex-direction: column; }
+  .vet-scroll-hint { display: block; }
+  .vet-details { grid-template-columns: minmax(0, 1fr); }
+  .vet-details dt { padding-bottom: .25rem; border: 0; }
+  .vet-details dd { padding: 0 0 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vet-management *, .vet-management *::before, .vet-management *::after {
+    animation: none !important; transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

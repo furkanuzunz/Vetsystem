@@ -1,0 +1,11 @@
+@model Vetsystem.Models.Entities.Uzmanlik
+@{ ViewData["Title"] = "Uzmanlık bilgileri"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>@Model.Ad</h1><p>Uzmanlık alanı</p></div></div>
+    <dl class="vet-details"><dt>Açıklama</dt><dd class="vet-preserve-lines">@(Model.Aciklama ?? "Belirtilmedi")</dd></dl>
+    <p class="vet-note">Bu uzmanlığı bir hekime atamak veya atamasını kaldırmak için hekimin “Uzmanlık ve hizmetler” bölümünü kullan.</p>
+    <div class="vet-form-actions"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic">Düzenle</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Uzmanlığı sil</a>
+        <a asp-action="Index" class="btn btn-outline-clinic">Listeye dön</a></div>
+</div></section>

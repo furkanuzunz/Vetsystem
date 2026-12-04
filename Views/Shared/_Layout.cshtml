@@ -9,6 +9,12 @@
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (new[] { "Veterinerler", "Uzmanliklar", "Musaitlikler" }.Contains(
+        ViewContext.RouteData.Values["controller"]?.ToString(),
+        StringComparer.OrdinalIgnoreCase))
+    {
+        <link rel="stylesheet" href="~/css/veteriner.css" asp-append-version="true" />
+    }
 </head>
 <body>
     <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
@@ -33,6 +39,8 @@
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" asp-controller="KlinikYonetimi" asp-action="Index">Klinik ve çalışma saatleri</a></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Veteriner hekimler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık alanları</a></li>
                                     <li><a class="dropdown-item" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
                                 </ul>

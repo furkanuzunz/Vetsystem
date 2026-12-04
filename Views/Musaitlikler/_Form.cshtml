@@ -1,0 +1,29 @@
+@model MusaitlikFormViewModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<p class="vet-note">Saatleri aynı gün içinde ve dakika hassasiyetinde gir. Bir aralığın bittiği anda yeni aralık başlayabilir.</p>
+<div class="mb-4"><label asp-for="Gun" class="form-label"></label>
+    <select asp-for="Gun" class="form-select" required>
+    @foreach (var gun in HaftaGunleri.Sira)
+    { <option value="@((int)gun)">@HaftaGunleri.Ad(gun)</option> }
+    </select><span asp-validation-for="Gun" class="text-danger"></span></div>
+<div class="row g-4">
+    <div class="col-md-6"><label asp-for="BaslangicSaati" class="form-label"></label>
+        <input asp-for="BaslangicSaati" asp-format="{0:HH:mm}" type="time" step="60"
+               class="form-control" required data-vet-baslangic />
+        <span asp-validation-for="BaslangicSaati" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="BitisSaati" class="form-label"></label>
+        <input asp-for="BitisSaati" asp-format="{0:HH:mm}" type="time" step="60"
+               class="form-control" required data-vet-bitis />
+        <span asp-validation-for="BitisSaati" class="text-danger"></span></div>
+</div>
+<h2 class="vet-small-heading">Kliniğin açık saatleri</h2>
+<ul class="vet-clinic-hours">
+@foreach (var gun in HaftaGunleri.Sira)
+{
+    var saat = Model.Veteriner.Klinik.CalismaSaatleri.SingleOrDefault(s => s.Gun == gun);
+    <li><span>@HaftaGunleri.Ad(gun)</span><span class="vet-time">
+        @if (saat is null || saat.Kapali) { <span>Kapalı</span> }
+        else { @saat.AcilisSaati?.ToString("HH:mm")<span>–</span>@saat.KapanisSaati?.ToString("HH:mm") }
+    </span></li>
+}
+</ul>

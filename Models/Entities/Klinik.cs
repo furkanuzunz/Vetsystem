@@ -18,4 +18,5 @@ public class Klinik
     public ICollection<KlinikCalismaSaati> CalismaSaatleri { get; set; }
         = new List<KlinikCalismaSaati>();
     public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();
+    public ICollection<Veteriner> Veterinerler { get; set; } = [];
 }

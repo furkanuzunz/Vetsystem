@@ -1,0 +1,29 @@
+@model Vetsystem.Models.Entities.Veteriner
+@{ ViewData["Title"] = "Veteriner hekim bilgileri"; }
+<section class="vet-management"><div class="container">
+    <partial name="_KayitBildirim" /><partial name="_YonetimMenusu" />
+    <div class="vet-heading"><div><h1>@Model.Ad @Model.Soyad</h1>
+        <p>@Model.Klinik.Ad · <span class="vet-state @(Model.Aktif ? null : "is-passive")">@(Model.Aktif ? "Aktif" : "Pasif")</span></p></div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic">Bilgileri düzenle</a></div>
+    <partial name="_Sekmeler" model="Model.Id" />
+    <dl class="vet-details">
+        <dt>Telefon</dt><dd>@Model.Telefon</dd>
+        <dt>E-posta</dt><dd>@(Model.Eposta ?? "Belirtilmedi")</dd>
+        <dt>Açıklama</dt><dd class="vet-preserve-lines">@(Model.Aciklama ?? "Belirtilmedi")</dd>
+        <dt>Uzmanlıklar</dt><dd>@(Model.Uzmanliklar.Count == 0 ? "Henüz atanmadı" : string.Join(", ", Model.Uzmanliklar.Select(u => u.Uzmanlik.Ad)))</dd>
+        <dt>Verdiği hizmetler</dt><dd>
+            @if (Model.Hizmetler.Count == 0) { <span>Henüz atanmadı</span> }
+            else
+            {
+                <ul class="vet-plain-list">
+                @foreach (var atama in Model.Hizmetler.OrderBy(h => h.Hizmet.Ad))
+                { <li>@atama.Hizmet.Ad @if (!atama.Hizmet.Aktif) { <span class="vet-meta">(Pasif hizmet)</span> }</li> }
+                </ul>
+            }
+        </dd>
+        <dt>Haftalık plan</dt><dd>@Model.Musaitlikler.Count saat aralığı · <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@Model.Id">Planı incele</a></dd>
+    </dl>
+    <p class="vet-note">Bu bilgiler bir kullanıcı hesabı değildir. Pasif hekim ve hizmet atamaları korunur; ileride aktif randevu seçimlerinde kullanılmaz.</p>
+    <div class="vet-form-actions"><a asp-action="Index" class="btn btn-outline-clinic">Hekim listesine dön</a>
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hekimi sil</a></div>
+</div></section>

@@ -1,0 +1,14 @@
+@model Vetsystem.Models.Entities.VeterinerMusaitlik
+@{ ViewData["Title"] = "Haftalık saat aralığını sil"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>Saat aralığını sil</h1><p>@Model.Veteriner.Ad @Model.Veteriner.Soyad</p></div></div>
+    <div class="vet-form"><div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <p><strong>@HaftaGunleri.Ad(Model.Gun) · @Model.BaslangicSaati.ToString("HH:mm")–@Model.BitisSaati.ToString("HH:mm")</strong></p>
+        <p>Yalnız bu saat aralığı kalıcı olarak silinecek. Hekim, diğer saat aralıkları ve diğer hekimlerin planları korunur.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="vet-form-actions">
+            <button class="btn btn-danger" type="submit">Evet, aralığı sil</button>
+            <a asp-action="Index" asp-route-id="@Model.VeterinerId" class="btn btn-outline-clinic">Vazgeç</a>
+        </form>
+    </div>
+</div></section>

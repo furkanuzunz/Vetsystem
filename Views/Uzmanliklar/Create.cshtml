@@ -1,0 +1,12 @@
+@model Vetsystem.Models.InputModels.UzmanlikInputModel
+@{ ViewData["Title"] = "Uzmanlık ekle"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>Uzmanlık ekle</h1><p>Tek bir tanım, gerektiğinde birden fazla hekime atanabilir.</p></div></div>
+    <form asp-action="Create" method="post" class="vet-form" autocomplete="off">
+        <partial name="_Form" model="Model" />
+        <div class="vet-form-actions"><button class="btn btn-clinic" type="submit">Uzmanlığı kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

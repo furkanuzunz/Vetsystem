@@ -1,0 +1,44 @@
+@model VeterinerAtamaFormViewModel
+@{ ViewData["Title"] = "Uzmanlık ve hizmet atamaları"; }
+<section class="vet-management"><div class="container">
+    <partial name="_KayitBildirim" /><partial name="_YonetimMenusu" />
+    <div class="vet-heading"><div><h1>@Model.Veteriner.Ad @Model.Veteriner.Soyad</h1>
+        <p>Uzmanlıkları ve sunabileceği hizmetleri birlikte yönet.</p></div></div>
+    <partial name="_Sekmeler" model="Model.Veteriner.Id" />
+    <form asp-action="Atamalar" asp-route-id="@Model.Veteriner.Id" method="post" class="vet-form">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="row g-5">
+            <div class="col-md-6"><fieldset><legend>Uzmanlık alanları</legend>
+                <p class="vet-meta">Birden fazla uzmanlık seçebilirsin.</p>
+                <span asp-validation-for="UzmanlikIdleri" id="uzmanlik-hata" class="text-danger"></span>
+                @if (Model.UzmanlikSecenekleri.Count == 0)
+                { <p>Henüz uzmanlık tanımı yok. <a asp-controller="Uzmanliklar" asp-action="Create">Uzmanlık ekle</a>.</p> }
+                @foreach (var u in Model.UzmanlikSecenekleri)
+                {
+                    <div class="form-check vet-choice"><input type="checkbox" class="form-check-input"
+                        id="uzmanlik-@u.Id" name="UzmanlikIdleri" value="@u.Id"
+                        checked="@(Model.UzmanlikIdleri?.Contains(u.Id) == true)" aria-describedby="uzmanlik-hata" />
+                        <label class="form-check-label" for="uzmanlik-@u.Id">@u.Ad</label></div>
+                }
+            </fieldset></div>
+            <div class="col-md-6"><fieldset><legend>Verebildiği hizmetler</legend>
+                <p class="vet-meta">Yalnız @Model.Veteriner.Klinik.Ad hizmetleri gösterilir.</p>
+                <span asp-validation-for="HizmetIdleri" id="hizmet-hata" class="text-danger"></span>
+                @if (Model.HizmetSecenekleri.Count == 0)
+                { <p>Henüz hizmet kaydı yok. <a asp-controller="Hizmetler" asp-action="Create">Hizmet ekle</a>.</p> }
+                @foreach (var h in Model.HizmetSecenekleri)
+                {
+                    <div class="form-check vet-choice"><input type="checkbox" class="form-check-input"
+                        id="hizmet-@h.Id" name="HizmetIdleri" value="@h.Id"
+                        checked="@(Model.HizmetIdleri?.Contains(h.Id) == true)" aria-describedby="hizmet-hata" />
+                        <label class="form-check-label" for="hizmet-@h.Id">@h.Ad
+                            <span class="vet-meta">· @h.SureDakika dk @(!h.Aktif ? "· Pasif" : "")</span></label></div>
+                }
+            </fieldset></div>
+        </div>
+        <p class="vet-note mt-4">İşareti kaldırıp kaydederek atamayı kaldırabilirsin. Hiçbirini seçmemek tüm atamaları kaldırır; tanımlar silinmez. Pasif hekim veya hizmet için planlama yapılabilir. Pasif kayıtlar ileride aktif randevu seçiminde kullanılmaz.</p>
+        <div class="vet-form-actions"><button class="btn btn-clinic" type="submit">Atamaları kaydet</button>
+            <a asp-action="Details" asp-route-id="@Model.Veteriner.Id" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

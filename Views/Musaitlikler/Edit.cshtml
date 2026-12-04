@@ -1,0 +1,15 @@
+@model MusaitlikFormViewModel
+@{ ViewData["Title"] = "Haftalık saat aralığını düzenle"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>Saat aralığını düzenle</h1><p>@Model.Veteriner.Ad @Model.Veteriner.Soyad</p></div></div>
+    <form asp-action="Edit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="vet-form" data-vet-musaitlik>
+        <partial name="_Form" model="Model" />
+        <div class="vet-form-actions"><button class="btn btn-clinic" type="submit">Değişiklikleri kaydet</button>
+            <a asp-action="Index" asp-route-id="@Model.Veteriner.Id" class="btn btn-outline-clinic">Vazgeç</a></div>
+    </form>
+</div></section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/veteriner-validation.js" asp-append-version="true"></script>
+}

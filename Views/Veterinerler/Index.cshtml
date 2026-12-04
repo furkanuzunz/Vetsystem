@@ -1,0 +1,50 @@
+@model VeterinerListeViewModel
+@{ ViewData["Title"] = "Veteriner hekimler"; }
+<section class="vet-management"><div class="container">
+    <partial name="_KayitBildirim" />
+    <partial name="_YonetimMenusu" />
+    <div class="vet-heading">
+        <div><h1>Veteriner hekimler</h1>
+            <p>@(Model.Klinik?.Ad ?? "Hekim kaydı için önce klinik bilgilerini kaydedin.")</p></div>
+        <a asp-action="Create" class="btn btn-clinic">Yeni hekim ekle</a>
+    </div>
+    <form method="get" class="vet-search" role="search">
+        <label for="arama" class="form-label">Ad, soyad veya uzmanlığa göre ara</label>
+        <div class="d-flex gap-2 flex-wrap">
+            <input id="arama" name="arama" value="@Model.Arama" type="search"
+                   class="form-control" autocomplete="off" />
+            <button class="btn btn-clinic" type="submit">Ara</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Temizle</a>
+        </div>
+    </form>
+    @if (Model.Veterinerler.Count == 0)
+    {
+        <div class="vet-empty"><h2>Gösterilecek hekim yok</h2>
+            <p>Yeni hekim ekleyebilir veya aramayı temizleyebilirsin. Örnek kayıtlar otomatik eklenmez.</p></div>
+    }
+    else
+    {
+        <p class="vet-scroll-hint" id="hekim-tablo-ipucu">Diğer sütunları görmek için tabloyu yatay kaydırabilirsin.</p>
+        <div class="vet-table-wrap" tabindex="0" role="region" aria-label="Veteriner hekim listesi"
+             aria-describedby="hekim-tablo-ipucu">
+            <table class="table align-middle vet-table">
+                <caption>@Model.Veterinerler.Count veteriner hekim listeleniyor.</caption>
+                <thead><tr><th scope="col">Veteriner hekim</th><th scope="col">Uzmanlık</th>
+                    <th scope="col">Telefon</th><th scope="col">Durum</th><th scope="col">İşlemler</th></tr></thead>
+                <tbody>
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <tr><th scope="row"><a asp-action="Details" asp-route-id="@v.Id">@v.Ad @v.Soyad</a></th>
+                        <td>@(v.Uzmanliklar.Count == 0 ? "Henüz atanmadı" : string.Join(", ", v.Uzmanliklar.Select(u => u.Uzmanlik.Ad)))</td>
+                        <td>@v.Telefon</td><td><span class="vet-state @(v.Aktif ? null : "is-passive")">@(v.Aktif ? "Aktif" : "Pasif")</span></td>
+                        <td><div class="vet-actions">
+                            <a asp-action="Details" asp-route-id="@v.Id" aria-label="@($"{v.Ad} {v.Soyad} bilgileri")">İncele</a>
+                            <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@v.Id"
+                               aria-label="@($"{v.Ad} {v.Soyad} haftalık planı")">Haftalık plan</a>
+                        </div></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div></section>

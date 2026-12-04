@@ -16,10 +16,16 @@ public class ApplicationDbContext : DbContext
     public DbSet<Klinik> Klinikler => Set<Klinik>();
     public DbSet<KlinikCalismaSaati> KlinikCalismaSaatleri => Set<KlinikCalismaSaati>();
     public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
+    public DbSet<Veteriner> Veterinerler => Set<Veteriner>();
+    public DbSet<Uzmanlik> Uzmanliklar => Set<Uzmanlik>();
+    public DbSet<VeterinerUzmanlik> VeterinerUzmanliklari => Set<VeterinerUzmanlik>();
+    public DbSet<VeterinerHizmet> VeterinerHizmetleri => Set<VeterinerHizmet>();
+    public DbSet<VeterinerMusaitlik> VeterinerMusaitlikleri => Set<VeterinerMusaitlik>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        VeterinerModelConfiguration.Configure(modelBuilder);
 
         modelBuilder.Entity<HayvanSahibi>(entity =>
         {

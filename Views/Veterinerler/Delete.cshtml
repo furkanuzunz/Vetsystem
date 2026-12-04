@@ -1,0 +1,16 @@
+@model Vetsystem.Models.Entities.Veteriner
+@{ ViewData["Title"] = "Veteriner hekimi sil"; }
+<section class="vet-management"><div class="container vet-form-container">
+    <partial name="_KayitBildirim" /><partial name="_YonetimMenusu" />
+    <div class="vet-heading"><div><h1>Hekimi sil</h1><p>@Model.Ad @Model.Soyad</p></div></div>
+    <div class="vet-form"><div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <p>Bu hekim kalıcı olarak silinecek. Klinik, uzmanlık tanımları ve hizmetler korunur.</p>
+        <p>Uzmanlık veya hizmet ataması ya da haftalık saat aralığı bulunan hekim silinemez. Kayıtlarını korumak için <a asp-action="Edit" asp-route-id="@Model.Id">hekimi pasife alabilirsin</a>.</p>
+        <div class="vet-related-links"><a asp-action="Atamalar" asp-route-id="@Model.Id">Atamaları düzenle</a>
+            <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@Model.Id">Haftalık planı düzenle</a></div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="vet-form-actions">
+            <button class="btn btn-danger" type="submit">Evet, hekimi sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç</a>
+        </form>
+    </div>
+</div></section>

@@ -1,0 +1,31 @@
+@model IReadOnlyList<Vetsystem.Models.Entities.Uzmanlik>
+@{ ViewData["Title"] = "Uzmanlık alanları"; }
+<section class="vet-management"><div class="container">
+    <partial name="_KayitBildirim" /><partial name="~/Views/Veterinerler/_YonetimMenusu.cshtml" />
+    <div class="vet-heading"><div><h1>Uzmanlık alanları</h1>
+        <p>Ortak tanımları oluştur; aynı uzmanlığı birden fazla hekime atayabilirsin.</p></div>
+        <a asp-action="Create" class="btn btn-clinic">Uzmanlık ekle</a></div>
+    @if (Model.Count == 0)
+    {
+        <div class="vet-empty"><h2>Henüz uzmanlık tanımı yok</h2>
+            <p>İhtiyaç duyduğun alanları ekledikten sonra hekim kayıtlarından atayabilirsin.</p></div>
+    }
+    else
+    {
+        <p class="vet-scroll-hint" id="uzmanlik-tablo-ipucu">Diğer sütunları görmek için tabloyu yatay kaydırabilirsin.</p>
+        <div class="vet-table-wrap" tabindex="0" role="region" aria-label="Uzmanlık alanları listesi" aria-describedby="uzmanlik-tablo-ipucu">
+            <table class="table align-middle vet-table"><caption>@Model.Count uzmanlık alanı listeleniyor.</caption>
+                <thead><tr><th scope="col">Uzmanlık</th><th scope="col">Açıklama</th><th scope="col">İşlemler</th></tr></thead>
+                <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr><th scope="row"><a asp-action="Details" asp-route-id="@u.Id">@u.Ad</a></th>
+                        <td>@(u.Aciklama ?? "Belirtilmedi")</td>
+                        <td><div class="vet-actions"><a asp-action="Edit" asp-route-id="@u.Id" aria-label="@($"{u.Ad} uzmanlığını düzenle")">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@u.Id" class="text-danger" aria-label="@($"{u.Ad} uzmanlığını sil")">Sil</a></div></td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div></section>

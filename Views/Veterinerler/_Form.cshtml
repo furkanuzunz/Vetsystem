@@ -1,0 +1,32 @@
+@model VeterinerFormViewModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.KlinikAdi is null)
+{
+    <p class="vet-note">Hekim eklemek için önce <a asp-controller="KlinikYonetimi" asp-action="Edit">klinik bilgilerini kaydet</a>.</p>
+}
+else
+{
+    <p class="vet-note">Klinik: <strong>@Model.KlinikAdi</strong>. Bu formdan klinik değiştirilemez.</p>
+}
+<input asp-for="KlinikId" type="hidden" />
+<span asp-validation-for="KlinikId" class="text-danger"></span>
+<div class="row g-4">
+    <div class="col-md-6"><label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" maxlength="80" required />
+        <span asp-validation-for="Ad" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" maxlength="80" required />
+        <span asp-validation-for="Soyad" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" type="tel" class="form-control" maxlength="20" required />
+        <span asp-validation-for="Telefon" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="Eposta" class="form-label"></label>
+        <input asp-for="Eposta" type="email" class="form-control" maxlength="254" />
+        <span asp-validation-for="Eposta" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="Aciklama" class="form-label"></label>
+        <textarea asp-for="Aciklama" class="form-control" maxlength="2000" rows="4"></textarea>
+        <span asp-validation-for="Aciklama" class="text-danger"></span></div>
+</div>
+<div class="form-check mt-4"><input asp-for="Aktif" class="form-check-input" />
+    <label asp-for="Aktif" class="form-check-label">Hekim aktif</label></div>
+<p class="form-text">Pasife alma, hekimin uzmanlıklarını, hizmetlerini ve haftalık planını silmez. Bu kayıt bir giriş hesabı oluşturmaz.</p>
