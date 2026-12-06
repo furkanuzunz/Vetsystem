@@ -6,8 +6,10 @@
         <div class="records-heading">
             <div><p class="eyebrow">Klinik kayıtları</p><h1>Hayvan sahipleri</h1>
                 <p class="text-muted">Sahip bilgilerini ve bağlı hayvanları yönetin.</p></div>
-            <a asp-action="Create" class="btn btn-clinic">Yeni sahip ekle</a>
+            <a asp-action="Create" class="btn btn-clinic">@(User.IsInRole(Vetsystem.Security.Roller.Admin) ? "Yeni sahip ekle" : "Sahip profili oluştur")</a>
         </div>
+        @if (!User.IsInRole(Vetsystem.Security.Roller.Admin))
+        { <p class="text-muted">Bu listede yalnız hesabınıza bağlı sahip profili görünür. Mevcut profiliniz varsa yeni profil oluşturmak yerine onu düzenleyin.</p> }
         <form method="get" class="search-form mb-4" role="search">
             <label for="arama" class="form-label">Ad, soyad veya telefon ile ara</label>
             <div class="d-flex gap-2 flex-wrap">

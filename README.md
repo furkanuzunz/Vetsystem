@@ -8,7 +8,7 @@
 
 ## Proje açıklaması
 
-Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Hayvan sahibi ve evcil hayvan kayıtlarının yanında klinik bilgileri, hizmetler, veteriner hekimler, uzmanlıklar ve haftalık çalışma planları SQLite üzerinde yönetilebiliyor. Kullanıcı girişi, gerçek randevu, aşı ve muayene modülleri henüz geliştirilmedi.
+Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Hayvan sahibi ve evcil hayvan kayıtlarının yanında klinik bilgileri, hizmetler, veteriner hekimler, uzmanlıklar ve haftalık çalışma planları SQLite üzerinde yönetilebiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi eklendi. Gerçek randevu, aşı ve muayene modülleri henüz geliştirilmedi.
 
 ## Geliştirme durumu
 
@@ -24,7 +24,7 @@ Tamamlananlar:
 - SQLite veritabanı migration ile oluşturuldu; veritabanı ve ilişki kontrolleri otomatik testlerle doğrulandı.
 - Hayvan sahibi ve evcil hayvan için liste, detay, ekleme, düzenleme ve silme onayı ekranları hazırlandı.
 - Sahip listesi ad, soyad veya telefonla; hayvan listesi ad, tür veya sahip adıyla filtrelenebiliyor.
-- Hayvan formunda veritabanındaki sahipler seçiliyor. Hayvanı bulunan sahibin silinmesi engelleniyor; hayvan başka bir sahibe aktarılabiliyor.
+- Hayvan formunda kullanıcının erişebildiği sahipler seçiliyor. Hayvanı bulunan sahibin silinmesi engelleniyor; Admin hayvanı başka bir sahibe aktarabiliyor.
 - Formlarda input ViewModel, istemci/sunucu doğrulaması, antiforgery ve başarılı işlemden sonra yönlendirme kullanılıyor.
 - Veri işlemleri, ileride API ve MCP tarafından da kullanılabilecek `IKlinikKayitService` / `KlinikKayitService` katmanına taşındı.
 - Tek kliniğin iletişim bilgileri ve haftanın yedi günü için çalışma saatleri görüntülenip düzenlenebiliyor.
@@ -35,23 +35,27 @@ Tamamlananlar:
 - Hekimler için aynı gün içinde birden fazla haftalık saat aralığı tanımlanabiliyor. Çakışma, kapalı gün ve klinik saatlerinin dışına çıkma engelleniyor.
 - Klinik saatleri, kayıtlı hekim planlarıyla çelişecek şekilde daraltılamıyor veya kapatılamıyor.
 - Hekim, atama ve müsaitlik kuralları `IVeterinerYonetimService` / `VeterinerYonetimService` içinde uygulanıyor. İleride kullanılmak üzere hizmet sunan aktif hekimleri ve günlük planı getiren metotlar hazır; gerçek boş randevu saati hesaplanmıyor.
+- Identity kullanıcı/rol tabloları ve isteğe bağlı hesap-profil bağlantıları mevcut kayıtların sayısal kimlikleri korunarak eklendi.
+- Yeni kayıt yalnız Üye rolü atıyor. Kullanıcı, rol veya hesap bağlantısını forma ek alan göndererek seçemiyor; yeni sahip profili sunucunun belirlediği kullanıcıya bağlanıyor.
+- Giriş, POST ile çıkış, hesap profili ve erişim engellendi ekranları hazırlandı. Menü ve işlem bağlantıları kullanıcının rolüne göre gösteriliyor.
+- Controller yetkilerinin yanında ortak servis arayüzleri de rol ve kayıt sahipliği denetimi yapıyor. Üye yalnız kendi sahip profiline ve hayvanlarına; Veteriner yalnız kendi hekim profiline ve haftalık planına erişebiliyor.
+- Admin için kullanıcı listesi, rol değiştirme ve mevcut sahip/hekim kaydını hesaba bağlama ekranları eklendi. Başka hesaba bağlı profil doğrudan alınamıyor; kendi Admin yetkisini ve son Admin yetkisini kaldırma engelleniyor.
 
 `/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Gerçek kayıtlar hayvan sahibi, hayvan, klinik, hizmet ve hekim yönetimi ekranlarında veritabanından okunur. Denemelerde yalnızca kurgusal kayıtlar kullanıldı; örnek hekim veya uzmanlıklar otomatik eklenmez.
 
-Kullanıcı girişi ve roller henüz yoktur. CRUD Controller'ları ortak bir filtreyle yalnızca `Development` ortamında açılır; diğer ortamlarda geçerli CRUD rotaları HTTP 404 döndürür. Bu bir kullanıcı yetkilendirme sistemi değildir. Şimdilik uygulama yalnızca yerel geliştirme ve test için kullanılmalıdır.
+Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır. Ana sayfa, örnek hasta sayfası, kayıt/giriş ve statik dosyalar herkese açıktır; diğer işlemler giriş gerektirir. Yetkisiz rol, erişim engellendi ekranına yönlendirilir. Kullanıcının rolü o bölüme girebildiği halde istenen kayıt kendisine ait değilse HTTP 404 döner. Menüde bir bağlantının gizlenmesi tek güvenlik kontrolü değildir.
 
 Planlananlar:
 
 - Aşı ve muayene geçmişi.
 - Randevu oluşturma, güncelleme, iptal etme ve çakışma kontrolü.
-- Kullanıcı girişi ve rollere göre yetkilendirme.
 - REST API ve MCP sunucusu.
 
 ## Teknolojiler
 
 Şu anda .NET 10, ASP.NET Core MVC, C#, Razor, Bootstrap 5.3.3, SQLite ve Entity Framework Core 10.0.15 kullanılıyor. Bootstrap dosyaları proje içinde bulunuyor; sayfalar için CDN bağlantısı gerekmiyor. Sürüm takibi Git ile yapılıyor. `global.json`, SDK 10.0.404 sürümünü veya aynı özellik bandındaki uygun daha yeni bir yamayı seçiyor.
 
-Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite` ve `Microsoft.EntityFrameworkCore.Design` 10.0.15 sürümündedir. Migration aracı `dotnet-ef` 10.0.15, kökteki `dotnet-tools.json` ile projeye özeldir. ASP.NET Core Identity henüz eklenmedi.
+Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.15 sürümündedir. Migration aracı `dotnet-ef` 10.0.15, kökteki `dotnet-tools.json` ile projeye özeldir. Otomatik testlerde xUnit ve gerçek cookie akışını çalıştıran `Microsoft.AspNetCore.Mvc.Testing` kullanılır.
 
 ## Kurulum ve çalıştırma
 
@@ -81,29 +85,37 @@ Veteriner hekimler: http://localhost:5080/Veterinerler
 
 Uzmanlık tanımları: http://localhost:5080/Uzmanliklar
 
-Klinik ekranında önce ad, telefon ve adres kaydedilir. İlk kayıt, haftanın yedi gününü kapalı olarak hazırlar; çalışma saatleri bu ekrandaki bağlantıyla düzenlenir. Ardından hizmet, hekim ve uzmanlık kayıtları eklenebilir. Hekim detayındaki “Uzmanlık ve hizmetler” bölümünden atama, “Haftalık plan” bölümünden saat yönetimi yapılır. Klinik ve örnek kayıtlar uygulama açılışında otomatik oluşturulmaz. Menüdeki Yönetim bölümünden bu ekranlara ulaşılır; hepsi yalnızca Development ortamında açıktır.
+Kayıt: http://localhost:5080/Hesap/Kayit
+
+Giriş: http://localhost:5080/Hesap/Giris
+
+Hesap profili: http://localhost:5080/Hesap/Profil
+
+Admin kullanıcı yönetimi: http://localhost:5080/KullaniciYonetimi
+
+Yeni kullanıcı kayıt ekranından Üye hesabı açabilir; hesapla birlikte kendisine bağlı yeni bir sahip profili oluşur. İlk klinik, hizmet, hekim, uzmanlık ve kullanıcı yetkileri Admin tarafından yönetilir. Klinik ekranında önce ad, telefon ve adres kaydedilir. İlk klinik kaydı haftanın yedi gününü kapalı olarak hazırlar; çalışma saatleri bu ekrandaki bağlantıyla düzenlenir. Hekim detayındaki “Uzmanlık ve hizmetler” bölümünden Admin atama yapar; “Haftalık plan” bölümünden Admin veya ilgili hekim saat yönetimi yapar. Klinik ve örnek klinik kayıtları uygulama açılışında otomatik oluşturulmaz.
 
 Hekim yönetiminde kullanılan adres biçimleri:
 
 | Adres | Açıklama |
 | --- | --- |
-| `/Veterinerler/Create` | Yeni hekim formu |
-| `/Veterinerler/Details/{id}` | Hekim bilgileri; id hekim kaydına aittir |
-| `/Veterinerler/Edit/{id}` | Hekim bilgileri ve aktiflik durumu |
-| `/Veterinerler/Delete/{id}` | Hekim silme onayı |
-| `/Veterinerler/Atamalar/{id}` | Hekimin uzmanlık ve hizmet atamaları |
-| `/Uzmanliklar/Create` | Yeni uzmanlık formu |
-| `/Uzmanliklar/Details/{id}` | Uzmanlık detayı; id uzmanlık kaydına aittir |
-| `/Uzmanliklar/Edit/{id}` | Uzmanlığı düzenleme |
-| `/Uzmanliklar/Delete/{id}` | Uzmanlık silme onayı |
-| `/Musaitlikler/Index/{id}` | Haftalık plan; id hekim kaydına aittir |
-| `/Musaitlikler/Create/{id}` | Hekime yeni saat aralığı; id hekim kaydına aittir |
-| `/Musaitlikler/Edit/{id}` | Saat aralığını düzenleme; id müsaitlik kaydına aittir |
-| `/Musaitlikler/Delete/{id}` | Saat aralığını silme onayı; id müsaitlik kaydına aittir |
+| `/Veterinerler/Create` | Admin: yeni hekim formu |
+| `/Veterinerler/Details/{id}` | Admin veya kendi kaydı için Veteriner; id hekim kaydına aittir |
+| `/Veterinerler/Edit/{id}` | Admin veya kendi bilgileri için Veteriner; aktiflik yalnız Admin |
+| `/Veterinerler/Delete/{id}` | Admin: hekim silme onayı |
+| `/Veterinerler/Atamalar/{id}` | Admin: hekimin uzmanlık ve hizmet atamaları |
+| `/Uzmanliklar/Create` | Admin: yeni uzmanlık formu |
+| `/Uzmanliklar/Details/{id}` | Admin: uzmanlık detayı; id uzmanlık kaydına aittir |
+| `/Uzmanliklar/Edit/{id}` | Admin: uzmanlığı düzenleme |
+| `/Uzmanliklar/Delete/{id}` | Admin: uzmanlık silme onayı |
+| `/Musaitlikler/Index/{id}` | Admin veya kendi planı için Veteriner; id hekim kaydına aittir |
+| `/Musaitlikler/Create/{id}` | Admin veya ilgili Veteriner: yeni aralık; id hekim kaydına aittir |
+| `/Musaitlikler/Edit/{id}` | Admin veya ilgili Veteriner: aralık düzenleme; id müsaitlik kaydına aittir |
+| `/Musaitlikler/Delete/{id}` | Admin veya ilgili Veteriner: silme onayı; id müsaitlik kaydına aittir |
 
 `{id}` bir yer tutucudur; mevcut kaydın bağlantısından seçilir. Olmayan bir kayıt HTTP 404 döndürür. Saat aralığı düzenlenirken başka bir hekime taşınmaz.
 
-CRUD denemesinde önce bir sahip, ardından bu sahibe bağlı bir hayvan oluşturulur. Her iki bölümde de liste üzerindeki bağlantılardan detay, düzenleme ve silme onayı ekranlarına ulaşılır. GET isteği kayıt silmez; silme ancak onay formunun POST isteğiyle yapılır.
+CRUD denemesinde Üye kendi sahip profilini açıp bu profile bağlı bir hayvan oluşturabilir; Admin tüm sahip ve hayvan kayıtlarını yönetebilir. Liste üzerindeki bağlantılardan detay, düzenleme ve silme onayı ekranlarına ulaşılır. GET isteği kayıt silmez; silme ancak antiforgery korumalı onay formunun POST isteğiyle yapılır.
 
 Uygulamayı durdurmak için terminalde `Ctrl+C` kullanılır. `http` profili geliştirme ortamında çalışır. Farklı port gerekirse son komuta `--urls http://localhost:5081` eklenebilir.
 
@@ -116,12 +128,32 @@ export PATH="$DOTNET_ROOT:$PATH"
 
 Bu bilgisayarda SDK 10.0.404 ve .NET 10 çalışma zamanı bu kullanıcı kurulumunda doğrulandı.
 
-### Migration işlemleri
+### Yerel gizli ayarlar ve ilk Admin
 
-Migration kaynakları sırasıyla `InitialCreate`, `AddClinicAndServices` ve `AddVeterinarianManagement` adlarıyla oluşturuldu. Depoyu indirdikten sonra bunları yeniden oluşturmak gerekmez; `database update` komutu yeterlidir. Son geliştirmede yeni migration oluşturmak ve durumu kontrol etmek için şu komutlar kullanıldı:
+Uygulama başlangıcında Admin, Veteriner ve Üye rolleri hazırlanır. Herkese açık kayıt ekranı Admin hesabı oluşturmaz. Yerel deneme için ayrı bir demo Admin başlangıcı vardır; yalnız `Development` ortamında `DemoAdmin:Enabled` açık olduğunda çalışır. Kullanıcı adı ve parola `DemoAdmin:StudentNumber` ile `DemoAdmin:Password` ayarlarından alınır. Bu değerler kaynak dosyalara yazılmaz.
+
+Projenin User Secrets kimliği hazırdır. Aşağıdaki komut yalnız sahte değerlerle JSON'u standart girdiden aktarma biçimini gösterir; demo hesabını etkinleştirmez:
 
 ```sh
-dotnet ef migrations add AddVeterinarianManagement --project Vetsystem.csproj --output-dir Data/Migrations
+dotnet user-secrets set --project Vetsystem.csproj <<'JSON'
+{
+  "DemoAdmin:Enabled": false,
+  "DemoAdmin:StudentNumber": "SAHTE_KULLANICI_ADI_YER_TUTUCU",
+  "DemoAdmin:Password": "SAHTE_PAROLA_YER_TUTUCU"
+}
+JSON
+```
+
+Gerçek parolayı komut argümanına veya bu örnek bloğa yazarak terminal geçmişine kaydetmeyin; gerçek JSON'u güvenli yerel bir kaynaktan standart girdiye aktarın. User Secrets proje dışında saklanır, şifreleme sağlamaz. Yayında ortam değişkenleri veya uygun bir secret store kullanılır. `.env` dosyası uygulama tarafından kendiliğinden okunmaz.
+
+Demo hesabı yalnız Development ve loopback bağlantısı üzerinden `localhost`/loopback host ile giriş yapabilir. Production'da demo hesabının girişi ve önceden alınmış demo cookie'si reddedilir; genel parola kuralları değişmez. Normal bir Üye hesabı yerel demo Admin tarafından kullanıcı yönetiminde Admin yapılabilir; Production için normal bir yönetici hesabı kullanılmalıdır. Demo hesabının rolü ve profil bağları yönetim ekranından değiştirilemez.
+
+### Migration işlemleri
+
+Migration kaynakları sırasıyla `InitialCreate`, `AddClinicAndServices`, `AddVeterinarianManagement` ve `AddIdentityAndAccountLinks` adlarıyla oluşturuldu. Depoyu indirdikten sonra bunları yeniden oluşturmak gerekmez; `database update` komutu yeterlidir. Model geliştirilirken yeni migration oluşturma ve durum kontrolü komutları şöyledir:
+
+```sh
+dotnet ef migrations add AddIdentityAndAccountLinks --project Vetsystem.csproj --output-dir Data/Migrations
 dotnet ef migrations list --project Vetsystem.csproj
 dotnet ef database update --project Vetsystem.csproj
 dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj
@@ -129,7 +161,9 @@ dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj
 
 `migrations add`, model değişikliğini C# kaynak dosyalarına dönüştürür. `database update`, bu dosyalardaki uygulanmamış değişiklikleri veritabanına işler. Uygulama başlangıcında otomatik migration çalıştırılmaz. Komutlar proje kökünden çalıştırılır; bağlantı `appsettings.json` içindeki `DefaultConnection` ayarından okunur. `vetsystem.db` yerel olarak oluşur, depoya eklenmez. Migration kaynakları ise paylaşılır.
 
-Hayvan sahibi/hayvan CRUD geliştirmesinde şema değişmemişti. Klinik ve hizmet yönetimi için `AddClinicAndServices`, hekim yönetimi için `20261204101029_AddVeterinarianManagement` eklendi. Yeni migration beş hekim yönetimi tablosunu ve ilişki kısıtlarını oluşturur; mevcut hizmet tablosuna da bileşik ilişki anahtarı ekler. `database update` yalnız eksik migration'ları sırayla uygular. Önceki verileri koruyan yükseltme, ayrı SQLite veritabanındaki testlerle kontrol edilir; veritabanını silerek yeniden kurmak gerekmez.
+Hayvan sahibi/hayvan CRUD geliştirmesinde şema değişmemişti. Klinik ve hizmet yönetimi için `AddClinicAndServices`, hekim yönetimi için `20261204101029_AddVeterinarianManagement` eklendi. Hekim migration'ı beş hekim yönetimi tablosunu, ilişki kısıtlarını ve mevcut hizmet tablosuna bileşik ilişki anahtarını oluşturur.
+
+`20261205181403_AddIdentityAndAccountLinks`, yedi Identity tablosunu ve sahip/hekim tablolarındaki nullable `ApplicationUserId` alanlarını ekler. Eski sayısal kimlikler ve klinik kayıtları korunur; eski kayıtlara otomatik hesap bağı atanmaz. Hesap bağlantıları null olmayan değerlerde benzersizdir ve `Restrict` ile korunur. `database update` yalnız eksik migration'ları sırayla uygular; veritabanını silerek yeniden kurmak gerekmez. Yükseltme testleri ayrı SQLite veritabanları kullanır.
 
 Global EF aracının sürümü değiştirilmedi. Yerel sürüm `dotnet tool run dotnet-ef --version` ile kontrol edilebilir; gerekirse EF komutları `dotnet tool run dotnet-ef -- migrations list --project Vetsystem.csproj` biçiminde açıkça yerel araçla çalıştırılabilir.
 
@@ -139,23 +173,32 @@ Global EF aracının sürümü değiştirilmedi. Yerel sürüm `dotnet tool run 
 
 ## Veritabanı modeli
 
-Entity sınıfları `Models/Entities`, context ve migration dosyaları `Data` klasöründedir. Mevcut ViewModel sınıfları yalnızca ekrana veri taşımaya devam eder.
+Klinik entity sınıfları `Models/Entities`, `ApplicationUser` sınıfı `Models/Identity`, context ve migration dosyaları `Data` klasöründedir. `ApplicationDbContext`, `IdentityDbContext<ApplicationUser>` sınıfından türemiştir. ViewModel sınıfları ekrana veri taşır; entity yerine formdan izin verilen alanları alır.
 
 | Tablo | Alanlar |
 | --- | --- |
-| HayvanSahipleri | Id (PK), Ad, Soyad, Telefon, Eposta |
+| HayvanSahipleri | Id (PK), Ad, Soyad, Telefon, Eposta, ApplicationUserId (isteğe bağlı, benzersiz FK) |
 | EvcilHayvanlar | Id (PK), Ad, Tur, Irk, DogumTarihi, Kilo, HayvanSahibiId (FK) |
 | Klinikler | Id (PK), Ad, Telefon, Eposta, Adres, Aciklama |
 | KlinikCalismaSaatleri | Id (PK), KlinikId (FK), Gun, AcilisSaati, KapanisSaati, Kapali |
 | Hizmetler | Id (PK), KlinikId (FK), Ad, Aciklama, SureDakika, UcretKurus, Aktif |
-| Veterinerler | Id (PK), KlinikId (FK), Ad, Soyad, Telefon, Eposta, Aciklama, Aktif |
+| Veterinerler | Id (PK), KlinikId (FK), Ad, Soyad, Telefon, Eposta, Aciklama, Aktif, ApplicationUserId (isteğe bağlı, benzersiz FK) |
 | Uzmanliklar | Id (PK), Ad, NormalizeAd (benzersiz), Aciklama |
 | VeterinerUzmanliklari | VeterinerId ve UzmanlikId (birlikte PK ve ayrı FK'ler) |
 | VeterinerHizmetleri | VeterinerId ve HizmetId (birlikte PK), KlinikId; aynı kliniği zorlayan bileşik FK'ler |
 | VeterinerMusaitlikleri | Id (PK), VeterinerId (FK), Gun, BaslangicSaati, BitisSaati |
+| AspNetUsers | Id (string PK), kullanıcı adı, e-posta, PasswordHash, SecurityStamp, GelistirmeDemoHesabi ve Identity hesap alanları |
+| AspNetRoles | Id (PK), rol adı ve normalleştirilmiş rol adı |
+| AspNetUserRoles | UserId ve RoleId (birlikte PK ve ayrı FK'ler) |
+| AspNetUserClaims / AspNetRoleClaims | Kullanıcıya veya role ait claim kayıtları |
+| AspNetUserLogins / AspNetUserTokens | Identity giriş sağlayıcısı ve token tabloları; dış sağlayıcı girişi henüz eklenmedi |
 
 ```mermaid
 erDiagram
+    AspNetUsers o|--o| HayvanSahipleri : "istege bagli hesap bagi"
+    AspNetUsers o|--o| Veterinerler : "istege bagli hesap bagi"
+    AspNetUsers ||--o{ AspNetUserRoles : "rol uyeligi"
+    AspNetRoles ||--o{ AspNetUserRoles : "atanir"
     HayvanSahipleri ||--o{ EvcilHayvanlar : "sahiptir"
     Klinikler ||--o{ KlinikCalismaSaatleri : "calisma plani"
     Klinikler ||--o{ Hizmetler : "sunar"
@@ -185,7 +228,7 @@ Her hizmet bir kliniğe bağlıdır. Klinik ilişkileri `Restrict` kullanır; ba
 
 ### Veterinerler, uzmanlıklar ve hizmet atamaları
 
-Her hekim mevcut kliniğe bağlıdır. Ad, soyad ve telefon zorunludur; e-posta ve açıklama isteğe bağlıdır. Hekimin kliniği düzenleme formundan değiştirilemez. Hekim kaydı bir kullanıcı hesabı oluşturmaz.
+Her hekim mevcut kliniğe bağlıdır. Ad, soyad ve telefon zorunludur; e-posta ve açıklama isteğe bağlıdır. Hekimin kliniği düzenleme formundan değiştirilemez. Hekim kaydı bir kullanıcı hesabı oluşturmaz; Admin mevcut giriş hesabını hekim profiline ayrıca bağlayabilir.
 
 Uzmanlıklar ortak tanımlardır. `VeterinerUzmanliklari` ara tablosuyla bir hekime birçok uzmanlık, bir uzmanlığa birçok hekim bağlanabilir. `(VeterinerId, UzmanlikId)` birleşik anahtarı aynı atamanın tekrarını engeller. Uzmanlık adının kırpılmış, Unicode biçimi düzenlenmiş ve Türkçe kurallarıyla büyük harfe çevrilmiş karşılığı `NormalizeAd` alanında saklanır; benzersiz indeks aynı adın farklı harf büyüklüğüyle tekrar eklenmesini engeller.
 
@@ -211,19 +254,33 @@ Klinik saatleri değiştirilirken tüm hekim planları kontrol edilir. Yeni saat
 
 ## CRUD istek akışı
 
-Controller form verisini entity yerine input ViewModel olarak alır ve `ModelState` sonucunu kontrol eder. Servis, kaydı veya seçilen sahibi bulur, kuralları denetler ve izin verilen alanları entity'ye aktarır. `ApplicationDbContext.SaveChangesAsync` değişikliği SQLite'a yazar. Başarılı POST, detay veya liste sayfasına yönlendirilir; doğrulama hatasında form ve Türkçe hata mesajları tekrar gösterilir. Bulunamayan kayıtlar HTTP 404 döndürür.
+Önce Identity cookie'si doğrulanır, ardından Controller'ın rol veya policy koşulu değerlendirilir. Controller form verisini entity yerine input ViewModel olarak alır ve `ModelState` sonucunu kontrol eder. Yetkili servis rolü ve kaydın kime bağlı olduğunu denetler; iş servisi girdileri doğrulayıp izin verilen alanları entity'ye aktarır. `ApplicationDbContext.SaveChangesAsync` değişikliği SQLite'a yazar. Başarılı POST, detay veya liste sayfasına yönlendirilir; doğrulama hatasında form ve Türkçe hata mesajları tekrar gösterilir. Bulunamayan veya kullanıcının erişemediği kayıtlar HTTP 404 döndürür.
 
 Liste sorguları LINQ ile hazırlanıp EF Core tarafından SQL'e çevrilir. Okuma sorgularında `AsNoTracking`, ilişkili kayıtları getirmek için `Include` kullanılır. Veritabanı çağrıları `async/await` ile beklenir. Formlarda istemci doğrulaması için proje içindeki jQuery Validation dosyaları da kullanılır; sunucu doğrulaması her durumda uygulanır.
 
-### Gelecekte Identity bağlantısı
+### Identity, roller ve kayıt sahipliği
 
-Hayvan sahibi, klinikte takip edilen kişiyi temsil eder; giriş hesabı değildir. Bu aşamada Identity paketi veya kullanıcı tablosu eklenmedi. Identity aşamasında `ApplicationDbContext`, `IdentityDbContext<ApplicationUser>` tabanına geçirilebilir. Sahibin mevcut sayısal `Id` alanı korunarak, kullanıcı hesabına isteğe bağlı ve benzersiz bir `ApplicationUserId` dış anahtarı eklenmesi planlanıyor. Böylece hesabı olmayan bir sahip kayıtlı kalabilir; her personelin hayvan sahibi profili olması gerekmez. Hesap silindiğinde klinik kayıtlarının korunması ayrıca yapılandırılacak.
+Hayvan sahibi, klinikte takip edilen kişiyi; `ApplicationUser` ise giriş hesabını temsil eder. Bir hesabın en fazla bir sahip profili ve en fazla bir hekim profili olabilir. Her iki profilin `ApplicationUserId` alanı boş kalabilir; böylece hesabı olmayan eski kayıtlar çalışmaya devam eder. Benzersiz indeks yalnız null olmayan bağlantılara uygulanır. Bağlı profili bulunan hesap `Restrict` nedeniyle doğrudan silinemez; klinik kayıtları kendiliğinden silinmez. Hesap silme ekranı henüz yoktur.
 
-Veteriner hekim kaydı da giriş hesabından ayrıdır. Hekim ve kullanıcı hesabı bağlantısı, Identity ile Admin/Veteriner/Üye rolleri eklenirken ayrıca ele alınacak.
+Yeni kayıt işlemi kullanıcıyı, sabit Üye rolünü ve yeni sahip profilini tek transaction içinde kaydeder. Başarısızlıkta işlem geri alınır; giriş cookie'si ancak kalıcı kayıt tamamlandıktan sonra oluşturulur. E-posta eşleşmesi eski sahip veya hekim kaydını otomatik sahiplenmek için kullanılmaz. Eski bir klinik kaydını mevcut hesaba yalnız Admin bağlayabilir.
+
+| Rol | İzin verilen işlemler |
+| --- | --- |
+| Admin | Tüm sahip/hayvan, klinik/hizmet, hekim/uzmanlık, atama ve müsaitlik işlemleri; kullanıcı rolleri ve profil bağlantıları |
+| Veteriner | Kendi hekim profilini görüntüleme; ad, soyad, telefon, e-posta ve açıklamasını düzenleme; kendi haftalık müsaitliğini yönetme; kendi kliniği ve hizmetlerini okuma |
+| Üye | Kendi sahip profilini ve bu profile bağlı hayvanları listeleme, görüntüleme, ekleme, düzenleme ve mevcut silme kuralları içinde silme |
+
+Veteriner, kendi kaydının aktiflik durumunu, kliniğini, hesap bağını veya uzmanlık/hizmet atamalarını değiştiremez. Modelde hayvan sahibi ile klinik arasında ilişki bulunmadığından Veteriner rolüne sahip/hayvan CRUD yetkisi verilmez. Üye başka bir sahip numarasını forma göndererek hayvan oluşturamaz veya hayvanını başka bir hesaba aktaramaz. Admin bağlantı değişiklikleri ile sahiplik denetimli yazımlar transaction içinde yapılır.
+
+`IIstekKullanicisi` ve `IstekKullanicisi`, kimliği doğrulanmış gerçek HTTP kullanıcısının kimliğini ve rollerini sağlar. Bu bilgi formdan alınmaz. Dependency Injection, mevcut arayüzlere `YetkiliKlinikKayitService`, `YetkiliKlinikYonetimService` ve `YetkiliVeterinerYonetimService` sarmalayıcılarını verir. Bunlar her çağrıda izin kontrolü yapar; mevcut iş servisleri doğrulama ve ilişki kurallarını korur. Kimlik veya izin yoksa servis listeyi boş, tek kaydı null, yazma sonucunu bulunamadı olarak döndürür. Böylece ileride bu arayüzleri çağıracak farklı giriş noktaları da aynı yetki sınırından geçer.
+
+Genel parola kuralı en az 10 karakter, en az dört farklı karakter, büyük harf, küçük harf, rakam ve semboldür; kayıt formunda üst sınır 128 karakterdir. Parola Identity tarafından hash olarak saklanır. Beş başarısız giriş 15 dakika kilitlenmeye neden olur. Bilinmeyen hesap, yanlış parola ve kilitlenme için aynı genel giriş hatası gösterilir. E-posta gönderimi/doğrulaması henüz uygulanmadığı için hesaplar doğrulanmış e-posta olarak sunulmaz.
+
+Giriş cookie'si HttpOnly ve SameSite=Lax kullanır; Production'da Secure zorunludur. Oturum süresi 30 dakikadır ve etkin kullanımda yenilenir. Rol veya profil bağı değiştiğinde güvenlik damgası yenilenir; her istekteki doğrulama eski cookie'yi reddeder. Çıkış yalnız antiforgery korumalı POST isteğidir. Giriş sonrasında dönüş adresi yalnız uygulama içindeki yerel bir adres olabilir.
 
 ## Ekran görüntüleri
 
-Ana sayfa, örnek hasta sayfası ve kayıt yönetimi ekranları çalışıyor. Veteriner, uzmanlık, atama ve haftalık plan ekranları da mevcut. Henüz ekran görüntüsü eklenmedi. Tarayıcı bağlantısı olmadığı için masaüstü/mobil görsel ve klavye etkileşim kontrolleri tamamlanmadı; gerçek görüntüler daha sonra bu bölüme eklenecek.
+Ana sayfa, örnek hasta sayfası ve kayıt yönetimi ekranları çalışıyor. Veteriner, uzmanlık, atama ve haftalık plan ekranlarının yanında kayıt, giriş, profil, erişim engellendi ve Admin kullanıcı yönetimi ekranları da mevcut. Henüz ekran görüntüsü eklenmedi. Masaüstü/mobil görsel ve klavye etkileşim kontrolleri tamamlandığında gerçek görüntüler bu bölüme eklenecek.
 
 ## REST API
 
@@ -235,19 +292,14 @@ Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların gör
 
 ## Kontroller
 
-- `dotnet restore` ve `dotnet build` başarılı; build sonucu 0 hata, 0 uyarı.
-- `/`, `/Home/Index` ve `/Klinik/Ornek` istekleri HTTP 200 döndürüyor.
-- Ana sayfadaki bağlantılar ve yerel CSS, JavaScript, SVG dosyaları HTTP üzerinden kontrol edildi.
-- Tanımlanmayan bir sayfa adresi HTTP 404 döndürüyor.
-- `tests/Vetsystem.Tests` projesindeki 150 xUnit testi başarılı: 150 geçti, 0 başarısız. Önceki 73 testin senaryoları korundu; migration testi mevcut migration'ların tamamını denetler. Veritabanı testleri bağımsız gerçek SQLite bağlantıları kullanır; mevcut yerel verileri değiştirmez.
-- Testler önceki sahip/hayvan/klinik/hizmet senaryolarının yanında hekim CRUD, klinik ilişkisi, çoklu uzmanlık, hizmet atama/kaldırma, tekrar ve çapraz klinik atamasının reddi, güvenli silme, pasiflik ve günlük plan sorgularını kapsar. Saat sırası, dakika hassasiyeti, kapalı gün, çakışma, açık saat sınırları ve klinik saati değişikliğinde tutarlılık da denetlenir. Ortam filtresi ve POST action'larının antiforgery koruması ayrıca test edilir.
-- İki eşzamanlılık testi, ayrı bağlantılarla aynı SQLite dosyasına yazmayı dener. Çakışan iki aralıktan yalnız biri kaydedilir; klinik saatini daraltma ve aralık ekleme yarışı da tutarsız plan oluşturmaz.
-- Ayrı bir deneme veritabanında 80 Development HTTP kontrolü geçti: ekranlar, gerçek POST işlemleri, hatalı girdiler, 404, antiforgery, izin verilmeyen ek form alanları ve yönlendirmeler doğrulandı.
-- Klinik/hizmet ekranları için ayrıca 55 HTTP kontrolü geçti: ilk klinik, saat hataları, hizmet CRUD, ücret hassasiyeti, arama ve aktif/pasif durumları denetlendi.
-- Hekim, uzmanlık ve müsaitlik yönetimi için 121 yeni Development HTTP kontrolü geçti: GET/POST, atamalar, doğrulama, aralık çakışması, 404, antiforgery ve over-posting koruması denetlendi.
-- Yerel HTTPS üzerinden 59 Production kontrolü geçti. Önceki ve yeni yönetim action'ları HTTP 404, ana sayfa ve örnek sayfa 200 döndürüyor. Bu kontroller public sunucuya dağıtım içermez; Development filtresi gerçek kullanıcı yetkilendirmesi değildir.
-- Yeni saat doğrulama JavaScript'i için 15 fonksiyon kontrolü başarılı. Bu kontroller gerçek tarayıcı, native validation veya klavye testi değildir.
-- Üç migration yerel veritabanına uygulandı; bekleyen model değişikliği yok. Önceki beş tablonun satır özetleri aynı kaldı; SQLite bütünlük ve Foreign Key kontrolleri temiz. Önceki şemadan örnek verilerle yükseltme ayrıca bağımsız SQLite testinde doğrulandı. Yeni bir yerel kurulum `dotnet ef database update --project Vetsystem.csproj` ile hazırlanır.
+- `tests/Vetsystem.Tests` içindeki önceki sahip/hayvan/klinik/hizmet ve hekim yönetimi senaryoları korunur. Veritabanı testleri bağımsız gerçek SQLite bağlantıları kullanır; mevcut yerel verileri değiştirmez.
+- İş kuralı testleri hekim CRUD, uzmanlık/hizmet atamaları, çapraz klinik atamasının reddi, güvenli silme, pasiflik, günlük plan, saat çakışması ve eşzamanlı plan yazımlarını kapsar.
+- Identity testleri kayıt, parola kuralları, sabit Üye rolü, eski e-postayla profil sahiplenmenin engellenmesi, giriş/kilitlenme, cookie, çıkış, antiforgery ve dönüş adreslerini denetler.
+- Yetki testleri Controller rol/policy koşullarının yanında servislerin sahiplik sınırlarını kontrol eder. Başka kullanıcıya ait kimlik numarası göndererek okuma, güncelleme, silme veya hayvan ekleme girişimleri ayrıca ele alınır.
+- Migration testleri Identity ve hesap bağlantısı şemasını, isteğe bağlı benzersiz bağlantıları ve eski kayıtları koruyan yükseltmeyi denetler.
+- Son doğrulama: restore başarılı, uygulama build'i 0 hata/0 uyarı; 254/254 otomatik test başarılı (önceki 150 senaryo ve 104 yeni Identity/güvenlik senaryosu). Eski geçici filtreye bağlı 12 kontrol yeni yetkilendirmeye uyarlandı. Production cookie testi, ortak anahtarlarla normal Admin cookie'sini kabul ederken yerel demo cookie'sinin reddedildiğini de doğrular.
+- Yerel veritabanına `20261205181403_AddIdentityAndAccountLinks` uygulandı; bekleyen model farkı yok. SQLite integrity ve foreign key kontrolleri temiz. Uygulama tabloları başlangıçta boştu ve aynı kaldı; ayrıca dolu 10 eski tabloyla yapılan yükseltme testi bütün eski kolonları, ID'leri ve ilişkileri korudu. SQLite'ın FK eklerken yaptığı tablo yeniden kurma işlemi için migration öncesi yedek tutuldu.
+- Otomatik HTTP testleri gerçek tarayıcıda görsel, native validation, klavye veya ekran okuyucu kontrolünün yerine geçmez. Public sunucuya dağıtım yapılmadı.
 
 Testleri çalıştırmak için:
 
@@ -258,4 +310,4 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 
 ## Sonraki adım
 
-ASP.NET Core Identity ile kullanıcı girişi ve Admin/Veteriner/Üye rollerini eklemek. Hekim ve hayvan sahibi kayıtlarının giriş hesaplarıyla ilişkisi, rol sınırları ve erişim kontrolleri bu geliştirmede ele alınacak. Gerçek randevu sistemi, REST API ve MCP henüz geliştirilmedi.
+Aşı kayıtları ve muayene geçmişini geliştirmek. Gerçek randevu sistemi, REST API ve MCP henüz geliştirilmedi.

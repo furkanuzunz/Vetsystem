@@ -4,6 +4,7 @@ namespace Vetsystem.Models.Entities;
 
 public class Veteriner
 {
+    public string? ApplicationUserId { get; set; }
     public int Id { get; set; }
     [Required, StringLength(80)]
     public string Ad { get; set; } = string.Empty;
@@ -18,7 +19,7 @@ public class Veteriner
     public bool Aktif { get; set; } = true;
     public int KlinikId { get; set; }
     public Klinik Klinik { get; set; } = null!;
-    // Kullanıcı hesabı değildir; Identity bağlantısı 7. aşamada eklenecek.
+    // Hekim kaydı hesaptan ayrıdır; ApplicationUserId isteğe bağlı bağdır.
     public ICollection<VeterinerUzmanlik> Uzmanliklar { get; set; } = [];
     public ICollection<VeterinerHizmet> Hizmetler { get; set; } = [];
     public ICollection<VeterinerMusaitlik> Musaitlikler { get; set; } = [];

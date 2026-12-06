@@ -4,6 +4,7 @@ using Vetsystem.Models;
 
 namespace Vetsystem.Controllers;
 
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;

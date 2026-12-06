@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models.InputModels;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Roles = Roller.Admin)]
 public class UzmanliklarController(IVeterinerYonetimService yonetim) : Controller
 {
     [HttpGet]

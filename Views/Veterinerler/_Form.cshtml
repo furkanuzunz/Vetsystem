@@ -27,6 +27,11 @@ else
         <textarea asp-for="Aciklama" class="form-control" maxlength="2000" rows="4"></textarea>
         <span asp-validation-for="Aciklama" class="text-danger"></span></div>
 </div>
-<div class="form-check mt-4"><input asp-for="Aktif" class="form-check-input" />
-    <label asp-for="Aktif" class="form-check-label">Hekim aktif</label></div>
-<p class="form-text">Pasife alma, hekimin uzmanlıklarını, hizmetlerini ve haftalık planını silmez. Bu kayıt bir giriş hesabı oluşturmaz.</p>
+@if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+{
+    <div class="form-check mt-4"><input asp-for="Aktif" class="form-check-input" />
+        <label asp-for="Aktif" class="form-check-label">Hekim aktif</label></div>
+    <p class="form-text">Pasife alma, hekimin uzmanlıklarını, hizmetlerini ve haftalık planını silmez. Bu kayıt kendiliğinden giriş hesabı oluşturmaz.</p>
+}
+else
+{ <p class="form-text">Kliniği, aktiflik durumunu ve hesap bağlantısını yalnız yönetici değiştirebilir.</p> }

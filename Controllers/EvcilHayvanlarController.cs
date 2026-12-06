@@ -1,12 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.UyeKayitlari)]
 public class EvcilHayvanlarController(IKlinikKayitService kayitlar)
     : Controller
 {
@@ -40,6 +41,7 @@ public class EvcilHayvanlarController(IKlinikKayitService kayitlar)
         {
             var sonuc = await kayitlar.HayvanKaydetAsync(
                 null, input, cancellationToken);
+            if (sonuc.Bulunamadi) return NotFound();
             if (sonuc.Basarili)
             {
                 TempData["Basari"] = "Evcil hayvan kaydedildi.";

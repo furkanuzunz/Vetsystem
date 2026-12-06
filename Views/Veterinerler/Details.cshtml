@@ -23,7 +23,8 @@
         </dd>
         <dt>Haftalık plan</dt><dd>@Model.Musaitlikler.Count saat aralığı · <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@Model.Id">Planı incele</a></dd>
     </dl>
-    <p class="vet-note">Bu bilgiler bir kullanıcı hesabı değildir. Pasif hekim ve hizmet atamaları korunur; ileride aktif randevu seçimlerinde kullanılmaz.</p>
+    <p class="vet-note">Hekim profili ile giriş hesabı ayrı kayıtlardır; hesap bağlantısını yalnız yönetici değiştirir. Pasif hekim ve hizmet atamaları korunur; ileride aktif randevu seçimlerinde kullanılmaz.</p>
     <div class="vet-form-actions"><a asp-action="Index" class="btn btn-outline-clinic">Hekim listesine dön</a>
-        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hekimi sil</a></div>
+        @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+        { <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Hekimi sil</a> }</div>
 </div></section>

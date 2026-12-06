@@ -8,6 +8,7 @@ public record KayitSonucu(
     public bool Basarili => !Bulunamadi && Hatalar.Count == 0;
 
     public static KayitSonucu Tamam(int id) => new(id, false, []);
+    public static KayitSonucu Tamam() => new(null, false, []);
     public static KayitSonucu Yok() => new(null, true, []);
     public static KayitSonucu Gecersiz(
         IReadOnlyList<ValidationResult> hatalar) => new(null, false, hatalar);

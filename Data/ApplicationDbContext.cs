@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Vetsystem.Models.Entities;
+using Vetsystem.Models.Identity;
 
 namespace Vetsystem.Data;
 
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
 {
     public ApplicationDbContext(
         DbContextOptions<ApplicationDbContext> options)
@@ -31,7 +33,17 @@ public class ApplicationDbContext : DbContext
         {
             entity.ToTable("HayvanSahipleri");
             entity.HasKey(sahip => sahip.Id);
+            entity.HasIndex(s => s.ApplicationUserId).IsUnique()
+                .HasFilter("\"ApplicationUserId\" IS NOT NULL");
+            entity.HasOne<ApplicationUser>().WithOne()
+                .HasForeignKey<HayvanSahibi>(s => s.ApplicationUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
+        modelBuilder.Entity<Veteriner>().HasIndex(v => v.ApplicationUserId)
+            .IsUnique().HasFilter("\"ApplicationUserId\" IS NOT NULL");
+        modelBuilder.Entity<Veteriner>().HasOne<ApplicationUser>().WithOne()
+            .HasForeignKey<Veteriner>(v => v.ApplicationUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<EvcilHayvan>(entity =>
         {

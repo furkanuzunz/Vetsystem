@@ -1,13 +1,12 @@
 using System.Reflection;
-using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Abstractions;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Vetsystem.Controllers;
-using Vetsystem.Filters;
+using Vetsystem.Security;
 using Xunit;
 
 namespace Vetsystem.Tests;
@@ -19,29 +18,37 @@ public class CrudSecurityTests
     [InlineData("Staging")]
     [InlineData("Test")]
     [InlineData("")]
-    public void NonDevelopmentEnvironmentFailsClosed(string environment)
+    public async Task CrudPolicyRejectsAnonymousInEveryEnvironment(string environment)
     {
-        var context = FilterContext();
-        new DevelopmentOnlyFilter(new EnvironmentStub(environment))
-            .OnAuthorization(context);
-        Assert.IsType<NotFoundResult>(context.Result);
+        await using var provider = Provider(environment);
+        using var scope = provider.CreateScope();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        var anonymous = new ClaimsPrincipal(new ClaimsIdentity());
+        Assert.False((await authorization.AuthorizeAsync(anonymous, null,
+            YetkiPolitikalari.UyeKayitlari)).Succeeded);
+        Assert.True((await authorization.AuthorizeAsync(Admin(), null,
+            YetkiPolitikalari.UyeKayitlari)).Succeeded);
     }
 
     [Fact]
-    public void DevelopmentEnvironmentAllowsRequest()
+    public async Task DevelopmentCrudStillRequiresLoginAndAcceptsAnAuthorizedAdmin()
     {
-        var context = FilterContext();
-        new DevelopmentOnlyFilter(new EnvironmentStub("Development"))
-            .OnAuthorization(context);
-        Assert.Null(context.Result);
+        await using var provider = Provider("Development");
+        using var scope = provider.CreateScope();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        Assert.False((await authorization.AuthorizeAsync(new ClaimsPrincipal(new ClaimsIdentity()),
+            null, YetkiPolitikalari.UyeKayitlari)).Succeeded);
+        Assert.True((await authorization.AuthorizeAsync(Admin(), null,
+            YetkiPolitikalari.UyeKayitlari)).Succeeded);
     }
 
     [Theory]
     [InlineData(typeof(HayvanSahipleriController))]
     [InlineData(typeof(EvcilHayvanlarController))]
-    public void EveryCrudControllerHasEnvironmentGateAndPostAntiforgery(Type type)
+    public void EveryCrudControllerHasMemberAuthorizationAndPostAntiforgery(Type type)
     {
-        Assert.NotNull(type.GetCustomAttribute<DevelopmentOnlyAttribute>());
+        Assert.Equal(YetkiPolitikalari.UyeKayitlari,
+            type.GetCustomAttribute<AuthorizeAttribute>()?.Policy);
         var posts = type.GetMethods().Where(m =>
             m.GetCustomAttribute<HttpPostAttribute>() is not null).ToList();
         Assert.Equal(3, posts.Count);
@@ -49,9 +56,20 @@ public class CrudSecurityTests
             m.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>()));
     }
 
-    private static AuthorizationFilterContext FilterContext() => new(
-        new ActionContext(new DefaultHttpContext(), new RouteData(),
-            new ActionDescriptor()), new List<IFilterMetadata>());
+    private static ServiceProvider Provider(string environment)
+    {
+        var host = new EnvironmentStub(environment);
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<IHostEnvironment>(host);
+        services.AddVetsystemIdentity(host);
+        return services.BuildServiceProvider();
+    }
+    private static ClaimsPrincipal Admin() => new(new ClaimsIdentity(new[]
+    {
+        new Claim(ClaimTypes.NameIdentifier, "test-admin"),
+        new Claim(ClaimTypes.Role, Roller.Admin)
+    }, "test"));
 
     private sealed class EnvironmentStub(string name) : IHostEnvironment
     {

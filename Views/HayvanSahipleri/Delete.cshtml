@@ -8,11 +8,18 @@
         <h2 class="h4">@Model.Ad @Model.Soyad</h2><p>@Model.Telefon</p>
         @if (Model.EvcilHayvanlar.Count > 0)
         {
-            <div class="alert alert-warning" role="alert">Bu sahibin @Model.EvcilHayvanlar.Count hayvanı var. Önce hayvanları başka bir sahibe aktarın veya hayvan kayıtlarını kaldırın. Sahip şu anda silinemez.</div>
+            <div class="alert alert-warning" role="alert">Bu sahibin @Model.EvcilHayvanlar.Count hayvanı var.
+                @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+                { <span>Önce hayvanları başka bir sahibe aktarın veya hayvan kayıtlarını kaldırın.</span> }
+                else
+                { <span>Bağlı hayvanlar korunur; profil silinemez. Gerekirse yöneticiyle görüşün.</span> }
+                Sahip şu anda silinemez.</div>
         }
         else
         {
             <p>Bu kaydı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+            @if (!User.IsInRole(Vetsystem.Security.Roller.Admin))
+            { <p class="text-muted">Sahip profilini silmek giriş hesabınızı silmez.</p> }
             <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mb-3">
                 <button type="submit" class="btn btn-danger">Evet, sahibi sil</button>
             </form>

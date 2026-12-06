@@ -1,4 +1,4 @@
-@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebEnvironment
+@using Vetsystem.Security
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -32,7 +32,7 @@
                 </button>
                 <div class="collapse navbar-collapse" id="anaMenu">
                     <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
-                        @if (WebEnvironment.IsDevelopment())
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item dropdown">
                                 <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
@@ -43,13 +43,42 @@
                                     <li><a class="dropdown-item" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık alanları</a></li>
                                     <li><a class="dropdown-item" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
                                     <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="KullaniciYonetimi" asp-action="Index">Kullanıcılar ve hesap bağlantıları</a></li>
                                 </ul>
                             </li>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Klinik işlemleri</button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="KlinikYonetimi" asp-action="Index">Klinik bilgileri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Klinik hizmetleri</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Hekim profilim ve planım</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="HayvanSahipleri" asp-action="Index">Sahip profilim</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
                         }
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="randevular">Randevular</a></li>
                         <li class="nav-item ms-md-2"><a class="btn btn-outline-clinic btn-sm" asp-controller="Klinik" asp-action="Ornek">Örnek kayıtlar <span aria-hidden="true">↗</span></a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Profil">Hesabım</a></li>
+                            <li class="nav-item"><form asp-controller="Hesap" asp-action="Cikis" method="post">
+                                <button class="btn btn-outline-clinic btn-sm" type="submit">Çıkış yap</button>
+                            </form></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş yap</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Kayit">Üye ol</a></li>
+                        }
                     </ul>
                 </div>
             </div>

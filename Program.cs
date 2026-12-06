@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Vetsystem.Data;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,9 +22,16 @@ var connectionString = builder.Configuration
         "Veritabanı bağlantı ayarı bulunamadı.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
-builder.Services.AddScoped<IKlinikKayitService, KlinikKayitService>();
-builder.Services.AddScoped<IKlinikYonetimService, KlinikYonetimService>();
-builder.Services.AddScoped<IVeterinerYonetimService, VeterinerYonetimService>();
+builder.Services.AddVetsystemIdentity(builder.Environment);
+// Arayüzler her çağrıda yetki denetler; ham sınıflar iş kurallarını korur.
+builder.Services.AddScoped<KlinikKayitService>();
+builder.Services.AddScoped<KlinikYonetimService>();
+builder.Services.AddScoped<VeterinerYonetimService>();
+builder.Services.AddScoped<IKlinikKayitService, YetkiliKlinikKayitService>();
+builder.Services.AddScoped<IKlinikYonetimService, YetkiliKlinikYonetimService>();
+builder.Services.AddScoped<IVeterinerYonetimService, YetkiliVeterinerYonetimService>();
+builder.Services.AddScoped<IHesapService, HesapService>();
+builder.Services.AddScoped<IKullaniciYonetimService, KullaniciYonetimService>();
 
 var app = builder.Build();
 
@@ -37,12 +45,18 @@ if (!app.Environment.IsDevelopment())
 // Geliştirmede HTTP profili de kullanılabilir; yayın ortamında HTTPS zorlanır.
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+await IdentityBootstrapper.InitializeAsync(app.Services, app.Environment,
+    app.Configuration, app.Lifetime.ApplicationStopping);
 app.Run();
+
+// Gerçek cookie akışıyla çalışan izole HTTP testlerinin giriş noktası.
+public partial class Program { }

@@ -1,0 +1,32 @@
+@using Vetsystem.Security
+@model HesapProfilViewModel
+@{ ViewData["Title"] = "Hesabım"; }
+<section class="records-section"><div class="container form-container">
+    <h1>Hesabım</h1>
+    @if (TempData["Basari"] is string mesaj)
+    { <div class="alert alert-success" role="status">@mesaj</div> }
+    <div class="record-card record-details">
+        <dl><dt>Kullanıcı adı</dt><dd>@Model.KullaniciAdi</dd>
+            <dt>E-posta</dt><dd>@(Model.Eposta ?? "Belirtilmedi")</dd>
+            <dt>Telefon</dt><dd>@(Model.Telefon ?? "Belirtilmedi")</dd>
+            <dt>Roller</dt><dd>@string.Join(", ", Model.Roller)</dd></dl>
+        <p class="form-text">Giriş e-postası bu ekrandan değiştirilmez. Klinik profilindeki iletişim bilgileri ayrı yönetilir.</p>
+        <div class="record-actions mt-4">
+            @if (Model.HayvanSahibiId is { } sahipId &&
+                (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Uye)))
+            { <a asp-controller="HayvanSahipleri" asp-action="Details" asp-route-id="@sahipId">Sahip profilim</a> }
+            @if (User.IsInRole(Roller.Uye) || User.IsInRole(Roller.Admin))
+            { <a asp-controller="EvcilHayvanlar" asp-action="Index">Hayvan kayıtları</a> }
+            @if (Model.VeterinerId is { } veterinerId &&
+                (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner)))
+            {
+                <a asp-controller="Veterinerler" asp-action="Details" asp-route-id="@veterinerId">Hekim profilim</a>
+                <a asp-controller="Musaitlikler" asp-action="Index" asp-route-id="@veterinerId">Haftalık planım</a>
+            }
+        </div>
+        @if (User.IsInRole(Roller.Uye) && Model.HayvanSahibiId is null)
+        { <p class="mt-3">Hesabına bağlı sahip profili yok. <a asp-controller="HayvanSahipleri" asp-action="Create">Kendi profilini oluştur</a>.</p> }
+        @if (User.IsInRole(Roller.Veteriner) && Model.VeterinerId is null)
+        { <p class="mt-3">Hekim hesabı bağlantısı için klinik yöneticisine başvur.</p> }
+    </div>
+</div></section>

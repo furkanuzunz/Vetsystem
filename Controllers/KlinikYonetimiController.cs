@@ -1,18 +1,20 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Models.InputModels;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.KlinikIslemleri)]
 public class KlinikYonetimiController(IKlinikYonetimService yonetim) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
         View(await yonetim.KlinikGetirAsync(cancellationToken));
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Edit(CancellationToken cancellationToken)
     {
@@ -24,6 +26,7 @@ public class KlinikYonetimiController(IKlinikYonetimService yonetim) : Controlle
         });
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(KlinikInputModel input,
         CancellationToken cancellationToken)
@@ -39,6 +42,7 @@ public class KlinikYonetimiController(IKlinikYonetimService yonetim) : Controlle
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> CalismaSaatleri([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -60,6 +64,7 @@ public class KlinikYonetimiController(IKlinikYonetimService yonetim) : Controlle
         return View(model);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CalismaSaatleri([FromRoute] int id,
         HaftalikCalismaInputModel input, CancellationToken cancellationToken)

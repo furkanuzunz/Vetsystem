@@ -1,12 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Models.InputModels;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.UyeKayitlari)]
 public class HayvanSahipleriController(IKlinikKayitService kayitlar)
     : Controller
 {
@@ -34,6 +35,7 @@ public class HayvanSahipleriController(IKlinikKayitService kayitlar)
         if (!ModelState.IsValid) return View(input);
         var sonuc = await kayitlar.SahipKaydetAsync(
             null, input, cancellationToken);
+        if (sonuc.Bulunamadi) return NotFound();
         if (!sonuc.Basarili)
         {
             ModelState.HatalariEkle(sonuc);

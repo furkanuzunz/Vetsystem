@@ -1,0 +1,19 @@
+@model IReadOnlyList<KullaniciSatiri>
+@{ ViewData["Title"] = "Kullanıcı yönetimi"; }
+<section class="container py-5">
+    <partial name="_KayitBildirim" />
+    <h1>Kullanıcı yönetimi</h1>
+    <p>Roller ve mevcut klinik profillerinin hesap bağlantıları yalnız Admin tarafından yönetilir.</p>
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Kullanıcı listesi">
+        <table class="table align-middle"><caption>Kayıtlı kullanıcı hesapları</caption>
+            <thead><tr><th scope="col">Kullanıcı</th><th scope="col">E-posta</th>
+                <th scope="col">Rol</th><th scope="col">İşlem</th></tr></thead>
+            <tbody>@foreach (var user in Model)
+            {
+                <tr><th scope="row">@user.KullaniciAdi</th><td>@user.Eposta</td>
+                    <td>@user.Roller</td><td><a asp-action="Edit" asp-route-id="@user.Id"
+                        aria-label="@(user.KullaniciAdi + " yetki ve bağlantılarını düzenle")">Düzenle</a></td></tr>
+            }</tbody>
+        </table>
+    </div>
+</section>

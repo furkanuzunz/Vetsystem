@@ -1,12 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Models.Entities;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.HekimIslemleri)]
 public class VeterinerlerController(IVeterinerYonetimService yonetim,
     IKlinikYonetimService klinikYonetimi) : Controller
 {
@@ -25,6 +26,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
         return veteriner is null ? NotFound() : View(veteriner);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
@@ -33,6 +35,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
             { KlinikId = klinik?.Id ?? 0, KlinikAdi = klinik?.Ad });
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VeterinerFormViewModel input,
         CancellationToken cancellationToken)
@@ -88,6 +91,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
         return View(input);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Delete([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -96,6 +100,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
         return veteriner is null ? NotFound() : View(veteriner);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -112,6 +117,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Atamalar([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -128,6 +134,7 @@ public class VeterinerlerController(IVeterinerYonetimService yonetim,
         return View(model);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Atamalar([FromRoute] int id,
         VeterinerAtamaFormViewModel input, CancellationToken cancellationToken)

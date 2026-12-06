@@ -4,6 +4,7 @@ namespace Vetsystem.Models.Entities;
 
 public class HayvanSahibi
 {
+    public string? ApplicationUserId { get; set; }
     public int Id { get; set; }
 
     [Required(ErrorMessage = "Ad gereklidir.")]
@@ -23,7 +24,7 @@ public class HayvanSahibi
     [StringLength(254)]
     public string? Eposta { get; set; }
 
-    // Klinik profili, gelecekte eklenecek kullanıcı hesabından bağımsızdır.
+    // Klinik profili hesaptan ayrıdır; ApplicationUserId boş kalabilir.
     public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; }
         = new List<EvcilHayvan>();
 }

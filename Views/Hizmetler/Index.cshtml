@@ -4,7 +4,8 @@
     <partial name="_KayitBildirim" />
     <div class="records-heading"><div><p class="eyebrow">Klinik yönetimi</p><h1>Hizmetler</h1>
         <p class="text-muted">@(Model.Klinik?.Ad ?? "Önce klinik bilgilerini kaydedin.")</p></div>
-        <a asp-action="Create" class="btn btn-clinic">Yeni hizmet ekle</a></div>
+        @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+        { <a asp-action="Create" class="btn btn-clinic">Yeni hizmet ekle</a> }</div>
     <form method="get" class="search-form mb-4" role="search"><label for="arama" class="form-label">Hizmet adına göre ara</label>
         <div class="d-flex gap-2 flex-wrap"><input id="arama" name="arama" value="@Model.Arama" type="search" class="form-control" />
             <button class="btn btn-clinic">Ara</button><a asp-action="Index" class="btn btn-outline-clinic">Temizle</a></div></form>
@@ -20,7 +21,8 @@
                     <td>@h.Ucret.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")) TL</td>
                     <td><span class="badge @(h.Aktif ? "text-bg-success" : "text-bg-secondary")">@(h.Aktif ? "Aktif" : "Pasif")</span></td>
                     <td><div class="record-actions"><a asp-action="Details" asp-route-id="@h.Id">Detay</a>
-                        <a asp-action="Edit" asp-route-id="@h.Id">Düzenle</a><a asp-action="Delete" asp-route-id="@h.Id" class="text-danger">Sil</a></div></td></tr>
+                        @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+                        { <a asp-action="Edit" asp-route-id="@h.Id">Düzenle</a><a asp-action="Delete" asp-route-id="@h.Id" class="text-danger">Sil</a> }</div></td></tr>
             }
             </tbody></table></div>
     }

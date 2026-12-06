@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Vetsystem.Controllers;
 using Vetsystem.Data;
-using Vetsystem.Filters;
+using Microsoft.AspNetCore.Authorization;
+using Vetsystem.Security;
 using Vetsystem.Models;
 using Vetsystem.Models.Entities;
 using Vetsystem.Models.InputModels;
@@ -266,9 +267,16 @@ public class ClinicManagementTests : IAsyncLifetime
         await using (var before = new ApplicationDbContext(options))
         {
             await before.GetService<IMigrator>().MigrateAsync("20261128073605_InitialCreate", Ct);
-            var owner = new HayvanSahibi { Ad = "Örnek", Soyad = "Kurgusal", Telefon = "05000000000" };
-            owner.EvcilHayvanlar.Add(new EvcilHayvan { Ad = "Deneme Pati", Tur = "Kedi", Kilo = 4 });
-            before.HayvanSahipleri.Add(owner); await before.SaveChangesAsync(Ct);
+            // Eski şemaya eski kolonlarla veri koyarız; güncel entity artık
+            // o tarihte bulunmayan ApplicationUserId alanını da içeriyor.
+            using var seed = connection.CreateCommand();
+            seed.CommandText = """
+                INSERT INTO HayvanSahipleri (Id, Ad, Soyad, Telefon)
+                VALUES (1, 'Örnek', 'Kurgusal', '05000000000');
+                INSERT INTO EvcilHayvanlar (Id, Ad, Tur, Kilo, HayvanSahibiId)
+                VALUES (1, 'Deneme Pati', 'Kedi', 4, 1);
+                """;
+            await seed.ExecuteNonQueryAsync(Ct);
             await before.Database.MigrateAsync(Ct);
         }
         await using var after = new ApplicationDbContext(options);
@@ -280,9 +288,10 @@ public class ClinicManagementTests : IAsyncLifetime
     [Theory]
     [InlineData(typeof(KlinikYonetimiController), 2)]
     [InlineData(typeof(HizmetlerController), 3)]
-    public void NewControllersUseCentralGateAndPostAntiforgery(Type type, int count)
+    public void NewControllersUseClinicAuthorizationAndPostAntiforgery(Type type, int count)
     {
-        Assert.NotNull(type.GetCustomAttribute<DevelopmentOnlyAttribute>());
+        Assert.Equal(YetkiPolitikalari.KlinikIslemleri,
+            type.GetCustomAttribute<AuthorizeAttribute>()?.Policy);
         var posts = type.GetMethods().Where(m => m.GetCustomAttribute<HttpPostAttribute>() is not null).ToList();
         Assert.Equal(count, posts.Count);
         Assert.All(posts, m => Assert.NotNull(m.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>()));

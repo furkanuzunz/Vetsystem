@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Vetsystem.Controllers;
 using Vetsystem.Data;
-using Vetsystem.Filters;
+using Microsoft.AspNetCore.Authorization;
+using Vetsystem.Security;
 using Vetsystem.Models;
 using Vetsystem.Models.Entities;
 using Vetsystem.Models.InputModels;
@@ -756,16 +757,25 @@ public class VeterinerManagementTests : IAsyncLifetime
         await using (var before = new ApplicationDbContext(options))
         {
             await before.GetService<IMigrator>().MigrateAsync("20261201200813_AddClinicAndServices", Ct);
-            var owner = new HayvanSahibi { Ad = "Örnek", Soyad = "Deneme", Telefon = "05000000000" };
-            var pet = new EvcilHayvan { Ad = "Deneme Pati", Tur = "Kedi", Kilo = 4.5 };
-            owner.EvcilHayvanlar.Add(pet); before.HayvanSahipleri.Add(owner);
-            var clinic = new Klinik { Ad = "Korunan Klinik", Telefon = "05000000000", Adres = "Kurgusal adres" };
-            clinic.CalismaSaatleri.Add(new KlinikCalismaSaati
-                { Gun = DayOfWeek.Monday, Kapali = false, AcilisSaati = new(9, 0), KapanisSaati = new(18, 0) });
-            var offered = new Hizmet { Ad = "Korunan Muayene", SureDakika = 30, Ucret = 123.45m, Aktif = true };
-            clinic.Hizmetler.Add(offered); before.Klinikler.Add(clinic);
-            await before.SaveChangesAsync(Ct);
-            ownerId = owner.Id; petId = pet.Id; clinicId = clinic.Id; serviceId = offered.Id;
+            // Güncel entity'nin yeni hesap kolonu eski şemada henüz yoktur.
+            // Eski sürümün kolonlarıyla eklenen aynı verilerin korunmasını test ederiz.
+            using var seed = connection.CreateCommand();
+            seed.CommandText = """
+                INSERT INTO HayvanSahipleri (Id, Ad, Soyad, Telefon)
+                VALUES (1, 'Örnek', 'Deneme', '05000000000');
+                INSERT INTO EvcilHayvanlar (Id, Ad, Tur, Kilo, HayvanSahibiId)
+                VALUES (1, 'Deneme Pati', 'Kedi', 4.5, 1);
+                INSERT INTO Klinikler (Id, Ad, Telefon, Adres)
+                VALUES (1, 'Korunan Klinik', '05000000000', 'Kurgusal adres');
+                INSERT INTO KlinikCalismaSaatleri
+                    (Id, KlinikId, Gun, Kapali, AcilisSaati, KapanisSaati)
+                VALUES (1, 1, 1, 0, '09:00:00', '18:00:00');
+                INSERT INTO Hizmetler
+                    (Id, Ad, SureDakika, UcretKurus, Aktif, KlinikId)
+                VALUES (1, 'Korunan Muayene', 30, 12345, 1, 1);
+                """;
+            await seed.ExecuteNonQueryAsync(Ct);
+            ownerId = 1; petId = 1; clinicId = 1; serviceId = 1;
             await before.Database.MigrateAsync(Ct);
         }
         await using var after = new ApplicationDbContext(options);
@@ -790,9 +800,12 @@ public class VeterinerManagementTests : IAsyncLifetime
     [InlineData(typeof(VeterinerlerController))]
     [InlineData(typeof(UzmanliklarController))]
     [InlineData(typeof(MusaitliklerController))]
-    public void EveryNewControllerUsesEnvironmentGateAndPostAntiforgery(Type type)
+    public void EveryNewControllerUsesRoleAuthorizationAndPostAntiforgery(Type type)
     {
-        Assert.NotNull(type.GetCustomAttribute<DevelopmentOnlyAttribute>());
+        var authorization = type.GetCustomAttribute<AuthorizeAttribute>();
+        Assert.NotNull(authorization);
+        if (type == typeof(UzmanliklarController)) Assert.Equal(Roller.Admin, authorization.Roles);
+        else Assert.Equal(YetkiPolitikalari.HekimIslemleri, authorization.Policy);
         var posts = type.GetMethods().Where(m => m.GetCustomAttribute<HttpPostAttribute>() is not null).ToList();
         Assert.NotEmpty(posts);
         Assert.All(posts, method =>

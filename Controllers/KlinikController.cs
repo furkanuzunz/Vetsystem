@@ -3,6 +3,7 @@ using Vetsystem.Models;
 
 namespace Vetsystem.Controllers;
 
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public class KlinikController : Controller
 {
     public IActionResult Ornek()

@@ -6,7 +6,8 @@
     <div class="vet-heading">
         <div><h1>Veteriner hekimler</h1>
             <p>@(Model.Klinik?.Ad ?? "Hekim kaydı için önce klinik bilgilerini kaydedin.")</p></div>
-        <a asp-action="Create" class="btn btn-clinic">Yeni hekim ekle</a>
+        @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+        { <a asp-action="Create" class="btn btn-clinic">Yeni hekim ekle</a> }
     </div>
     <form method="get" class="vet-search" role="search">
         <label for="arama" class="form-label">Ad, soyad veya uzmanlığa göre ara</label>

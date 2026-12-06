@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.HekimIslemleri)]
 public class MusaitliklerController(IVeterinerYonetimService yonetim) : Controller
 {
     // Index ve Create için route id'si veterineri, Edit ve Delete için aralığı seçer.

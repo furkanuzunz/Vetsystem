@@ -3,12 +3,18 @@
 <section class="records-section"><div class="container">
     <partial name="_KayitBildirim" />
     <div class="records-heading"><div><p class="eyebrow">Klinik yönetimi</p><h1>Klinik bilgileri</h1></div>
-        <a asp-action="Edit" class="btn btn-clinic">Bilgileri düzenle</a></div>
+        @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+        { <a asp-action="Edit" class="btn btn-clinic">Bilgileri düzenle</a> }</div>
     @if (Model is null)
     {
         <div class="record-card empty-state"><h2 class="h4">Klinik bilgileri henüz kaydedilmedi</h2>
-            <p>Önce klinik bilgilerini kaydedin, ardından haftalık saatleri ve hizmetleri belirleyin.</p>
-            <a asp-action="Edit" class="btn btn-outline-clinic">Klinik bilgilerini oluştur</a></div>
+            @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+            {
+                <p>Önce klinik bilgilerini kaydedin, ardından haftalık saatleri ve hizmetleri belirleyin.</p>
+                <a asp-action="Edit" class="btn btn-outline-clinic">Klinik bilgilerini oluştur</a>
+            }
+            else
+            { <p>Hesabınıza bağlı klinik bulunamadı. Hesap bağlantısı için yöneticiyle görüşün.</p> }</div>
     }
     else
     {
@@ -16,7 +22,7 @@
             <dl class="record-card record-details"><dt>Klinik adı</dt><dd>@Model.Ad</dd>
                 <dt>Telefon</dt><dd>@Model.Telefon</dd><dt>E-posta</dt><dd>@(Model.Eposta ?? "Belirtilmedi")</dd>
                 <dt>Adres</dt><dd>@Model.Adres</dd><dt>Açıklama</dt><dd>@(Model.Aciklama ?? "Belirtilmedi")</dd></dl>
-            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-clinic">Hizmetleri yönet</a>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-clinic">Hizmetleri görüntüle</a>
         </div><div class="col-lg-7">
             <h2 class="h4">Haftalık çalışma saatleri</h2>
             <p class="text-muted">İlk kayıtta tüm günler kapalıdır; çalışma günlerini buradan düzenleyin. Gece yarısını aşan vardiyalar desteklenmez.</p>
@@ -28,7 +34,8 @@
                     <tr><th scope="row">@HaftaGunleri.Ad(gun)</th><td>@(saat is null || saat.Kapali ? "Kapalı" : $"{saat.AcilisSaati:HH:mm} – {saat.KapanisSaati:HH:mm}")</td></tr>
                 }
                 </tbody></table></div>
-            <a asp-action="CalismaSaatleri" asp-route-id="@Model.Id" class="btn btn-clinic mt-3">Çalışma saatlerini düzenle</a>
+            @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
+            { <a asp-action="CalismaSaatleri" asp-route-id="@Model.Id" class="btn btn-clinic mt-3">Çalışma saatlerini düzenle</a> }
         </div></div>
     }
 </div></section>

@@ -1,0 +1,14 @@
+@{ ViewData["Title"] = "Erişim engellendi"; }
+<section class="records-section"><div class="container form-container">
+    <div class="record-card record-details">
+        <h1>Bu işlem için yetkin yok</h1>
+        <p>Hesabının rolü bu bölüme erişmene izin vermiyor.</p>
+        <div class="record-actions mt-4">
+            @if (User.Identity?.IsAuthenticated == true)
+            { <a asp-action="Profil" class="btn btn-clinic">Hesabıma dön</a> }
+            else
+            { <a asp-action="Giris" class="btn btn-clinic">Giriş yap</a> }
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-clinic">Ana sayfa</a>
+        </div>
+    </div>
+</div></section>

@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Vetsystem.Filters;
 using Vetsystem.Models;
 using Vetsystem.Services;
+using Vetsystem.Security;
 
 namespace Vetsystem.Controllers;
 
-[DevelopmentOnly]
+[Authorize(Policy = YetkiPolitikalari.KlinikIslemleri)]
 public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
 {
     [HttpGet]
@@ -23,6 +24,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
         return hizmet is null ? NotFound() : View(hizmet);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken)
     {
@@ -31,6 +33,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
             { KlinikId = klinik?.Id ?? 0, KlinikAdi = klinik?.Ad });
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(HizmetFormViewModel input,
         CancellationToken cancellationToken)
@@ -51,6 +54,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
         return View(input);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Edit([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -66,6 +70,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
         });
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit([FromRoute] int id,
         HizmetFormViewModel input, CancellationToken cancellationToken)
@@ -87,6 +92,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
         return View(input);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpGet]
     public async Task<IActionResult> Delete([FromRoute] int id,
         CancellationToken cancellationToken)
@@ -95,6 +101,7 @@ public class HizmetlerController(IKlinikYonetimService yonetim) : Controller
         return hizmet is null ? NotFound() : View(hizmet);
     }
 
+    [Authorize(Roles = Roller.Admin)]
     [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed([FromRoute] int id,
         CancellationToken cancellationToken)

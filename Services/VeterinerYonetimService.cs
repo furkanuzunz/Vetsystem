@@ -314,6 +314,10 @@ public class VeterinerYonetimService(ApplicationDbContext context)
     {
         try
         {
+            // Yetkili sarmalayıcı sahiplik kontrolünden önce işlem açmış olabilir.
+            // Bu durumda commit/rollback sorumluluğu çağıran sarmalayıcıdadır.
+            if (context.Database.CurrentTransaction is not null)
+                return await islem();
             // SQLite'ın varsayılan yazma transaction'ı ilk okumadan önce başlar.
             // Böylece kontrol ile kayıt arasına başka bir yazıcı giremez.
             await using var transaction =
