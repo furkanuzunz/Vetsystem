@@ -155,8 +155,28 @@ public class KlinikKayitService(ApplicationDbContext context)
         var hayvan = await context.EvcilHayvanlar
             .SingleOrDefaultAsync(h => h.Id == id, cancellationToken);
         if (hayvan is null) return KayitSonucu.Yok();
+        if (await context.KlinikHastaKayitlari.AnyAsync(
+                h => h.EvcilHayvanId == id, cancellationToken))
+            return KayitSonucu.Hata(
+                "Hayvanın klinik dosyası var. İlişkili sağlık kayıtları " +
+                "korunduğu için hayvan şu anda silinemez.");
         context.EvcilHayvanlar.Remove(hayvan);
-        return await KaydetAsync(id, () => id, cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+            return KayitSonucu.Tamam(id);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return KayitSonucu.Yok();
+        }
+        catch (DbUpdateException error) when (IliskiHatasi(error))
+        {
+            // Denetimden sonra eklenen klinik dosyasını FK de korur.
+            context.ChangeTracker.Clear();
+            return KayitSonucu.Hata(
+                "Hayvanın ilişkili klinik kayıtları bulunduğu için kayıt silinemedi.");
+        }
     }
 
     private async Task<KayitSonucu> KaydetAsync(

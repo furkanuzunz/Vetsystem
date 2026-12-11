@@ -75,6 +75,11 @@ public class VeterinerYonetimService(ApplicationDbContext context)
         var veteriner = await context.Veterinerler.SingleOrDefaultAsync(
             v => v.Id == id, cancellationToken);
         if (veteriner is null) return KayitSonucu.Yok();
+        if (await context.MuayeneKayitlari.AnyAsync(
+                m => m.VeterinerId == id, cancellationToken))
+            return KayitSonucu.Hata(
+                "Hekime ait geçmiş muayene kayıtları var. " +
+                "Geçmiş korunur; gerekirse hekimi pasife alın.");
         if (await context.VeterinerUzmanliklari.AnyAsync(
                 a => a.VeterinerId == id, cancellationToken) ||
             await context.VeterinerHizmetleri.AnyAsync(

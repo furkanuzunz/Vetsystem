@@ -15,4 +15,5 @@
         <a asp-action="Index" class="btn btn-outline-clinic">Listeye dön</a>
         <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
     </div>
+    @await Component.InvokeAsync("HayvanSaglikGecmisi", new { evcilHayvanId = Model.Id })
 </div></section>

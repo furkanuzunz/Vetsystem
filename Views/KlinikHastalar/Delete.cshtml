@@ -1,0 +1,19 @@
+@model KlinikHastaSatiri
+@{ ViewData["Title"] = "Boş klinik dosyasını ayır"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_SaglikMenusu" /><h1>Boş klinik dosyasını ayır</h1>
+    <div class="record-card record-form"><div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <p><strong>@Model.HayvanAdi</strong> ile <strong>@Model.KlinikAdi</strong> arasındaki boş sağlık dosyası bağlantısı kaldırılacak.</p>
+        <p>Hayvanın kendisi silinmez. Aşı veya muayene geçmişi bulunan klinik dosyası ayrılamaz.</p>
+        @if (Model.Ayrilabilir)
+        {
+            <form asp-action="Delete" asp-route-id="@Model.EvcilHayvanId" asp-route-klinikId="@Model.KlinikId" method="post" class="d-flex gap-3 flex-wrap">
+                <button type="submit" class="btn btn-danger">Evet, boş dosyayı ayır</button>
+                <a asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-clinic">Vazgeç</a>
+            </form>
+        }
+        else
+        { <p class="alert alert-warning" role="alert">Sağlık geçmişi korunur; bu bağlantı kaldırılamaz.</p>
+            <a asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-clinic">Sağlık dosyasına dön</a> }
+    </div>
+</div></section>

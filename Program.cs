@@ -32,6 +32,11 @@ builder.Services.AddScoped<IKlinikYonetimService, YetkiliKlinikYonetimService>()
 builder.Services.AddScoped<IVeterinerYonetimService, YetkiliVeterinerYonetimService>();
 builder.Services.AddScoped<IHesapService, HesapService>();
 builder.Services.AddScoped<IKullaniciYonetimService, KullaniciYonetimService>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IKlinikTakvimi, KlinikTakvimi>();
+builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
+builder.Services.AddScoped<IMuayeneKaydiService, MuayeneKaydiService>();
+builder.Services.AddScoped<IKlinikHastaService, KlinikHastaService>();
 
 var app = builder.Build();
 

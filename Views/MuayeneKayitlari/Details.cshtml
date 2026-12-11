@@ -1,0 +1,20 @@
+@model MuayeneKaydiGorunumu
+@{ ViewData["Title"] = "Muayene kaydı detayı"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_KayitBildirim" /><partial name="_SaglikMenusu" />
+    <h1>Muayene kaydı detayı</h1>
+    <dl class="record-card record-details"><dt>Evcil hayvan</dt><dd><a asp-controller="KlinikHastalar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.HayvanAdi</a></dd>
+        <dt>Klinik</dt><dd>@Model.KlinikAdi</dd><dt>Veteriner hekim</dt><dd>@Model.VeterinerAdi</dd>
+        <dt>Muayene tarihi</dt><dd>@Model.MuayeneTarihi.ToString("dd.MM.yyyy")</dd>
+        <dt>Kayıt türü</dt><dd>Geçmişten girilen muayene</dd>
+        <dt>Şikâyet / başvuru nedeni</dt><dd class="text-break">@Model.Sikayet</dd>
+        <dt>Klinik gözlem</dt><dd class="text-break">@(Model.KlinikGozlem ?? "Belirtilmedi")</dd>
+        <dt>Tanı notu</dt><dd class="text-break">@(Model.TaniNotu ?? "Belirtilmedi")</dd>
+        <dt>Tedavi / öneri notu</dt><dd class="text-break">@(Model.TedaviOneriNotu ?? "Belirtilmedi")</dd>
+        <dt>Kaydı oluşturan</dt><dd>@Model.OlusturanKullaniciAdi</dd></dl>
+    <div class="d-flex gap-3 flex-wrap mt-4">
+        @if (Model.Duzenlenebilir) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-clinic">Düzenle</a> }
+        @if (Model.Silinebilir) { <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a> }
+        <a asp-action="Index" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-clinic">Muayene geçmişine dön</a>
+    </div>
+</div></section>

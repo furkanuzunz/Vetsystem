@@ -145,6 +145,62 @@ namespace Vetsystem.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Vetsystem.Models.Entities.AsiKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OlusturanKullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("SonrakiDozTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("UygulamaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OlusturanKullaniciId");
+
+                    b.HasIndex("SonrakiDozTarihi");
+
+                    b.HasIndex("EvcilHayvanId", "KlinikId");
+
+                    b.HasIndex("EvcilHayvanId", "UygulamaTarihi");
+
+                    b.HasIndex("KlinikId", "UygulamaTarihi");
+
+                    b.ToTable("AsiKayitlari", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Asi_Aciklama", "\"Aciklama\" IS NULL OR length(\"Aciklama\") <= 2000");
+
+                            t.HasCheckConstraint("CK_Asi_Ad", "length(trim(\"AsiAdi\")) BETWEEN 1 AND 120");
+
+                            t.HasCheckConstraint("CK_Asi_Tarih", "\"UygulamaTarihi\" > '0001-01-01' AND (\"SonrakiDozTarihi\" IS NULL OR \"SonrakiDozTarihi\" >= \"UygulamaTarihi\")");
+                        });
+                });
+
             modelBuilder.Entity("Vetsystem.Models.Entities.EvcilHayvan", b =>
                 {
                     b.Property<int>("Id")
@@ -326,6 +382,105 @@ namespace Vetsystem.Data.Migrations
                             t.HasCheckConstraint("CK_Calisma_Gun", "\"Gun\" BETWEEN 0 AND 6");
 
                             t.HasCheckConstraint("CK_Calisma_Saat", "(\"Kapali\" = 1 AND \"AcilisSaati\" IS NULL AND \"KapanisSaati\" IS NULL) OR (\"Kapali\" = 0 AND \"AcilisSaati\" IS NOT NULL AND \"KapanisSaati\" IS NOT NULL AND \"KapanisSaati\" > \"AcilisSaati\")");
+                        });
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.KlinikHastaKaydi", b =>
+                {
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OlusturanKullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("EvcilHayvanId", "KlinikId");
+
+                    b.HasIndex("OlusturanKullaniciId");
+
+                    b.HasIndex("KlinikId", "EvcilHayvanId");
+
+                    b.ToTable("KlinikHastaKayitlari", (string)null);
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.MuayeneKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kaynak")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("KlinikGozlem")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("MuayeneTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OlusturanKullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Sikayet")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TaniNotu")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TedaviOneriNotu")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OlusturanKullaniciId");
+
+                    b.HasIndex("EvcilHayvanId", "KlinikId");
+
+                    b.HasIndex("EvcilHayvanId", "MuayeneTarihi");
+
+                    b.HasIndex("KlinikId", "MuayeneTarihi");
+
+                    b.HasIndex("VeterinerId", "KlinikId");
+
+                    b.HasIndex("VeterinerId", "MuayeneTarihi");
+
+                    b.ToTable("MuayeneKayitlari", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Muayene_Gozlem", "\"KlinikGozlem\" IS NULL OR length(\"KlinikGozlem\") <= 4000");
+
+                            t.HasCheckConstraint("CK_Muayene_Kaynak", "\"Kaynak\" = 0");
+
+                            t.HasCheckConstraint("CK_Muayene_Sikayet", "length(trim(\"Sikayet\")) BETWEEN 1 AND 1000");
+
+                            t.HasCheckConstraint("CK_Muayene_Tani", "\"TaniNotu\" IS NULL OR length(\"TaniNotu\") <= 2000");
+
+                            t.HasCheckConstraint("CK_Muayene_Tarih", "\"MuayeneTarihi\" > '0001-01-01'");
+
+                            t.HasCheckConstraint("CK_Muayene_Tedavi", "\"TedaviOneriNotu\" IS NULL OR length(\"TedaviOneriNotu\") <= 4000");
                         });
                 });
 
@@ -592,6 +747,31 @@ namespace Vetsystem.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Vetsystem.Models.Entities.AsiKaydi", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Entities.EvcilHayvan", "EvcilHayvan")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OlusturanKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.KlinikHastaKaydi", "KlinikHastaKaydi")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("KlinikHastaKaydi");
+                });
+
             modelBuilder.Entity("Vetsystem.Models.Entities.EvcilHayvan", b =>
                 {
                     b.HasOne("Vetsystem.Models.Entities.HayvanSahibi", "HayvanSahibi")
@@ -631,6 +811,65 @@ namespace Vetsystem.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.KlinikHastaKaydi", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Entities.EvcilHayvan", "EvcilHayvan")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.Klinik", "Klinik")
+                        .WithMany()
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OlusturanKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.MuayeneKaydi", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Entities.EvcilHayvan", "EvcilHayvan")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OlusturanKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.KlinikHastaKaydi", "KlinikHastaKaydi")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId", "KlinikId")
+                        .HasPrincipalKey("Id", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("KlinikHastaKaydi");
+
+                    b.Navigation("Veteriner");
                 });
 
             modelBuilder.Entity("Vetsystem.Models.Entities.Veteriner", b =>

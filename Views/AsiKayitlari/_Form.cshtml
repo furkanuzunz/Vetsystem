@@ -1,0 +1,38 @@
+@model AsiKaydiFormViewModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.Kayit is { } kayit)
+{
+    <input asp-for="EvcilHayvanId" type="hidden" /><input asp-for="KlinikId" type="hidden" />
+    <dl><dt>Evcil hayvan</dt><dd>@kayit.HayvanAdi</dd><dt>Klinik</dt><dd>@kayit.KlinikAdi</dd></dl>
+    <p class="form-text">Bu kayıt aynı hayvanın ve kliniğin geçmişinde kalır.</p>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" class="form-select"><option value="">Hayvan seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hayvanlar) { <option value="@h.Id">@h.Ad</option> }
+            </select><span asp-validation-for="EvcilHayvanId" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="KlinikId" class="form-label"></label>
+            <select asp-for="KlinikId" class="form-select"><option value="">Klinik seçiniz</option>
+                @foreach (var k in Model.Secenekler.Klinikler) { <option value="@k.Id">@k.Ad</option> }
+            </select><span asp-validation-for="KlinikId" class="text-danger"></span></div>
+    </div>
+    @if (Model.Secenekler.Hayvanlar.Count == 0 || Model.Secenekler.Klinikler.Count == 0)
+    { <p class="alert alert-info" role="status">Kayıt açılabilecek hasta dosyası bulunamadı. Klinik bağlantısı için yöneticiyle görüşün.</p> }
+}
+<div class="mb-3"><label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" maxlength="120" />
+    <span asp-validation-for="AsiAdi" class="text-danger"></span></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><label asp-for="UygulamaTarihi" class="form-label"></label>
+        <input asp-for="UygulamaTarihi" type="date" max="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="UygulamaTarihi" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" aria-describedby="sonraki-doz-yardim" />
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span></div>
+</div>
+<p class="form-text" id="sonraki-doz-yardim">Sonraki doz tarihi biliniyorsa yetkili hekim veya yönetici tarafından girilir. Uygulama tarihinden önce olamaz.</p>
+<div class="mb-3"><label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" maxlength="2000" rows="4"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger"></span></div>

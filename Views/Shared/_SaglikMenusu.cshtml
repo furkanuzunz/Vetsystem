@@ -1,0 +1,11 @@
+@{
+    var saglikController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<nav class="d-flex gap-3 flex-wrap mb-4" aria-label="Sağlık kayıtları">
+    <a asp-controller="KlinikHastalar" asp-action="Index"
+       aria-current="@(saglikController == "KlinikHastalar" ? "page" : null)">Hasta sağlık dosyaları</a>
+    <a asp-controller="AsiKayitlari" asp-action="Index"
+       aria-current="@(saglikController == "AsiKayitlari" ? "page" : null)">Aşı kayıtları</a>
+    <a asp-controller="MuayeneKayitlari" asp-action="Index"
+       aria-current="@(saglikController == "MuayeneKayitlari" ? "page" : null)">Muayene geçmişi</a>
+</nav>

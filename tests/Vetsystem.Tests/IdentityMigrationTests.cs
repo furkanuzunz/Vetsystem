@@ -71,8 +71,9 @@ public class IdentityMigrationTests
         Assert.Empty(await after.Users.ToListAsync(Ct));
         Assert.Empty(await after.Roles.ToListAsync(Ct));
         Assert.Empty(await after.Database.GetPendingMigrationsAsync(Ct));
-        Assert.Equal("20261205181403_AddIdentityAndAccountLinks",
-            (await after.Database.GetAppliedMigrationsAsync(Ct)).Last());
+        var applied = (await after.Database.GetAppliedMigrationsAsync(Ct)).ToArray();
+        Assert.Contains("20261205181403_AddIdentityAndAccountLinks", applied);
+        Assert.Equal(after.Database.GetMigrations(), applied);
         Assert.False(after.Database.HasPendingModelChanges());
         using var check = connection.CreateCommand();
         check.CommandText = "PRAGMA foreign_keys";

@@ -1,0 +1,56 @@
+@using Vetsystem.Security
+@model HayvanSaglikOzeti
+<section class="mt-5" aria-label="Hayvanın sağlık geçmişi">
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+        <h2 class="h4 mb-0">Aşı geçmişi</h2>
+        @if (Model.KlinikBaglari.Count > 0 &&
+            (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner)))
+        { <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-clinic">Aşı kaydı ekle</a> }
+    </div>
+    @if (Model.Asilar.Count == 0)
+    { <div class="record-card empty-state"><p class="mb-0">Henüz aşı kaydı yok.</p></div> }
+    else
+    {
+        <p class="form-text">Uygulama tarihine göre eskiden yeniye gösterilir. Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Hayvanın aşı geçmişi">
+            <table class="table align-middle mb-0"><caption class="px-3">@Model.HayvanAdi aşı geçmişi</caption>
+                <thead><tr><th scope="col">Uygulama tarihi</th><th scope="col">Aşı</th>
+                    <th scope="col">Klinik</th><th scope="col">Sonraki doz</th><th scope="col">Kayıt</th></tr></thead>
+                <tbody>@foreach (var asi in Model.Asilar)
+                {
+                    <tr><th scope="row">@asi.UygulamaTarihi.ToString("dd.MM.yyyy")</th><td>@asi.AsiAdi</td>
+                        <td>@asi.KlinikAdi</td><td>@(asi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")
+                            @if (asi.Yaklasiyor) { <span class="badge text-bg-warning">30 gün içinde</span> }</td>
+                        <td><a asp-controller="AsiKayitlari" asp-action="Details" asp-route-id="@asi.Id" aria-label="@(asi.AsiAdi + " aşı kaydını incele")">Detay</a></td></tr>
+                }</tbody>
+            </table>
+        </div>
+    }
+    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3 mt-5">
+        <h2 class="h4 mb-0">Muayene geçmişi</h2>
+        @if (Model.KlinikBaglari.Count > 0 &&
+            (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner)))
+        { <a asp-controller="MuayeneKayitlari" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-clinic">Geçmiş muayene ekle</a> }
+    </div>
+    @if (Model.Muayeneler.Count == 0)
+    { <div class="record-card empty-state"><p class="mb-0">Henüz muayene kaydı yok.</p></div> }
+    else
+    {
+        <p class="form-text">Muayene tarihine göre eskiden yeniye gösterilir. Bunlar geçmişten girilen muayene kayıtlarıdır.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Hayvanın muayene geçmişi">
+            <table class="table align-middle mb-0"><caption class="px-3">@Model.HayvanAdi muayene geçmişi</caption>
+                <thead><tr><th scope="col">Muayene tarihi</th><th scope="col">Klinik / hekim</th>
+                    <th scope="col">Başvuru nedeni</th><th scope="col">Kayıt</th></tr></thead>
+                <tbody>@foreach (var muayene in Model.Muayeneler)
+                {
+                    <tr><th scope="row">@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</th>
+                        <td>@muayene.KlinikAdi<br /><span class="text-muted">@muayene.VeterinerAdi</span></td>
+                        <td class="text-break">@muayene.Sikayet</td>
+                        <td><a asp-controller="MuayeneKayitlari" asp-action="Details" asp-route-id="@muayene.Id" aria-label="@(muayene.MuayeneTarihi.ToString("dd.MM.yyyy") + " tarihli muayeneyi incele")">Detay</a></td></tr>
+                }</tbody>
+            </table>
+        </div>
+    }
+    @if (User.IsInRole(Roller.Admin) && Model.KlinikBaglari.Count == 0)
+    { <a asp-controller="KlinikHastalar" asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-outline-clinic mt-3">Klinik sağlık dosyası aç</a> }
+</section>

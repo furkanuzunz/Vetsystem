@@ -1,0 +1,47 @@
+@model MuayeneKaydiFormViewModel
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+@if (Model.Kayit is { } kayit)
+{
+    <input asp-for="EvcilHayvanId" type="hidden" /><input asp-for="KlinikId" type="hidden" />
+    <dl><dt>Evcil hayvan</dt><dd>@kayit.HayvanAdi</dd><dt>Klinik</dt><dd>@kayit.KlinikAdi</dd>
+        <dt>Kayıt türü</dt><dd>Geçmişten girilen muayene</dd></dl>
+    <p class="form-text">Bu kayıt aynı hayvanın ve kliniğin geçmişinde kalır.</p>
+}
+else
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-6"><label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" class="form-select"><option value="">Hayvan seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hayvanlar) { <option value="@h.Id">@h.Ad</option> }
+            </select><span asp-validation-for="EvcilHayvanId" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="KlinikId" class="form-label"></label>
+            <select asp-for="KlinikId" class="form-select"><option value="">Klinik seçiniz</option>
+                @foreach (var k in Model.Secenekler.Klinikler) { <option value="@k.Id">@k.Ad</option> }
+            </select><span asp-validation-for="KlinikId" class="text-danger"></span></div>
+    </div>
+    @if (Model.Secenekler.Hayvanlar.Count == 0 || Model.Secenekler.Klinikler.Count == 0)
+    { <p class="alert alert-info" role="status">Kayıt açılabilecek hasta dosyası bulunamadı. Klinik bağlantısı için yöneticiyle görüşün.</p> }
+}
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" class="form-select"><option value="">Hekim seçiniz</option>
+            @foreach (var v in Model.Secenekler.Veterinerler.Where(v => v.KayitIcinSecilebilir))
+            { <option value="@v.Id">@v.Ad — @(Model.Secenekler.Klinikler.FirstOrDefault(k => k.Id == v.KlinikId)?.Ad ?? "Klinik")</option> }
+        </select><span asp-validation-for="VeterinerId" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="MuayeneTarihi" class="form-label"></label>
+        <input asp-for="MuayeneTarihi" type="date" max="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="MuayeneTarihi" class="text-danger"></span></div>
+</div>
+<p class="form-text">Muayenenin yapıldığı kliniği ve o klinikteki hekimi seçin. Gelecek tarihteki muayeneler geçmiş kaydı olarak eklenmez.</p>
+<div class="mb-3"><label asp-for="Sikayet" class="form-label"></label>
+    <textarea asp-for="Sikayet" class="form-control" maxlength="1000" rows="3"></textarea>
+    <span asp-validation-for="Sikayet" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="KlinikGozlem" class="form-label"></label>
+    <textarea asp-for="KlinikGozlem" class="form-control" maxlength="4000" rows="4"></textarea>
+    <span asp-validation-for="KlinikGozlem" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="TaniNotu" class="form-label"></label>
+    <textarea asp-for="TaniNotu" class="form-control" maxlength="2000" rows="4"></textarea>
+    <span asp-validation-for="TaniNotu" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="TedaviOneriNotu" class="form-label"></label>
+    <textarea asp-for="TedaviOneriNotu" class="form-control" maxlength="4000" rows="4"></textarea>
+    <span asp-validation-for="TedaviOneriNotu" class="text-danger"></span></div>

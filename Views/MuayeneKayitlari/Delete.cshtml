@@ -1,0 +1,14 @@
+@model MuayeneKaydiGorunumu
+@{ ViewData["Title"] = "Muayene kaydını sil"; }
+<section class="records-section"><div class="container form-container">
+    <partial name="_SaglikMenusu" /><h1>Muayene kaydını sil</h1>
+    <div class="record-card record-form"><div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <p><strong>@Model.HayvanAdi</strong> için geçmiş muayene kaydı silinecek.</p>
+        <p>@Model.MuayeneTarihi.ToString("dd.MM.yyyy") · @Model.KlinikAdi · @Model.VeterinerAdi</p>
+        <p>Bu kaydı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-3 flex-wrap">
+            <button type="submit" class="btn btn-danger">Evet, muayene kaydını sil</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç</a>
+        </form>
+    </div>
+</div></section>
