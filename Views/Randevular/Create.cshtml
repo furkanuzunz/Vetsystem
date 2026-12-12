@@ -1,0 +1,75 @@
+@model RandevuFormViewModel
+@{ ViewData["Title"] = "Yeni randevu"; }
+<section class="records-section"><div class="container form-container">
+    <h1>Yeni randevu</h1>
+    <p>Hayvanı seçip devam edin. Ardından hizmet, hekim ve tarihi seçerek uygun saatleri getirin.</p>
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <form asp-action="Create" method="get" class="record-card record-form mb-4" aria-label="Randevu seçimlerini yap">
+        <div class="mb-3"><label for="secim-hayvan" class="form-label">1. Evcil hayvan</label>
+            <select id="secim-hayvan" name="evcilHayvanId" class="form-select">
+                <option value="">Hayvan seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hayvanlar)
+                { <option value="@h.Id" selected="@(h.Id == Model.EvcilHayvanId)">@h.Ad</option> }
+            </select></div>
+        <div class="mb-3"><label for="secim-hizmet" class="form-label">2. Hizmet</label>
+            <select id="secim-hizmet" name="hizmetId" class="form-select" disabled="@(Model.Secenekler.Hizmetler.Count == 0)">
+                <option value="">Hizmet seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hizmetler)
+                { <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad — @h.KlinikAdi (@h.SureDakika dk, @h.Ucret.ToString("N2") TL)</option> }
+            </select></div>
+        <div class="mb-3"><label for="secim-hekim" class="form-label">3. Veteriner hekim</label>
+            <select id="secim-hekim" name="veterinerId" class="form-select" disabled="@(Model.Secenekler.Veterinerler.Count == 0)">
+                <option value="">Hekim seçiniz</option>
+                @foreach (var v in Model.Secenekler.Veterinerler)
+                { <option value="@v.Id" selected="@(v.Id == Model.VeterinerId)">@v.Ad</option> }
+            </select></div>
+        <div class="mb-3"><label for="secim-tarih" class="form-label">4. Randevu tarihi</label>
+            <input id="secim-tarih" name="randevuTarihi" type="date" class="form-control"
+                   min="@Model.Bugun.ToString("yyyy-MM-dd")" value="@Model.RandevuTarihi?.ToString("yyyy-MM-dd")" />
+            <p class="form-text">Tarih ve saatler Türkiye saatine göre değerlendirilir.</p></div>
+        <button type="submit" class="btn btn-clinic">Devam et / saatleri göster</button>
+        <p class="form-text mt-3 mb-0">Her seçimden sonra bu düğmeyle seçenekleri güncelleyebilirsiniz. Tüm seçimler tamamlandığında uygun saatler aşağıda görünür.</p>
+    </form>
+    @if (Model.Secenekler.Hayvanlar.Count == 0)
+    {
+        <p class="alert alert-info" role="status">Randevu açılabilecek bir hayvan dosyası bulunamadı. Hayvanın ilgili klinikte kayıtlı olması gerekir; yöneticiyle görüşün.</p>
+    }
+    else if (Model.EvcilHayvanId > 0 && Model.Secenekler.Hizmetler.Count == 0)
+    {
+        <p class="alert alert-info" role="status">Bu hayvan için seçilebilecek aktif hizmet bulunamadı. Klinik dosyası ve hizmetler için yöneticiyle görüşün.</p>
+    }
+    @if (Model.Musaitlik is { } musaitlik)
+    {
+        <h2 class="h4">5. Uygun başlangıç saati</h2>
+        @if (musaitlik.CalismaAraliklari.Count > 0)
+        {
+            <p>Bu günün çalışma aralıkları:
+                @string.Join(", ", musaitlik.CalismaAraliklari.Select(a => a.BaslangicSaati.ToString("HH:mm") + "–" + a.BitisSaati.ToString("HH:mm")))</p>
+        }
+        @if (musaitlik.BaslangicSaatleri.Count == 0)
+        {
+            <p class="alert alert-info" role="status">@(musaitlik.Mesaj ?? "Bu seçimler için uygun saat bulunamadı. Başka bir tarih veya hekim seçiniz.")</p>
+        }
+        else
+        {
+            <form asp-action="Create" method="post" class="record-card record-form">
+                <input asp-for="EvcilHayvanId" type="hidden" />
+                <input asp-for="HizmetId" type="hidden" />
+                <input asp-for="VeterinerId" type="hidden" />
+                <input asp-for="RandevuTarihi" type="hidden" value="@Model.RandevuTarihi?.ToString("yyyy-MM-dd")" />
+                <p class="form-text">Seçtiğiniz hizmetin tamamının sığdığı boş saatler gösterilir. Talebi gönderdiğinizde saat yeniden kontrol edilir.</p>
+                <div class="mb-3"><label asp-for="BaslangicSaati" class="form-label"></label>
+                    <select asp-for="BaslangicSaati" class="form-select"><option value="">Uygun saat seçiniz</option>
+                        @foreach (var saat in musaitlik.BaslangicSaatleri)
+                        { <option value="@saat.ToString("HH:mm")">@saat.ToString("HH:mm")</option> }
+                    </select><span asp-validation-for="BaslangicSaati" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Aciklama" class="form-label"></label>
+                    <textarea asp-for="Aciklama" class="form-control" maxlength="2000" rows="3"></textarea>
+                    <span asp-validation-for="Aciklama" class="text-danger"></span></div>
+                <button type="submit" class="btn btn-clinic">Randevu talebi oluştur</button>
+            </form>
+        }
+    }
+    <a asp-action="Index" class="btn btn-outline-clinic mt-4">Randevulara dön</a>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -4,7 +4,7 @@
 {
     <input asp-for="EvcilHayvanId" type="hidden" /><input asp-for="KlinikId" type="hidden" />
     <dl><dt>Evcil hayvan</dt><dd>@kayit.HayvanAdi</dd><dt>Klinik</dt><dd>@kayit.KlinikAdi</dd>
-        <dt>Kayıt türü</dt><dd>Geçmişten girilen muayene</dd></dl>
+        <dt>Kayıt türü</dt><dd>@(kayit.RandevuId.HasValue ? "Tamamlanan randevuya bağlı muayene" : "Geçmişten girilen muayene")</dd></dl>
     <p class="form-text">Bu kayıt aynı hayvanın ve kliniğin geçmişinde kalır.</p>
 }
 else
@@ -23,6 +23,16 @@ else
     { <p class="alert alert-info" role="status">Kayıt açılabilecek hasta dosyası bulunamadı. Klinik bağlantısı için yöneticiyle görüşün.</p> }
 }
 <div class="row g-3 mb-3">
+@if (Model.Kayit?.RandevuId.HasValue == true)
+{
+    <input asp-for="VeterinerId" type="hidden" />
+    <input asp-for="MuayeneTarihi" type="hidden" value="@Model.MuayeneTarihi?.ToString("yyyy-MM-dd")" />
+    <div class="col-12"><p>Veteriner hekim: <strong>@Model.Kayit.VeterinerAdi</strong><br />
+        Muayene tarihi: <strong>@Model.Kayit.MuayeneTarihi.ToString("dd.MM.yyyy")</strong></p>
+        <p class="form-text">Bu alanlar tamamlanan randevuya bağlıdır ve değiştirilemez.</p></div>
+}
+else
+{
     <div class="col-md-6"><label asp-for="VeterinerId" class="form-label"></label>
         <select asp-for="VeterinerId" class="form-select"><option value="">Hekim seçiniz</option>
             @foreach (var v in Model.Secenekler.Veterinerler.Where(v => v.KayitIcinSecilebilir))
@@ -31,8 +41,10 @@ else
     <div class="col-md-6"><label asp-for="MuayeneTarihi" class="form-label"></label>
         <input asp-for="MuayeneTarihi" type="date" max="@Model.Bugun.ToString("yyyy-MM-dd")" class="form-control" />
         <span asp-validation-for="MuayeneTarihi" class="text-danger"></span></div>
+}
 </div>
-<p class="form-text">Muayenenin yapıldığı kliniği ve o klinikteki hekimi seçin. Gelecek tarihteki muayeneler geçmiş kaydı olarak eklenmez.</p>
+@if (Model.Kayit?.RandevuId.HasValue != true)
+{ <p class="form-text">Muayenenin yapıldığı kliniği ve o klinikteki hekimi seçin. Gelecek tarihteki muayeneler geçmiş kaydı olarak eklenmez.</p> }
 <div class="mb-3"><label asp-for="Sikayet" class="form-label"></label>
     <textarea asp-for="Sikayet" class="form-control" maxlength="1000" rows="3"></textarea>
     <span asp-validation-for="Sikayet" class="text-danger"></span></div>

@@ -60,7 +60,9 @@ public static class SaglikModelConfiguration
         {
             entity.ToTable("MuayeneKayitlari", table =>
             {
-                table.HasCheckConstraint("CK_Muayene_Kaynak", "\"Kaynak\" = 0");
+                table.HasCheckConstraint("CK_Muayene_Kaynak",
+                    "(\"Kaynak\" = 0 AND \"RandevuId\" IS NULL) OR " +
+                    "(\"Kaynak\" = 1 AND \"RandevuId\" IS NOT NULL)");
                 table.HasCheckConstraint("CK_Muayene_Tarih",
                     "\"MuayeneTarihi\" > '0001-01-01'");
                 table.HasCheckConstraint("CK_Muayene_Sikayet",

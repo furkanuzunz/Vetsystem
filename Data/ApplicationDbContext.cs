@@ -26,12 +26,14 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<KlinikHastaKaydi> KlinikHastaKayitlari => Set<KlinikHastaKaydi>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<MuayeneKaydi> MuayeneKayitlari => Set<MuayeneKaydi>();
+    public DbSet<Randevu> Randevular => Set<Randevu>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         VeterinerModelConfiguration.Configure(modelBuilder);
         SaglikModelConfiguration.Configure(modelBuilder);
+        RandevuModelConfiguration.Configure(modelBuilder);
 
         modelBuilder.Entity<HayvanSahibi>(entity =>
         {

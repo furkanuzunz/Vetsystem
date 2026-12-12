@@ -89,12 +89,14 @@ public sealed class KlinikHastaService(ApplicationDbContext db,
             if (await db.Set<AsiKaydi>().AnyAsync(a =>
                     a.EvcilHayvanId == evcilHayvanId &&
                     a.KlinikId == klinikId, cancellationToken) ||
+                await db.Randevular.AnyAsync(r => r.EvcilHayvanId == evcilHayvanId &&
+                    r.KlinikId == klinikId, cancellationToken) ||
                 await db.Set<MuayeneKaydi>().AnyAsync(m =>
                     m.EvcilHayvanId == evcilHayvanId &&
                     m.KlinikId == klinikId, cancellationToken))
                 return KayitSonucu.Hata(
-                    "Sağlık geçmişi bulunan klinik bağlantısı ayrılamaz. " +
-                    "Aşı ve muayene kayıtları korunur.");
+                    "Sağlık geçmişi bulunan veya randevusu olan klinik bağlantısı ayrılamaz. " +
+                    "Aşı, muayene ve randevu kayıtları korunur.");
             db.Remove(entity);
             await db.SaveChangesAsync(cancellationToken);
             return KayitSonucu.Tamam(evcilHayvanId);
@@ -136,6 +138,8 @@ public sealed class KlinikHastaService(ApplicationDbContext db,
             h.EvcilHayvanId, h.EvcilHayvan.Ad, h.KlinikId, h.Klinik.Ad,
             admin && !db.Set<AsiKaydi>().Any(a =>
                 a.EvcilHayvanId == h.EvcilHayvanId && a.KlinikId == h.KlinikId) &&
+            !db.Randevular.Any(r =>
+                r.EvcilHayvanId == h.EvcilHayvanId && r.KlinikId == h.KlinikId) &&
             !db.Set<MuayeneKaydi>().Any(m =>
                 m.EvcilHayvanId == h.EvcilHayvanId && m.KlinikId == h.KlinikId)));
     }

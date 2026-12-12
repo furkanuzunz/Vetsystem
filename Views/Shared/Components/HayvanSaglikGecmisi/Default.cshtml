@@ -36,14 +36,15 @@
     { <div class="record-card empty-state"><p class="mb-0">Henüz muayene kaydı yok.</p></div> }
     else
     {
-        <p class="form-text">Muayene tarihine göre eskiden yeniye gösterilir. Bunlar geçmişten girilen muayene kayıtlarıdır.</p>
+        <p class="form-text">Geçmişten girilen ve tamamlanan randevulara bağlı muayeneler, muayene tarihine göre eskiden yeniye gösterilir.</p>
         <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Hayvanın muayene geçmişi">
             <table class="table align-middle mb-0"><caption class="px-3">@Model.HayvanAdi muayene geçmişi</caption>
                 <thead><tr><th scope="col">Muayene tarihi</th><th scope="col">Klinik / hekim</th>
                     <th scope="col">Başvuru nedeni</th><th scope="col">Kayıt</th></tr></thead>
                 <tbody>@foreach (var muayene in Model.Muayeneler)
                 {
-                    <tr><th scope="row">@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</th>
+                    <tr><th scope="row">@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")<br />
+                        <span class="fw-normal text-muted">@(muayene.RandevuId.HasValue ? "Tamamlanan randevu" : "Geçmiş kayıt")</span></th>
                         <td>@muayene.KlinikAdi<br /><span class="text-muted">@muayene.VeterinerAdi</span></td>
                         <td class="text-break">@muayene.Sikayet</td>
                         <td><a asp-controller="MuayeneKayitlari" asp-action="Details" asp-route-id="@muayene.Id" aria-label="@(muayene.MuayeneTarihi.ToString("dd.MM.yyyy") + " tarihli muayeneyi incele")">Detay</a></td></tr>

@@ -337,6 +337,11 @@ namespace Vetsystem.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Aktif")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Eposta")
                         .HasMaxLength(254)
                         .HasColumnType("TEXT");
@@ -438,6 +443,9 @@ namespace Vetsystem.Data.Migrations
                     b.Property<DateTimeOffset>("OlusturulmaZamani")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("RandevuId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Sikayet")
                         .IsRequired()
                         .HasMaxLength(1000)
@@ -458,6 +466,10 @@ namespace Vetsystem.Data.Migrations
 
                     b.HasIndex("OlusturanKullaniciId");
 
+                    b.HasIndex("RandevuId")
+                        .IsUnique()
+                        .HasFilter("\"RandevuId\" IS NOT NULL");
+
                     b.HasIndex("EvcilHayvanId", "KlinikId");
 
                     b.HasIndex("EvcilHayvanId", "MuayeneTarihi");
@@ -468,11 +480,14 @@ namespace Vetsystem.Data.Migrations
 
                     b.HasIndex("VeterinerId", "MuayeneTarihi");
 
+                    b.HasIndex("RandevuId", "EvcilHayvanId", "KlinikId", "VeterinerId", "MuayeneTarihi")
+                        .IsUnique();
+
                     b.ToTable("MuayeneKayitlari", null, t =>
                         {
                             t.HasCheckConstraint("CK_Muayene_Gozlem", "\"KlinikGozlem\" IS NULL OR length(\"KlinikGozlem\") <= 4000");
 
-                            t.HasCheckConstraint("CK_Muayene_Kaynak", "\"Kaynak\" = 0");
+                            t.HasCheckConstraint("CK_Muayene_Kaynak", "(\"Kaynak\" = 0 AND \"RandevuId\" IS NULL) OR (\"Kaynak\" = 1 AND \"RandevuId\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_Muayene_Sikayet", "length(trim(\"Sikayet\")) BETWEEN 1 AND 1000");
 
@@ -481,6 +496,110 @@ namespace Vetsystem.Data.Migrations
                             t.HasCheckConstraint("CK_Muayene_Tarih", "\"MuayeneTarihi\" > '0001-01-01'");
 
                             t.HasCheckConstraint("CK_Muayene_Tedavi", "\"TedaviOneriNotu\" IS NULL OR length(\"TedaviOneriNotu\") <= 4000");
+                        });
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.Randevu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Durum")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetSuresiDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("HizmetUcreti")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("IslemNotu")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("OlusturanKullaniciId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("OlusturulmaZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OnayRedKullaniciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("OnayRedZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("RandevuTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SonIslemKullaniciId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("SonIslemZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OlusturanKullaniciId");
+
+                    b.HasIndex("OnayRedKullaniciId");
+
+                    b.HasIndex("SonIslemKullaniciId");
+
+                    b.HasIndex("EvcilHayvanId", "KlinikId");
+
+                    b.HasIndex("EvcilHayvanId", "RandevuTarihi");
+
+                    b.HasIndex("HizmetId", "KlinikId");
+
+                    b.HasIndex("KlinikId", "RandevuTarihi");
+
+                    b.HasIndex("VeterinerId", "KlinikId");
+
+                    b.HasIndex("VeterinerId", "RandevuTarihi", "Durum", "BaslangicSaati");
+
+                    b.ToTable("Randevular", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Randevu_Aciklama", "\"Aciklama\" IS NULL OR length(\"Aciklama\") <= 2000");
+
+                            t.HasCheckConstraint("CK_Randevu_Durum", "\"Durum\" BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_Randevu_IslemNotu", "\"IslemNotu\" IS NULL OR length(\"IslemNotu\") <= 1000");
+
+                            t.HasCheckConstraint("CK_Randevu_OnayAudit", "(\"OnayRedKullaniciId\" IS NULL AND \"OnayRedZamani\" IS NULL) OR (\"OnayRedKullaniciId\" IS NOT NULL AND \"OnayRedZamani\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Randevu_Saat", "\"BaslangicSaati\" GLOB '[0-2][0-9]:[0-5][0-9]:00' AND \"BitisSaati\" GLOB '[0-2][0-9]:[0-5][0-9]:00' AND \"BaslangicSaati\" < \"BitisSaati\" AND \"BitisSaati\" < '24:00:00' AND (CAST(substr(\"BitisSaati\",1,2) AS INTEGER)*60 + CAST(substr(\"BitisSaati\",4,2) AS INTEGER) - CAST(substr(\"BaslangicSaati\",1,2) AS INTEGER)*60 - CAST(substr(\"BaslangicSaati\",4,2) AS INTEGER)) = \"HizmetSuresiDakika\"");
+
+                            t.HasCheckConstraint("CK_Randevu_Sure", "\"HizmetSuresiDakika\" BETWEEN 1 AND 1440");
+
+                            t.HasCheckConstraint("CK_Randevu_Tarih", "\"RandevuTarihi\" > '0001-01-01'");
+
+                            t.HasCheckConstraint("CK_Randevu_Ucret", "typeof(\"HizmetUcreti\") = 'integer' AND \"HizmetUcreti\" BETWEEN 0 AND 100000000");
                         });
                 });
 
@@ -865,7 +984,60 @@ namespace Vetsystem.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Vetsystem.Models.Entities.Randevu", "Randevu")
+                        .WithOne("MuayeneKaydi")
+                        .HasForeignKey("Vetsystem.Models.Entities.MuayeneKaydi", "RandevuId", "EvcilHayvanId", "KlinikId", "VeterinerId", "MuayeneTarihi")
+                        .HasPrincipalKey("Vetsystem.Models.Entities.Randevu", "Id", "EvcilHayvanId", "KlinikId", "VeterinerId", "RandevuTarihi")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("EvcilHayvan");
+
+                    b.Navigation("KlinikHastaKaydi");
+
+                    b.Navigation("Randevu");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.Randevu", b =>
+                {
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OlusturanKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("OnayRedKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vetsystem.Models.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("SonIslemKullaniciId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vetsystem.Models.Entities.KlinikHastaKaydi", "KlinikHastaKaydi")
+                        .WithMany()
+                        .HasForeignKey("EvcilHayvanId", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.Hizmet", "Hizmet")
+                        .WithMany()
+                        .HasForeignKey("HizmetId", "KlinikId")
+                        .HasPrincipalKey("Id", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vetsystem.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany()
+                        .HasForeignKey("VeterinerId", "KlinikId")
+                        .HasPrincipalKey("Id", "KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
 
                     b.Navigation("KlinikHastaKaydi");
 
@@ -956,6 +1128,11 @@ namespace Vetsystem.Data.Migrations
                     b.Navigation("Hizmetler");
 
                     b.Navigation("Veterinerler");
+                });
+
+            modelBuilder.Entity("Vetsystem.Models.Entities.Randevu", b =>
+                {
+                    b.Navigation("MuayeneKaydi");
                 });
 
             modelBuilder.Entity("Vetsystem.Models.Entities.Uzmanlik", b =>

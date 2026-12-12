@@ -58,6 +58,11 @@ public sealed class MuayeneKaydiService(ApplicationDbContext db,
                     entity.KlinikId != input.KlinikId)
                     return KayitSonucu.Hata(
                         "Kaydın hayvanı ve kliniği değiştirilemez.");
+                if (entity.RandevuId.HasValue &&
+                    (entity.VeterinerId != input.VeterinerId ||
+                     entity.MuayeneTarihi != input.MuayeneTarihi))
+                    return KayitSonucu.Hata(
+                        "Randevuya bağlı kaydın hekimi ve tarihi değiştirilemez.");
             }
             if (!await erisim.HastaIzinliAsync(input.EvcilHayvanId,
                     input.KlinikId, cancellationToken))
@@ -118,6 +123,46 @@ public sealed class MuayeneKaydiService(ApplicationDbContext db,
         }, cancellationToken);
     }
 
+    public Task<KayitSonucu> RandevudanKaydetAsync(int randevuId,
+        RandevuMuayeneInputModel input, CancellationToken cancellationToken)
+    {
+        if (!erisim.YazmaRolu) return Task.FromResult(KayitSonucu.Yok());
+        return YetkiliIslem.YazAsync(db, async () =>
+        {
+            var randevu = await db.Randevular.AsNoTracking()
+                .SingleOrDefaultAsync(r => r.Id == randevuId, cancellationToken);
+            if (randevu is null || !erisim.Admin &&
+                !await erisim.KendiHekimiAsync(randevu.VeterinerId,
+                    randevu.KlinikId, cancellationToken)) return KayitSonucu.Yok();
+            if (randevu.Durum != RandevuDurumu.Tamamlandi)
+                return KayitSonucu.Hata(
+                    "Muayene notu yalnız tamamlanan randevuya eklenebilir.");
+            if (await db.MuayeneKayitlari.AnyAsync(
+                    m => m.RandevuId == randevuId, cancellationToken))
+                return KayitSonucu.Hata("Bu randevunun muayene notu zaten var.");
+            var errors = SaglikErisimi.Dogrula(input);
+            if (errors.Count > 0) return KayitSonucu.Gecersiz(errors);
+            var entity = new MuayeneKaydi
+            {
+                RandevuId = randevu.Id,
+                EvcilHayvanId = randevu.EvcilHayvanId,
+                KlinikId = randevu.KlinikId,
+                VeterinerId = randevu.VeterinerId,
+                MuayeneTarihi = randevu.RandevuTarihi,
+                Kaynak = MuayeneKaynakTuru.Randevu,
+                Sikayet = input.Sikayet.Trim(),
+                KlinikGozlem = SaglikErisimi.BosIseNull(input.KlinikGozlem),
+                TaniNotu = SaglikErisimi.BosIseNull(input.TaniNotu),
+                TedaviOneriNotu = SaglikErisimi.BosIseNull(input.TedaviOneriNotu),
+                OlusturanKullaniciId = erisim.KullaniciId!,
+                OlusturulmaZamani = takvim.UtcSimdi
+            };
+            db.MuayeneKayitlari.Add(entity);
+            await db.SaveChangesAsync(cancellationToken);
+            return KayitSonucu.Tamam(entity.Id);
+        }, cancellationToken);
+    }
+
     private IQueryable<MuayeneKaydiGorunumu> Gorunum(
         IQueryable<MuayeneKaydi> query)
     {
@@ -137,6 +182,6 @@ public sealed class MuayeneKaydiService(ApplicationDbContext db,
             admin || hekim && m.OlusturanKullaniciId == userId &&
                 db.Veterinerler.Any(v => v.Id == m.VeterinerId && v.Aktif &&
                     v.ApplicationUserId == userId && v.KlinikId == m.KlinikId),
-            admin));
+            admin, m.RandevuId));
     }
 }

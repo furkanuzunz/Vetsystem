@@ -56,6 +56,10 @@ public class VeterinerYonetimService(ApplicationDbContext context)
                 "Hekimin bağlı olduğu klinik bu formdan değiştirilemez.",
                 "KlinikId");
 
+        if (id.HasValue && !input.Aktif && await RandevuPlanKoruma.Rezervasyonlar(context)
+                .AnyAsync(r => r.VeterinerId == id.Value, cancellationToken))
+            return KayitSonucu.Hata(
+                "Bekleyen veya onaylı randevuları bulunan hekim pasife alınamaz.");
         // Entity'yi formdan doğrudan bağlamak yerine izinli alanları eşleriz.
         veteriner.Ad = input.Ad.Trim();
         veteriner.Soyad = input.Soyad.Trim();
@@ -75,6 +79,8 @@ public class VeterinerYonetimService(ApplicationDbContext context)
         var veteriner = await context.Veterinerler.SingleOrDefaultAsync(
             v => v.Id == id, cancellationToken);
         if (veteriner is null) return KayitSonucu.Yok();
+        if (await context.Randevular.AnyAsync(r => r.VeterinerId == id, cancellationToken))
+            return KayitSonucu.Hata("Randevu geçmişi bulunan hekim silinemez.");
         if (await context.MuayeneKayitlari.AnyAsync(
                 m => m.VeterinerId == id, cancellationToken))
             return KayitSonucu.Hata(
@@ -121,6 +127,10 @@ public class VeterinerYonetimService(ApplicationDbContext context)
                 "Yalnızca hekimin kendi kliniğindeki hizmetler atanabilir.",
                 "HizmetIdleri");
 
+        if (await RandevuPlanKoruma.Rezervasyonlar(context).AnyAsync(r =>
+                r.VeterinerId == id && !input.HizmetIdleri.Contains(r.HizmetId), cancellationToken))
+            return KayitSonucu.Hata(
+                "Bekleyen/onaylı randevunun hizmet ataması kaldırılamaz.", "HizmetIdleri");
         // Seçili kalan bağlantılar korunur; yalnız fark eklenir veya kaldırılır.
         foreach (var eski in veteriner.Uzmanliklar
                      .Where(a => !input.UzmanlikIdleri.Contains(a.UzmanlikId))
@@ -248,6 +258,20 @@ public class VeterinerYonetimService(ApplicationDbContext context)
             return KayitSonucu.Hata(
                 "Bu hekimin aynı gün başka bir müsaitlik aralığıyla çakışıyor.",
                 "BaslangicSaati");
+        if (id.HasValue)
+        {
+            var oldDay = musaitlik.Gun;
+            var reservations = await RandevuPlanKoruma.Rezervasyonlar(context)
+                .Where(r => r.VeterinerId == veterinerId).ToListAsync(cancellationToken);
+            var otherRanges = await context.VeterinerMusaitlikleri.AsNoTracking()
+                .Where(m => m.VeterinerId == veterinerId && m.Id != id.Value)
+                .ToListAsync(cancellationToken);
+            if (reservations.Any(r => r.RandevuTarihi.DayOfWeek == oldDay &&
+                    !(input.Gun == oldDay && baslangic <= r.BaslangicSaati && r.BitisSaati <= bitis) &&
+                    !otherRanges.Any(m => m.Gun == oldDay &&
+                        m.BaslangicSaati <= r.BaslangicSaati && r.BitisSaati <= m.BitisSaati)))
+                return KayitSonucu.Hata("Müsaitlik değişikliği mevcut randevuyla çelişiyor.");
+        }
         musaitlik.VeterinerId = veterinerId;
         musaitlik.Gun = input.Gun;
         musaitlik.BaslangicSaati = baslangic;
@@ -263,6 +287,11 @@ public class VeterinerYonetimService(ApplicationDbContext context)
         var musaitlik = await context.VeterinerMusaitlikleri
             .SingleOrDefaultAsync(m => m.Id == id, cancellationToken);
         if (musaitlik is null) return KayitSonucu.Yok();
+        var reservations = await RandevuPlanKoruma.Rezervasyonlar(context)
+            .Where(r => r.VeterinerId == musaitlik.VeterinerId).ToListAsync(cancellationToken);
+        if (reservations.Any(r => r.RandevuTarihi.DayOfWeek == musaitlik.Gun &&
+                musaitlik.BaslangicSaati <= r.BaslangicSaati && r.BitisSaati <= musaitlik.BitisSaati))
+            return KayitSonucu.Hata("Bu müsaitlik aralığında bekleyen/onaylı randevu var.");
         context.VeterinerMusaitlikleri.Remove(musaitlik);
         await context.SaveChangesAsync(cancellationToken);
         return KayitSonucu.Tamam(id);

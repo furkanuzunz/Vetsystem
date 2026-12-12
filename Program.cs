@@ -37,6 +37,7 @@ builder.Services.AddSingleton<IKlinikTakvimi, KlinikTakvimi>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<IMuayeneKaydiService, MuayeneKaydiService>();
 builder.Services.AddScoped<IKlinikHastaService, KlinikHastaService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 var app = builder.Build();
 

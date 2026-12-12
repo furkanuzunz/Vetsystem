@@ -6,7 +6,7 @@
     <dl class="record-card record-details"><dt>Evcil hayvan</dt><dd><a asp-controller="KlinikHastalar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.HayvanAdi</a></dd>
         <dt>Klinik</dt><dd>@Model.KlinikAdi</dd><dt>Veteriner hekim</dt><dd>@Model.VeterinerAdi</dd>
         <dt>Muayene tarihi</dt><dd>@Model.MuayeneTarihi.ToString("dd.MM.yyyy")</dd>
-        <dt>Kayıt türü</dt><dd>Geçmişten girilen muayene</dd>
+        <dt>Kayıt türü</dt><dd>@(Model.RandevuId.HasValue ? "Tamamlanan randevuya bağlı muayene" : "Geçmişten girilen muayene")</dd>
         <dt>Şikâyet / başvuru nedeni</dt><dd class="text-break">@Model.Sikayet</dd>
         <dt>Klinik gözlem</dt><dd class="text-break">@(Model.KlinikGozlem ?? "Belirtilmedi")</dd>
         <dt>Tanı notu</dt><dd class="text-break">@(Model.TaniNotu ?? "Belirtilmedi")</dd>

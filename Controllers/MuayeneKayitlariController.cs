@@ -8,7 +8,7 @@ namespace Vetsystem.Controllers;
 
 [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner + "," + Roller.Uye)]
 public class MuayeneKayitlariController(IMuayeneKaydiService muayeneler,
-    IKlinikTakvimi takvim) : Controller
+    IKlinikTakvimi takvim, IRandevuService randevular) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(int? evcilHayvanId,
@@ -27,6 +27,40 @@ public class MuayeneKayitlariController(IMuayeneKaydiService muayeneler,
     {
         var kayit = await muayeneler.GetirAsync(id, cancellationToken);
         return kayit is null ? NotFound() : View(kayit);
+    }
+
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner), HttpGet]
+    public async Task<IActionResult> RandevudanEkle([FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        var randevu = await randevular.GetirAsync(id, cancellationToken);
+        if (randevu is null) return NotFound();
+        if (!randevu.MuayeneEklenebilir) return Forbid();
+        return View(new RandevuMuayeneFormViewModel { Randevu = randevu });
+    }
+
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RandevudanEkle([FromRoute] int id,
+        RandevuMuayeneFormViewModel input, CancellationToken cancellationToken)
+    {
+        var randevu = await randevular.GetirAsync(id, cancellationToken);
+        if (randevu is null) return NotFound();
+        if (!randevu.MuayeneEklenebilir) return Forbid();
+        if (ModelState.IsValid)
+        {
+            var sonuc = await muayeneler.RandevudanKaydetAsync(
+                id, input, cancellationToken);
+            if (sonuc.Bulunamadi) return NotFound();
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = "Tamamlanan randevunun muayene notu kaydedildi.";
+                return RedirectToAction(nameof(Details), new { id = sonuc.Id });
+            }
+            ModelState.HatalariEkle(sonuc);
+        }
+        input.Randevu = randevu;
+        return View(input);
     }
 
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner), HttpGet]

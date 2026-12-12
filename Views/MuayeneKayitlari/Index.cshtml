@@ -4,7 +4,7 @@
 <section class="records-section"><div class="container">
     <partial name="_KayitBildirim" /><partial name="_SaglikMenusu" />
     <div class="records-heading">
-        <div><h1>Muayene geçmişi</h1><p class="text-muted">Geçmişten girilmiş klinik muayene kayıtlarını inceleyin.</p></div>
+        <div><h1>Muayene geçmişi</h1><p class="text-muted">Gerçekleşmiş muayenelerin klinik kayıtlarını inceleyin.</p></div>
         @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
         { <a asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="btn btn-clinic">Geçmiş muayene ekle</a> }
     </div>
@@ -49,7 +49,7 @@
                     <tr><th scope="row"><a asp-controller="KlinikHastalar" asp-action="Details" asp-route-id="@kayit.EvcilHayvanId">@kayit.HayvanAdi</a><br />
                         <span class="text-muted fw-normal">@kayit.KlinikAdi</span></th>
                         <td><time datetime="@kayit.MuayeneTarihi.ToString("yyyy-MM-dd")">@kayit.MuayeneTarihi.ToString("dd.MM.yyyy")</time><br />
-                            <span class="text-muted">Geçmiş kayıt</span></td>
+                            <span class="text-muted">@(kayit.RandevuId.HasValue ? "Tamamlanan randevu" : "Geçmiş kayıt")</span></td>
                         <td>@kayit.VeterinerAdi</td><td class="text-break">@kayit.Sikayet</td>
                         <td><div class="record-actions"><a asp-action="Details" asp-route-id="@kayit.Id" aria-label="@(kayit.HayvanAdi + " muayene kaydının detayı")">Detay</a>
                             @if (kayit.Duzenlenebilir) { <a asp-action="Edit" asp-route-id="@kayit.Id">Düzenle</a> }

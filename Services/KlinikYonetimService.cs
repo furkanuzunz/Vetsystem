@@ -33,11 +33,16 @@ public class KlinikYonetimService(ApplicationDbContext context)
                     { Gun = gun, Kapali = true });
             context.Klinikler.Add(klinik);
         }
+        if (!input.Aktif && await RandevuPlanKoruma.Rezervasyonlar(context)
+                .AnyAsync(r => r.KlinikId == klinik.Id, cancellationToken))
+            return KayitSonucu.Hata(
+                "Bekleyen veya onaylı randevular varken klinik kapatılamaz. Önce randevuları yönetin.");
         klinik.Ad = input.Ad.Trim();
         klinik.Telefon = input.Telefon.Trim();
         klinik.Eposta = BosIseNull(input.Eposta);
         klinik.Adres = input.Adres.Trim();
         klinik.Aciklama = BosIseNull(input.Aciklama);
+        klinik.Aktif = input.Aktif;
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return KayitSonucu.Tamam(klinik.Id);
@@ -63,6 +68,13 @@ public class KlinikYonetimService(ApplicationDbContext context)
                         hata.MemberNames.Select(alan => $"Gunler[{i}].{alan}")));
             }
             if (hatalar.Count > 0) return KayitSonucu.Gecersiz(hatalar);
+
+            var randevular = await RandevuPlanKoruma.Rezervasyonlar(context)
+                .Where(r => r.KlinikId == klinikId).ToListAsync(cancellationToken);
+            if (randevular.Any(r => input.Gunler.Any(g => g.Gun == r.RandevuTarihi.DayOfWeek &&
+                    (g.Kapali || r.BaslangicSaati < g.AcilisSaati || r.BitisSaati > g.KapanisSaati))))
+                return KayitSonucu.Hata(
+                    "Yeni çalışma saatleri bekleyen/onaylı randevuyla çelişiyor. Önce randevuyu yönetin.");
 
             var hekimSaatleri = await context.VeterinerMusaitlikleri.AsNoTracking()
                 .Where(m => m.Veteriner.KlinikId == klinikId)
@@ -132,8 +144,9 @@ public class KlinikYonetimService(ApplicationDbContext context)
         context.Hizmetler.AsNoTracking().Include(h => h.Klinik)
             .SingleOrDefaultAsync(h => h.Id == id, cancellationToken);
 
-    public async Task<KayitSonucu> HizmetKaydetAsync(int? id,
-        HizmetInputModel input, CancellationToken cancellationToken)
+    public Task<KayitSonucu> HizmetKaydetAsync(int? id,
+        HizmetInputModel input, CancellationToken cancellationToken) =>
+        YetkiliIslem.YazAsync(context, async () =>
     {
         var hizmet = id.HasValue
             ? await context.Hizmetler.SingleOrDefaultAsync(
@@ -148,6 +161,10 @@ public class KlinikYonetimService(ApplicationDbContext context)
             return KayitSonucu.Hata(
                 "Hizmetin bağlı olduğu klinik bu formdan değiştirilemez.",
                 "KlinikId");
+        if (id.HasValue && !input.Aktif && await RandevuPlanKoruma.Rezervasyonlar(context)
+                .AnyAsync(r => r.HizmetId == id.Value, cancellationToken))
+            return KayitSonucu.Hata(
+                "Bekleyen veya onaylı randevusu bulunan hizmet pasife alınamaz.");
         hizmet.Ad = input.Ad.Trim();
         hizmet.Aciklama = BosIseNull(input.Aciklama);
         hizmet.SureDakika = input.SureDakika!.Value;
@@ -157,7 +174,7 @@ public class KlinikYonetimService(ApplicationDbContext context)
         if (!id.HasValue) context.Hizmetler.Add(hizmet);
         var sonuc = await KaydetAsync(hizmet.Id, cancellationToken);
         return sonuc.Basarili ? KayitSonucu.Tamam(hizmet.Id) : sonuc;
-    }
+    }, cancellationToken);
 
     public async Task<KayitSonucu> HizmetSilAsync(int id,
         CancellationToken cancellationToken)

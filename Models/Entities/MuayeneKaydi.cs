@@ -3,13 +3,14 @@ namespace Vetsystem.Models.Entities;
 public enum MuayeneKaynakTuru
 {
     GecmisKayit = 0,
-    // Randevu ilişkisi ve tamamlanma kuralı 9. aşamada eklenecek.
     Randevu = 1
 }
 
 public class MuayeneKaydi
 {
     public int Id { get; set; }
+    public int? RandevuId { get; set; }
+    public Randevu? Randevu { get; set; }
     public int EvcilHayvanId { get; set; }
     public int KlinikId { get; set; }
     public int VeterinerId { get; set; }

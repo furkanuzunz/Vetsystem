@@ -51,7 +51,10 @@ public class HealthMigrationTests
         foreach (var (table, snapshot) in snapshots)
             Assert.Equal(snapshot.Rows, await Rows(connection, table, snapshot.Columns));
         var addedTables = (await TableNames(connection)).Except(oldTables).ToArray();
-        Assert.Equal(3, addedTables.Length);
+        Assert.Contains("KlinikHastaKayitlari", addedTables);
+        Assert.Contains("AsiKayitlari", addedTables);
+        Assert.Contains("MuayeneKayitlari", addedTables);
+        Assert.Equal(4, addedTables.Length);
         foreach (var table in addedTables)
             Assert.Empty(await Rows(connection, table, await Columns(connection, table)));
         Assert.Empty(await after.Database.GetPendingMigrationsAsync(Ct));

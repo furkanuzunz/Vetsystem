@@ -25,17 +25,17 @@ public class HomeController : Controller
                 new()
                 {
                     Kimlik = "hizmetler", Sira = "01", Baslik = "Hizmetler",
-                    Aciklama = "Klinik ve hizmet kayıtları yerel geliştirme ekranlarında yönetilebiliyor. Muayene geçmişi henüz geliştirilmedi."
+                    Aciklama = "Klinik, hizmet ve sağlık geçmişi kayıtları yetkili kullanıcılar tarafından yönetilir."
                 },
                 new()
                 {
                     Kimlik = "veterinerler", Sira = "02", Baslik = "Veterinerler",
-                    Aciklama = "Klinik ekibini ve veterinerlerin çalışma bilgilerini görüntüleyebileceğiniz bir alan planlanıyor."
+                    Aciklama = "Yetkili kullanıcılar veterinerleri, hizmet atamalarını ve haftalık çalışma aralıklarını yönetir."
                 },
                 new()
                 {
                     Kimlik = "randevular", Sira = "03", Baslik = "Randevular",
-                    Aciklama = "Randevu oluşturma ve günlük takvimi izleme özellikleri planlanıyor. Bu sürümde randevu alınmıyor."
+                    Aciklama = "Giriş yaparak uygun saatleri görebilir, yetkiniz kapsamındaki randevuları oluşturup takip edebilirsiniz."
                 }
             }
         };

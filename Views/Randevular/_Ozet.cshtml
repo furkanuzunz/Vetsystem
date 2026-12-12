@@ -1,0 +1,12 @@
+@model RandevuGorunumu
+<dl class="record-details mb-0">
+    <dt>Evcil hayvan</dt><dd>@Model.HayvanAdi</dd>
+    <dt>Klinik</dt><dd>@Model.KlinikAdi</dd>
+    <dt>Hizmet</dt><dd>@Model.HizmetAdi</dd>
+    <dt>Veteriner hekim</dt><dd>@Model.VeterinerAdi</dd>
+    <dt>Randevu tarihi</dt><dd><time datetime="@Model.RandevuTarihi.ToString("yyyy-MM-dd")">@Model.RandevuTarihi.ToString("dd.MM.yyyy")</time></dd>
+    <dt>Saat (Türkiye)</dt><dd>@Model.BaslangicSaati.ToString("HH:mm")–@Model.BitisSaati.ToString("HH:mm")</dd>
+    <dt>Kaydedilen hizmet süresi</dt><dd>@Model.HizmetSuresiDakika dakika</dd>
+    <dt>Kaydedilen hizmet ücreti</dt><dd>@Model.HizmetUcreti.ToString("N2") TL</dd>
+    <dt>Durum</dt><dd><partial name="~/Views/Randevular/_Durum.cshtml" model="Model.Durum" /></dd>
+</dl>

@@ -1,0 +1,14 @@
+@using Vetsystem.Models.Entities
+@model RandevuDurumu
+@{
+    var metin = Model switch
+    {
+        RandevuDurumu.OnayBekliyor => "Onay bekliyor",
+        RandevuDurumu.Onaylandi => "Onaylandı",
+        RandevuDurumu.Reddedildi => "Reddedildi",
+        RandevuDurumu.IptalEdildi => "İptal edildi",
+        RandevuDurumu.Tamamlandi => "Tamamlandı",
+        _ => "Bilinmeyen durum"
+    };
+}
+@metin

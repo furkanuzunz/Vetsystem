@@ -1,0 +1,60 @@
+@using Vetsystem.Models.Entities
+@using Vetsystem.Security
+@model RandevuListeViewModel
+@{
+    ViewData["Title"] = "Randevular";
+    var baslik = User.IsInRole(Roller.Admin) ? "Randevular" : "Randevularım";
+}
+<section class="records-section"><div class="container">
+    <partial name="_KayitBildirim" />
+    <div class="records-heading">
+        <div><h1>@baslik</h1><p class="text-muted">Randevu taleplerini, saatlerini ve güncel durumlarını inceleyin. Saatler Türkiye saatidir.</p></div>
+        <a asp-action="Create" class="btn btn-clinic">Yeni randevu</a>
+    </div>
+    <form method="get" class="record-card record-form mb-4" aria-label="Randevuları filtrele">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label for="randevu-tarih" class="form-label">Tarih</label>
+                <input id="randevu-tarih" name="tarih" type="date" value="@Model.Tarih?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+            <div class="col-md-4"><label for="randevu-hekim" class="form-label">Veteriner hekim</label>
+                <select id="randevu-hekim" name="veterinerId" class="form-select">
+                    <option value="">Tüm yetkili hekimler</option>
+                    @foreach (var v in Model.Secenekler.Veterinerler)
+                    { <option value="@v.Id" selected="@(Model.VeterinerId == v.Id)">@v.Ad</option> }
+                </select></div>
+            <div class="col-md-4"><label for="randevu-durum" class="form-label">Durum</label>
+                <select id="randevu-durum" name="durum" class="form-select">
+                    <option value="">Tüm durumlar</option>
+                    @foreach (var durum in Enum.GetValues<RandevuDurumu>())
+                    { <option value="@((int)durum)" selected="@(Model.Durum == durum)"><partial name="_Durum" model="durum" /></option> }
+                </select></div>
+        </div>
+        <div class="d-flex gap-3 flex-wrap mt-3"><button type="submit" class="btn btn-clinic">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-clinic">Temizle</a></div>
+    </form>
+    <p role="status">@Model.Kayitlar.Count randevu listeleniyor.</p>
+    @if (Model.Kayitlar.Count == 0)
+    {
+        <div class="record-card empty-state"><h2 class="h4">Gösterilecek randevu yok</h2>
+            <p>Bu seçimle eşleşen randevu bulunamadı. Filtreleri değiştirebilir veya yeni randevu talebi oluşturabilirsiniz.</p></div>
+    }
+    else
+    {
+        <p class="form-text">Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Randevular tablosu">
+            <table class="table align-middle mb-0"><caption class="px-3">Yetkiniz kapsamındaki randevular</caption>
+                <thead><tr><th scope="col">Tarih / saat</th><th scope="col">Hayvan / klinik</th>
+                    <th scope="col">Hizmet / hekim</th><th scope="col">Durum</th><th scope="col">İşlemler</th></tr></thead>
+                <tbody>@foreach (var kayit in Model.Kayitlar)
+                {
+                    <tr><th scope="row"><time datetime="@kayit.RandevuTarihi.ToString("yyyy-MM-dd")">@kayit.RandevuTarihi.ToString("dd.MM.yyyy")</time><br />
+                        <span class="fw-normal">@kayit.BaslangicSaati.ToString("HH:mm")–@kayit.BitisSaati.ToString("HH:mm")</span></th>
+                        <td>@kayit.HayvanAdi<br /><span class="text-muted">@kayit.KlinikAdi</span></td>
+                        <td>@kayit.HizmetAdi<br /><span class="text-muted">@kayit.VeterinerAdi</span></td>
+                        <td><partial name="_Durum" model="kayit.Durum" /></td>
+                        <td><a asp-action="Details" asp-route-id="@kayit.Id" aria-label="@(kayit.HayvanAdi + " randevusunun detayı")">Detay ve işlemler</a></td></tr>
+                }</tbody>
+            </table>
+        </div>
+    }
+</div></section>

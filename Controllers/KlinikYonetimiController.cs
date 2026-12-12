@@ -22,7 +22,7 @@ public class KlinikYonetimiController(IKlinikYonetimService yonetim) : Controlle
         return View(klinik is null ? new KlinikInputModel() : new KlinikInputModel
         {
             Ad = klinik.Ad, Telefon = klinik.Telefon, Eposta = klinik.Eposta,
-            Adres = klinik.Adres, Aciklama = klinik.Aciklama
+            Adres = klinik.Adres, Aciklama = klinik.Aciklama, Aktif = klinik.Aktif
         });
     }
 

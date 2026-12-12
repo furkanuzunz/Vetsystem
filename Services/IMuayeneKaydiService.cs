@@ -15,4 +15,6 @@ public interface IMuayeneKaydiService
     Task<KayitSonucu> KaydetAsync(int? id, MuayeneKaydiInputModel input,
         CancellationToken cancellationToken);
     Task<KayitSonucu> SilAsync(int id, CancellationToken cancellationToken);
+    Task<KayitSonucu> RandevudanKaydetAsync(int randevuId,
+        RandevuMuayeneInputModel input, CancellationToken cancellationToken);
 }

@@ -28,7 +28,8 @@ public record MuayeneKaydiGorunumu(
     int KlinikId, string KlinikAdi, int VeterinerId, string VeterinerAdi,
     DateOnly MuayeneTarihi, string Sikayet, string? KlinikGozlem,
     string? TaniNotu, string? TedaviOneriNotu, MuayeneKaynakTuru Kaynak,
-    string OlusturanKullaniciAdi, bool Duzenlenebilir, bool Silinebilir);
+    string OlusturanKullaniciAdi, bool Duzenlenebilir, bool Silinebilir,
+    int? RandevuId = null);
 
 public record HayvanSaglikOzeti(
     int EvcilHayvanId, string HayvanAdi, string Tur,

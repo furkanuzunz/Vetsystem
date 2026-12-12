@@ -5,6 +5,7 @@ namespace Vetsystem.Models.Entities;
 public class Klinik
 {
     public int Id { get; set; }
+    public bool Aktif { get; set; } = true;
     [Required, StringLength(120)]
     public string Ad { get; set; } = string.Empty;
     [Required, Phone, StringLength(20)]
