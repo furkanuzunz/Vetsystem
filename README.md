@@ -62,13 +62,15 @@ Planlananlar:
 
 ## Teknolojiler
 
-Şu anda .NET 10, ASP.NET Core MVC, C#, Razor, Bootstrap 5.3.3, SQLite ve Entity Framework Core 10.0.15 kullanılıyor. Bootstrap dosyaları proje içinde bulunuyor; sayfalar için CDN bağlantısı gerekmiyor. Sürüm takibi Git ile yapılıyor. `global.json`, SDK 10.0.404 sürümünü veya aynı özellik bandındaki uygun daha yeni bir yamayı seçiyor.
+Şu anda .NET 10, ASP.NET Core MVC, C#, Razor, Bootstrap 5.3.3, SQLite ve Entity Framework Core 10.0.16 kullanılıyor. Bootstrap dosyaları proje içinde bulunuyor; sayfalar için CDN bağlantısı gerekmiyor. Sürüm takibi Git ile yapılıyor. `global.json`, SDK 10.0.404 sürümünü veya aynı özellik bandındaki uygun daha yeni bir yamayı seçiyor.
 
-Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.15 sürümündedir. Migration aracı `dotnet-ef` 10.0.15, kökteki `dotnet-tools.json` ile projeye özeldir. Otomatik testlerde xUnit ve gerçek cookie akışını çalıştıran `Microsoft.AspNetCore.Mvc.Testing` kullanılır.
+Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 sürümündedir. Migration aracı `dotnet-ef` 10.0.16, kökteki `dotnet-tools.json` ile projeye özeldir. Otomatik testlerde xUnit ve gerçek cookie akışını çalıştıran `Microsoft.AspNetCore.Mvc.Testing` 10.0.16 kullanılır.
+
+Identity paketlerinin 10.0.16 yaması, [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) ve [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) duyurularındaki hizmet engelleme açıklarını giderir. NuGet paketlerini güncellemek makinede kurulu ASP.NET Core Runtime'ı güncellemez; uygulamayı çalıştıran ortamda da 10.0.16 veya daha yeni bir .NET 10 güvenlik yaması kullanılmalıdır.
 
 ## Kurulum ve çalıştırma
 
-.NET 10 SDK gereklidir. `Vetsystem.csproj` dosyasının bulunduğu kök klasörde:
+[Resmî .NET 10 indirme sayfasındaki](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) SDK 10.0.405, .NET ve ASP.NET Core Runtime 10.0.16'yı birlikte içerir ve bu güvenlik güncellemesi için önerilir. SDK'nın `global.json` içindeki arama yollarından seçilebildiği, uygulamanın da güncel runtime ile çalıştığı doğrulanmalıdır. `Vetsystem.csproj` dosyasının bulunduğu kök klasörde:
 
 ```sh
 dotnet tool restore
