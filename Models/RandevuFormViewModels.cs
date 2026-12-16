@@ -36,3 +36,21 @@ public class RandevuMuayeneFormViewModel : RandevuMuayeneInputModel
     [BindNever, ValidateNever]
     public RandevuGorunumu Randevu { get; set; } = null!;
 }
+
+public class RandevuDuzenleViewModel : RandevuDuzenleInputModel
+{
+    [BindNever, ValidateNever]
+    public int Id { get; set; }
+    [BindNever, ValidateNever]
+    public RandevuSecenekleri Secenekler { get; set; } = new([], [], []);
+    [BindNever, ValidateNever]
+    public DateOnly Bugun { get; set; }
+}
+
+public class RandevuSilViewModel
+{
+    [System.ComponentModel.DataAnnotations.Required]
+    public string KayitSurumu { get; set; } = string.Empty;
+    [BindNever, ValidateNever]
+    public RandevuGorunumu Kayit { get; set; } = null!;
+}

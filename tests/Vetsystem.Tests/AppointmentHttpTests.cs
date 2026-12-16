@@ -181,7 +181,9 @@ public class AppointmentHttpTests : IAsyncLifetime
         }
         var html = await Html(data.PreparedCreate);
         Assert.Contains("role=\"status\"", html); Assert.DoesNotContain("value=\"09:00\"", html);
-        Assert.DoesNotContain("name=\"BaslangicSaati\"", html);
+        // API aynı formu sonradan doldurabilir; boş durumda kayıt formu gizli ve kapalıdır.
+        Assert.Matches("id=\"randevu-talep-formu\"[^>]*hidden", html);
+        Assert.Matches("<button[^>]*disabled[^>]*>Randevu talebi oluştur</button>", html);
     }
 
     [Theory]

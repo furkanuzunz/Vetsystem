@@ -1,0 +1,35 @@
+@model RandevuDuzenleViewModel
+@{ ViewData["Title"] = "Randevuyu düzenle"; }
+<section class="records-section"><div class="container form-container">
+    <h1>Randevuyu düzenle</h1>
+    <p>Yalnız gelecekteki onay bekleyen talepler düzenlenebilir. Hayvan, hizmet, hekim veya saat değişirse güncel hizmet ücreti ve süresi uygulanır. Yalnız açıklama değişirse önceki ücret ve süre korunur.</p>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="record-card record-form">
+        <input asp-for="KayitSurumu" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="EvcilHayvanId" class="form-label"></label>
+            <select asp-for="EvcilHayvanId" class="form-select"><option value="">Hayvan seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hayvanlar) { <option value="@h.Id">@h.Ad</option> }
+            </select><span asp-validation-for="EvcilHayvanId" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="HizmetId" class="form-label"></label>
+            <select asp-for="HizmetId" class="form-select"><option value="">Hizmet seçiniz</option>
+                @foreach (var h in Model.Secenekler.Hizmetler) { <option value="@h.Id">@h.Ad — @h.KlinikAdi (@h.SureDakika dk, @h.Ucret.ToString("N2") TL)</option> }
+            </select><span asp-validation-for="HizmetId" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="VeterinerId" class="form-label"></label>
+            <select asp-for="VeterinerId" class="form-select"><option value="">Hekim seçiniz</option>
+                @foreach (var v in Model.Secenekler.Veterinerler) { <option value="@v.Id">@v.Ad</option> }
+            </select><span asp-validation-for="VeterinerId" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="RandevuTarihi" class="form-label"></label>
+            <input asp-for="RandevuTarihi" type="date" class="form-control" min="@Model.Bugun.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="RandevuTarihi" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="BaslangicSaati" class="form-label"></label>
+            <input asp-for="BaslangicSaati" type="time" step="60" class="form-control" />
+            <span asp-validation-for="BaslangicSaati" class="text-danger"></span>
+            <p class="form-text">Saatler Türkiye saatidir. Kendi eski saatiniz çakışma sayılmaz; yeni saat ve hizmetin tamamı kaydetme sırasında kontrol edilir.</p></div>
+        <div class="mb-3"><label asp-for="Aciklama" class="form-label"></label>
+            <textarea asp-for="Aciklama" class="form-control" rows="3" maxlength="2000"></textarea>
+            <span asp-validation-for="Aciklama" class="text-danger"></span></div>
+        <button type="submit" class="btn btn-clinic">Değişiklikleri kaydet</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Vazgeç</a>
+    </form>
+</div></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

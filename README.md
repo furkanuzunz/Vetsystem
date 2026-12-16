@@ -47,7 +47,9 @@ Tamamlananlar:
 - Sağlık servisleri rolü, hayvan sahipliğini, hekim-klinik bağını ve kaydı oluşturan kişiyi sunucuda denetliyor. Üye klinik notları değiştiremiyor; Veteriner başka hekim adına yetkisiz muayene yazamıyor.
 - Randevu oluşturma formu hayvan, hizmet, hekim, tarih ve uygun saat sırasıyla kullanılıyor. Tarih, hekim ve duruma göre liste filtreleri mevcut.
 - `IRandevuService` / `RandevuService`, hizmetin tamamının tek hekim çalışma aralığına ve klinik saatlerine sığmasını kontrol ediyor. Gösterilen saatler kayıt anında yeniden doğrulanıyor.
-- Yeni randevu onay bekliyor durumunda açılıyor; onay, red, iptal ve tamamlama ayrı onay formlarıyla yapılıyor. Reddedilen ve iptal edilen kayıtlar silinmiyor.
+- Yeni randevu onay bekliyor durumunda açılıyor; onay, red, iptal ve tamamlama ayrı onay formlarıyla yapılıyor. İptal/red işlemleri kaydı koruyor; kalıcı silme ayrı bir Admin işlemidir.
+- Gelecekteki, onay bekleyen ve muayeneye bağlı olmayan randevu yetki kapsamında düzenlenebiliyor. Rezervasyon değişirse güncel hizmet ücreti/süresi uygulanıyor; yalnız açıklama değişirse önceki değerler korunuyor. Eski form ve çakışan eşzamanlı işlemler reddediliyor.
+- Admin yalnız iptal edilmiş/reddedilmiş ve muayeneye bağlı olmayan randevuyu onay formuyla kalıcı silebiliyor; hasta dosyası ve sağlık geçmişi korunuyor. Oluşturma sayfası uygun saatleri mevcut REST API'den `fetch` ile okuyor; JavaScript kapalıyken Razor GET akışı devam ediyor.
 - Randevunun hizmet süresi ve ücreti oluşturulduğu andaki değerleriyle saklanıyor; sonraki hizmet değişiklikleri eski randevuyu yeniden fiyatlandırmıyor.
 - Bekleyen veya onaylı randevuyla çelişen klinik/hekim/hizmet pasifleştirme, saat daraltma ve hizmet atamasını kaldırma işlemleri engelleniyor.
 - Tamamlanan randevuya tek muayene kaydı bağlanabiliyor. Hayvan, klinik, hekim ve muayene tarihi formdan seçilmeden randevudan alınıyor.
@@ -60,7 +62,7 @@ Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır.
 
 Planlananlar:
 
-- Quiet Motion uyarlaması, gerçek ekran görüntüleri, CRUD ve son teslim kontrolleri.
+- Quiet Motion uyarlaması, gerçek tarayıcı/mobil kontroller, ekran görüntüleri ve son teslim kontrolleri.
 
 ## Teknolojiler
 
@@ -129,13 +131,15 @@ Randevu ekranlarında kullanılan adresler:
 | `/Randevular` | Yetki kapsamındaki randevular; tarih, veteriner ve durum filtreleri |
 | `/Randevular/Create` | Hayvan, hizmet, hekim, tarih ve uygun saatle yeni talep |
 | `/Randevular/Details/{id}` | Randevunun saatleri, fiyatı, durumu ve izin verilen işlemler |
+| `/Randevular/Edit/{id}` | Admin, kayıt sahibi Üye veya atanmış Veteriner: gelecekteki onay bekleyen randevuyu düzenleme |
+| `/Randevular/Delete/{id}` | Admin: iptal edilmiş/reddedilmiş, muayenesiz randevuyu kalıcı silme onayı |
 | `/Randevular/Onayla/{id}` | Admin veya atanmış Veteriner için onay formu |
 | `/Randevular/Reddet/{id}` | Admin veya atanmış Veteriner için red formu |
 | `/Randevular/IptalEt/{id}` | Yetkili kullanıcının başlangıçtan önce iptal formu |
 | `/Randevular/Tamamla/{id}` | Admin veya atanmış Veteriner için bitişten sonra tamamlama formu |
 | `/MuayeneKayitlari/RandevudanEkle/{id}` | Tamamlanan randevu için Admin veya atanmış Veterinerin muayene notu formu; id randevuya aittir |
 
-Bu GET adresleri durumu değiştirmez; işlemler antiforgery korumalı POST ile tamamlanır. `{id}` gerçek randevu kimliğidir. Saat, hizmet veya hekim değiştirmek için mevcut kaydı düzenleme işlemi yoktur; uygun koşullarda iptal edilip yeni talep açılır. Tamamlanan randevunun detayından bağlı muayene notuna ulaşılır.
+Bu GET adresleri durumu değiştirmez; işlemler antiforgery korumalı POST ile tamamlanır. `{id}` gerçek randevu kimliğidir. Onaylı ve geçmiş kayıtlar düzenlenmez; tamamlanan randevunun detayından bağlı muayene notuna ulaşılır. Oluşturma sayfasındaki `fetch`, aynı Identity cookie'siyle `/api/v1/randevular/uygun-saatler` adresine yalnız GET gönderir; yazma yine MVC POST üzerinden yapılır. Yükleniyor/boş sonuç/401/403/404 açıklamaları gösterilir; “Seçenekleri sayfada yenile” düğmesi normal Razor akışını kullanır.
 
 Hekim yönetiminde kullanılan adres biçimleri:
 
@@ -190,9 +194,11 @@ Gerçek parolayı komut argümanına veya bu örnek bloğa yazarak terminal geç
 
 Demo hesabı yalnız Development ve loopback bağlantısı üzerinden `localhost`/loopback host ile giriş yapabilir. Production'da demo hesabının girişi ve önceden alınmış demo cookie'si reddedilir; genel parola kuralları değişmez. Normal bir Üye hesabı yerel demo Admin tarafından kullanıcı yönetiminde Admin yapılabilir; Production için normal bir yönetici hesabı kullanılmalıdır. Demo hesabının rolü ve profil bağları yönetim ekranından değiştirilemez.
 
+Etkin yerel demo Admin için `DemoAdmin:StudentNumber` değerinin sonuna `@sakarya.edu.tr` eklenerek de giriş yapılabilir. Bu takma ad mevcut kullanıcı kimliğini/e-postasını değiştirmez; yalnız Development, loopback, etkin demo ayarı, demo işareti ve Admin rolü birlikte sağlanırsa çalışır. Parola yine mevcut Identity doğrulamasından geçer; örnek kısa parola veya öğrenci kimliği kaynak kodda tutulmaz.
+
 ### Migration işlemleri
 
-Migration kaynakları sırasıyla `InitialCreate`, `AddClinicAndServices`, `AddVeterinarianManagement`, `AddIdentityAndAccountLinks`, `AddHealthRecordsAndClinicPatients` ve `AddAppointmentSchedulingAndExamLinks` adlarını kullanır. Depoyu indirdikten sonra mevcut migration'ları yeniden oluşturmak gerekmez; `database update` komutu yeterlidir. Model geliştirilirken yeni migration oluşturma ve durum kontrolü komutları şöyledir:
+Migration kaynakları sırasıyla `InitialCreate`, `AddClinicAndServices`, `AddVeterinarianManagement`, `AddIdentityAndAccountLinks`, `AddHealthRecordsAndClinicPatients`, `AddAppointmentSchedulingAndExamLinks` ve `EnablePendingAppointmentEditing` adlarını kullanır. Depoyu indirdikten sonra mevcut migration'ları yeniden oluşturmak gerekmez; `database update` komutu yeterlidir. Model geliştirilirken yeni migration oluşturma ve durum kontrolü komutları şöyledir:
 
 ```sh
 dotnet ef migrations add AddAppointmentSchedulingAndExamLinks --project Vetsystem.csproj --output-dir Data/Migrations
@@ -212,6 +218,8 @@ Hayvan sahibi/hayvan CRUD geliştirmesinde şema değişmemişti. Klinik ve hizm
 `20261211204120_AddAppointmentSchedulingAndExamLinks`, `Randevular` tablosunu, klinikte varsayılanı açık olan `Aktif` alanını ve muayenede nullable `RandevuId` bağlantısını ekler. Eski geçmiş muayenelerde bağlantı boş kalır. Randevuya bağlı muayenede hayvan, klinik, hekim ve tarih aynı randevuyla eşleşmek zorundadır; null olmayan randevu bağlantısı benzersizdir. SQLite şema değişiklikleri önceki migration kaynakları değiştirilmeden yeni migration içinde tanımlanır.
 
 Bu migration ayrıca yedi SQLite trigger tanımlar. Bunlar doğrudan veritabanı yazımlarında da randevu çakışmasını, geçersiz durum geçişini, rezervasyonun sabit bilgilerinin değiştirilmesini, tamamlanmamış randevuya muayene eklenmesini ve muayenenin randevu bağının sonradan değiştirilmesini engeller. Foreign Key, benzersizlik ve `CHECK` kurallarıyla birlikte çalışırlar. Kullanıcının rolü, sahiplik ve çalışma saati doğrulaması servis katmanında ayrıca uygulanır.
+
+`20261216203804_EnablePendingAppointmentEditing` yalnız rezervasyon snapshot tetikleyicisini günceller: onay bekleyen, muayenesiz bir kaydın rezervasyonu servis işlem bilgisiyle değişebilir; oluşturucu ve oluşturma zamanı ile onaylı/geçmiş snapshot koruması sürer. Tablo/kolon eklenmez, eski altı migration değiştirilmez ve toplam yedi tetikleyici korunur. Yetki, gelecek tarih, saat uygunluğu ve eski form kontrolü aynı SQLite transaction'ı içinde servis tarafından yapılır.
 
 Global EF aracının sürümü değiştirilmedi. Yerel sürüm `dotnet tool run dotnet-ef --version` ile kontrol edilebilir; gerekirse EF komutları `dotnet tool run dotnet-ef -- migrations list --project Vetsystem.csproj` biçiminde açıkça yerel araçla çalıştırılabilir.
 
@@ -625,13 +633,16 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifie
 - `20261211204120_AddAppointmentSchedulingAndExamLinks` yedek sonrası yerel veritabanına uygulandı. Altı migration ve yedi trigger mevcut; bekleyen model farkı yok. Eski 20 tablonun bütün eski kolon/satır/ilişkileri korundu; randevu tablosu boş, deneme kaydı eklenmedi. SQLite integrity kontrolü `ok`, Foreign Key hatası yok. Ayrıca 20 tablonun da dolu olduğu bağımsız yükseltme testi geçti. Muayene tablosu, veriler açık kolon eşlemesiyle kopyalanarak aynı transaction içinde yenilenir; trigger'lar yenilemeden sonra kurulur ve FK kontrolleri kapatılmaz.
 - Otomatik HTTP testleri gerçek tarayıcıda görsel, native validation, klavye veya ekran okuyucu kontrolünün yerine geçmez. Public sunucuya dağıtım yapılmadı.
 
+- Son CRUD/validation/frontend API doğrulaması (16 Aralık 2026): önceki 800 vaka adı korunarak **861/861** .NET testi geçti; 61 yeni vaka (29 servis/SQLite/migration/yarış, 26 MVC/API HTTP, 6 demo giriş sınırı), 0 başarısız/0 atlanan. Gerçek JavaScript dosyası ayrıca Node DOM taklidiyle **11/11** davranış testini geçti; bu sayı .NET toplamına dahil değildir ve gerçek tarayıcı testi değildir. İki restore/build ve iki doğrudan/transitif NuGet denetimi başarılı. Yedekli trigger migration'ı uygulandı; eski tablo içerikleri aynı, SQLite integrity ok/FK ihlali 0, 23 tablo/7 migration/7 trigger ve bekleyen model farkı yok. Bağlı tarayıcı olmadığı için görsel/mobil/ekran okuyucu doğrulaması bekliyor.
+
 Testleri çalıştırmak için:
 
 ```sh
 dotnet restore tests/Vetsystem.Tests/Vetsystem.Tests.csproj
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
+node --test tests/Vetsystem.Tests/Frontend/randevu-api.test.cjs
 ```
 
 ## Sonraki adım
 
-Quiet Motion ve son teslim: mevcut MVC/Identity/API/MCP davranışını koruyarak arayüz uyarlaması, CRUD ve uçtan uca kontroller, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü bu aşamada ayrıca tamamlanmalıdır.
+Quiet Motion ve son teslim: mevcut MVC/Identity/API/MCP davranışını koruyarak arayüz uyarlaması, mevcut CRUD akışlarının gerçek tarayıcı/uçtan uca kontrolleri, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü bu aşamada ayrıca tamamlanmalıdır.

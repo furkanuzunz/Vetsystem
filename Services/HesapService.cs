@@ -13,7 +13,8 @@ namespace Vetsystem.Services;
 
 public class HesapService(ApplicationDbContext context,
     UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn,
-    IIstekKullanicisi istek, LocalDemoAccess demoAccess) : IHesapService
+    IIstekKullanicisi istek, LocalDemoAccess demoAccess,
+    IConfiguration configuration) : IHesapService
 {
     public async Task<IdentityResult> KayitAsync(KayitInputModel input,
         CancellationToken cancellationToken)
@@ -86,6 +87,18 @@ public class HesapService(ApplicationDbContext context,
                 new List<ValidationResult>(), validateAllProperties: true))
             return SignInResult.Failed;
         var user = await users.FindByNameAsync(input.KullaniciAdi.Trim());
+        // Mevcut yerel demo kaydını/kimliğini değiştirmeden ödev e-posta biçimi.
+        // Normal hesaplar ve Production bu takma ad yolunu kullanmaz.
+        if (user is null && demoAccess.DemoIcinYerelOrtam &&
+            configuration.GetValue<bool>("DemoAdmin:Enabled") &&
+            configuration["DemoAdmin:StudentNumber"] is { Length: > 0 } number &&
+            string.Equals(input.KullaniciAdi.Trim(), number + "@sakarya.edu.tr",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            var candidate = await users.FindByNameAsync(number);
+            if (candidate is { GelistirmeDemoHesabi: true } &&
+                await users.IsInRoleAsync(candidate, Roller.Admin)) user = candidate;
+        }
         if (user is null || !demoAccess.IzinliMi(user))
             return SignInResult.Failed;
         return await signIn.PasswordSignInAsync(user, input.Parola,

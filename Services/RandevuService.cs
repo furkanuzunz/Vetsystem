@@ -141,6 +141,14 @@ public sealed partial class RandevuService(ApplicationDbContext db,
             OnayRedZamani = r.OnayRedZamani,
             IslemNotu = r.IslemNotu,
             MuayeneKaydiId = r.MuayeneKaydi == null ? null : r.MuayeneKaydi.Id,
+            KayitSurumu = RandevuSurumu.Hesapla(r,
+                r.MuayeneKaydi == null ? null : r.MuayeneKaydi.Id),
+            Duzenlenebilir = r.Durum == RandevuDurumu.OnayBekliyor &&
+                r.MuayeneKaydi == null && (r.RandevuTarihi > today ||
+                    r.RandevuTarihi == today && r.BaslangicSaati > time),
+            Silinebilir = erisim.Admin && r.MuayeneKaydi == null &&
+                (r.Durum == RandevuDurumu.Reddedildi ||
+                 r.Durum == RandevuDurumu.IptalEdildi),
             Onaylanabilir = staff && r.Durum == RandevuDurumu.OnayBekliyor &&
                 (r.RandevuTarihi > today ||
                  r.RandevuTarihi == today && r.BaslangicSaati > time),

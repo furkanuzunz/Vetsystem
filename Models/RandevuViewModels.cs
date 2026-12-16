@@ -16,6 +16,9 @@ public record RandevuMusaitlikGorunumu(
 
 public sealed record RandevuGorunumu
 {
+    public string KayitSurumu { get; init; } = string.Empty;
+    public bool Duzenlenebilir { get; init; }
+    public bool Silinebilir { get; init; }
     public int Id { get; init; }
     public int KlinikId { get; init; }
     public string KlinikAdi { get; init; } = string.Empty;

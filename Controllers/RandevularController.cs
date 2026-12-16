@@ -79,6 +79,87 @@ public class RandevularController(IRandevuService randevular,
         nameof(Onayla), "Randevuyu onayla", "Bu talebi onaylamak istiyor musunuz?",
         k => k.Onaylanabilir, cancellationToken);
 
+    [HttpGet]
+    public async Task<IActionResult> Edit([FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        var row = await randevular.GetirAsync(id, cancellationToken);
+        if (row is null) return NotFound();
+        if (!row.Duzenlenebilir) return StatusCode(409,
+            "Bu randevu düzenlenemez. Yalnız gelecekteki onay bekleyen talepler değiştirilebilir.");
+        var input = new RandevuDuzenleViewModel { Id = id,
+            EvcilHayvanId = row.EvcilHayvanId, HizmetId = row.HizmetId,
+            VeterinerId = row.VeterinerId, RandevuTarihi = row.RandevuTarihi,
+            BaslangicSaati = row.BaslangicSaati, Aciklama = row.Aciklama,
+            KayitSurumu = row.KayitSurumu };
+        await DuzenlemeFormunuDoldurAsync(input, id, cancellationToken);
+        return View(input);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit([FromRoute] int id,
+        RandevuDuzenleViewModel input, CancellationToken cancellationToken)
+    {
+        var row = await randevular.GetirAsync(id, cancellationToken);
+        if (row is null) return NotFound();
+        if (!row.Duzenlenebilir) return StatusCode(409, "Bu randevu artık düzenlenebilir durumda değil.");
+        if (ModelState.IsValid)
+        {
+            var result = await randevular.DuzenleAsync(id, input, cancellationToken);
+            if (result.Bulunamadi) return NotFound();
+            if (result.Basarili)
+            {
+                TempData["Basari"] = "Randevu güncellendi. Onay bekleniyor.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            if (result.HataTuru == KayitHataTuru.Cakisma) Response.StatusCode = 409;
+            ModelState.HatalariEkle(result);
+        }
+        await DuzenlemeFormunuDoldurAsync(input, id, cancellationToken);
+        return View(input);
+    }
+
+    [Authorize(Roles = Roller.Admin), HttpGet]
+    public async Task<IActionResult> Delete([FromRoute] int id,
+        CancellationToken cancellationToken)
+    {
+        var row = await randevular.GetirAsync(id, cancellationToken);
+        if (row is null) return NotFound();
+        if (!row.Silinebilir) return StatusCode(409,
+            "Yalnız iptal edilmiş veya reddedilmiş, muayeneye bağlı olmayan kayıt silinebilir.");
+        return View(new RandevuSilViewModel { Kayit = row, KayitSurumu = row.KayitSurumu });
+    }
+
+    [Authorize(Roles = Roller.Admin), HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete([FromRoute] int id,
+        RandevuSilViewModel input, CancellationToken cancellationToken)
+    {
+        var row = await randevular.GetirAsync(id, cancellationToken);
+        if (row is null) return NotFound();
+        if (ModelState.IsValid)
+        {
+            var result = await randevular.SilAsync(id, input.KayitSurumu, cancellationToken);
+            if (result.Bulunamadi) return NotFound();
+            if (result.Basarili)
+            {
+                TempData["Basari"] = "Randevu kalıcı olarak silindi.";
+                return RedirectToAction(nameof(Index));
+            }
+            if (result.HataTuru == KayitHataTuru.Cakisma) Response.StatusCode = 409;
+            ModelState.HatalariEkle(result);
+        }
+        input.Kayit = row;
+        return View(input);
+    }
+
+    private async Task DuzenlemeFormunuDoldurAsync(RandevuDuzenleViewModel input,
+        int id, CancellationToken cancellationToken)
+    {
+        input.Id = id;
+        input.Bugun = takvim.Bugun;
+        input.Secenekler = await randevular.SecenekleriGetirAsync(null, null, cancellationToken);
+    }
+
     [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
     [HttpPost, ValidateAntiForgeryToken]
     public Task<IActionResult> Onayla([FromRoute] int id,

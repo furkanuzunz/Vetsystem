@@ -32,6 +32,13 @@ internal static class YetkiliIslem
                     "Kayıt başka bir işlem tarafından değiştirildi. Yenileyip tekrar deneyin.")
                 : KayitSonucu.Yok();
         }
+        catch (SqliteException error) when (error.SqliteErrorCode == 19)
+        {
+            context.ChangeTracker.Clear();
+            return Hata(
+                "Kayıt bağlantısı veya rezervasyon bilgileri değişti. " +
+                "Sayfayı yenileyip tekrar deneyin.");
+        }
         catch (DbUpdateException error) when (error.InnerException is
             SqliteException { SqliteErrorCode: 19 })
         {

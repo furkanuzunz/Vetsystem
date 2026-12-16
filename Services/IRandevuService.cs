@@ -15,6 +15,10 @@ public interface IRandevuService
         int hizmetId, int veterinerId, DateOnly tarih, CancellationToken cancellationToken);
     Task<KayitSonucu> OlusturAsync(RandevuInputModel input,
         CancellationToken cancellationToken);
+    Task<KayitSonucu> DuzenleAsync(int id, RandevuDuzenleInputModel input,
+        CancellationToken cancellationToken);
+    Task<KayitSonucu> SilAsync(int id, string kayitSurumu,
+        CancellationToken cancellationToken);
     Task<KayitSonucu> DurumDegistirAsync(int id, RandevuDurumu hedef,
         string? islemNotu, CancellationToken cancellationToken);
 }
