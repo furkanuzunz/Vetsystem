@@ -8,7 +8,7 @@
 
 ## Proje açıklaması
 
-Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Klinik, hizmet, veteriner, haftalık çalışma planı ve sağlık kayıtları SQLite üzerinde yönetiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi bulunuyor. Randevular hizmet süresi, klinik ve hekim saatleri ile mevcut doluluk dikkate alınarak oluşturuluyor; yetkili hekim veya Admin tarafından onaylanıp tamamlanabiliyor. Geçmişten girilmiş muayene notlarının yanında tamamlanan randevuya bağlı muayene notu da tutuluyor. Aynı uygulamadaki REST API, yetki kapsamına göre veteriner, hayvan, sağlık geçmişi, randevu ve raporları JSON olarak sunuyor. MCP henüz geliştirilmedi.
+Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Klinik, hizmet, veteriner, haftalık çalışma planı ve sağlık kayıtları SQLite üzerinde yönetiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi bulunuyor. Randevular hizmet süresi, klinik ve hekim saatleri ile mevcut doluluk dikkate alınarak oluşturuluyor; yetkili hekim veya Admin tarafından onaylanıp tamamlanabiliyor. Geçmişten girilmiş muayene notlarının yanında tamamlanan randevuya bağlı muayene notu da tutuluyor. Aynı uygulamadaki REST API, yetki kapsamına göre veteriner, hayvan, sağlık geçmişi, randevu ve raporları JSON olarak sunuyor. Development ortamındaki MCP sunucusu, aynı servislerden veteriner, uygun saat ve kayıtlı aşı takvimini okuyor; yetkili kullanıcı adına gerçek randevu oluşturuyor.
 
 ## Geliştirme durumu
 
@@ -52,6 +52,7 @@ Tamamlananlar:
 - Bekleyen veya onaylı randevuyla çelişen klinik/hekim/hizmet pasifleştirme, saat daraltma ve hizmet atamasını kaldırma işlemleri engelleniyor.
 - Tamamlanan randevuya tek muayene kaydı bağlanabiliyor. Hayvan, klinik, hekim ve muayene tarihi formdan seçilmeden randevudan alınıyor.
 - `/api/v1` altında DTO, filtreleme, sayfalama, randevu işlemleri ve Admin raporları bulunuyor. API ve MVC aynı randevu kurallarını, erişim yardımcılarını ve SQLite veritabanını kullanıyor.
+- Yerel Development ortamındaki `/mcp`, resmî C# SDK ile üç okuma aracı ve gerçek randevu oluşturan bir yazma aracı sunuyor. Araçlar mevcut Identity kullanıcısının rol ve kayıt kapsamını koruyarak uygulama servislerini doğrudan kullanıyor.
 
 `/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Yönetim, sağlık geçmişi ve randevu ekranlarındaki gerçek kayıtlar veritabanından okunur. Denemelerde yalnızca kurgusal kayıtlar kullanılır; örnek hasta, hekim, uzmanlık, sağlık geçmişi veya randevu otomatik eklenmez.
 
@@ -59,7 +60,7 @@ Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır.
 
 Planlananlar:
 
-- MCP sunucusu ve son teslim çalışmaları.
+- Quiet Motion uyarlaması, gerçek ekran görüntüleri, CRUD ve son teslim kontrolleri.
 
 ## Teknolojiler
 
@@ -525,7 +526,88 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifie
 
 ## MCP
 
-Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların görevleri, girdileri, çıktıları ve bağlantı adımları burada açıklanacak.
+MCP, bir istemcinin sunucudaki araçları isim, açıklama ve girdi şemasıyla keşfedip çağırmasını sağlayan protokoldür. REST API, kaynakları HTTP rotalarıyla sunar; MCP, istemciye keşfedilebilir araçlar sunar. Ücretli bir model aboneliği gerekmez. İki giriş de aynı uygulama servislerini ve kullanıcı erişim kurallarını kullanır.
+
+Resmî [C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk) paketinin `ModelContextProtocol.AspNetCore` **2.4.1** sürümü, mevcut .NET 10 uygulamasında **Streamable HTTP** taşımasını kullanır. Endpoint `/mcp`; durum tutmayan çalışma biçiminde her isteğin kullanıcısı yeniden doğrulanır. Protokol sürümünü SDK yönetir; elle JSON-RPC veya sürüm taklidi yapılmaz.
+
+Sunucu yalnız **Development** ortamında açıktır. Production'da MCP ve erişim oluşturma yolları HTTP/HTTPS için 404 verir. Gerçek uzak bağlantı loopback olmalı; Host yalnız `localhost`, `127.0.0.1` veya `::1` olabilir. Origin gönderen istemcilerde şema, host ve port uygulamanın origin'i ile tam eşleşmelidir. Başlıksız native istemci kabul edilir; farklı origin, proxy başlıkları ve DNS rebinding için yabancı host kabul edilmez. CORS açılmadı.
+
+### Kullanıcıya özel bağlantı
+
+1. Uygulamayı yukarıdaki `http` profiliyle çalıştırın; `http://localhost:5080/Hesap/Giris` üzerinden kendi Identity hesabınızla giriş yapın. Admin, Veteriner ve Üye kendi mevcut yetkileriyle bağlanabilir.
+2. Aynı tarayıcı oturumunda `GET /api/v1/oturum/antiforgery` ile `token` ve `headerName` alın.
+3. Aynı origin ve cookie ile `POST /api/v1/mcp/erisim` çağırın. JSON gövdesi `{}`; başlık, önceki yanıtın `headerName` alanı ve değer olarak `token` alanıdır. Kullanıcı veya rol alanı kabul edilmez. Yanıt `accessToken`, `tokenType`, `expiresAt`, `expiresInSeconds` ve `endpoint` alanlarını taşır; önbelleğe alınmaz.
+4. Streamable HTTP destekleyen native MCP istemcisinde URL olarak `http://localhost:5080/mcp`, başlık olarak `Authorization: Bearer <accessToken>` kullanın. Erişim yalnız **5 dakika** geçerlidir; süresi dolunca aynı giriş ve antiforgery akışıyla yenisini alın.
+
+Örneğin resmî SDK istemcisinde tokenı dosyaya yazmadan, yalnız süreç ortamından okumak için (temsili istemci kodu):
+
+```csharp
+using ModelContextProtocol.Client;
+
+var token = Environment.GetEnvironmentVariable("VETSYSTEM_MCP_ACCESS_TOKEN")
+    ?? throw new InvalidOperationException("Kişisel MCP erişimi gerekli.");
+await using var transport = new HttpClientTransport(new HttpClientTransportOptions
+{
+    Endpoint = new Uri("http://localhost:5080/mcp"),
+    TransportMode = HttpTransportMode.StreamableHttp,
+    EnableStandaloneGetStream = false,
+    AdditionalHeaders = new Dictionary<string, string>
+    {
+        ["Authorization"] = "Bearer " + token
+    }
+});
+await using var client = await McpClient.CreateAsync(transport);
+var tools = await client.ListToolsAsync();
+var result = await client.CallToolAsync("veterinerleri_listele");
+```
+
+Bu Development erişimi OAuth sunucusu değildir. MVC cookie'si tek başına `/mcp` için yeterli değildir. Erişim verisi ASP.NET Core Data Protection ile korunur; sabit yönetici anahtarı yoktur. Her istekte kullanıcı, kilit durumu, SecurityStamp ve güncel roller Identity'den kontrol edilir. Parola/stamp değişimi eski erişimi geçersiz kılar; normal tarayıcı çıkışı ayrı Bearer erişimini anında iptal etmez, en geç beş dakikada sona erer. Tokenları URL, kaynak kodu, log veya paylaşılacak dosyalara koymayın. Başka origin'den çalışan tarayıcı Inspector bağlantısına CORS izni verilmez.
+
+### Mevcut dört araç
+
+| Araç | Girdi | Çıktı ve kapsam |
+| --- | --- | --- |
+| `veterinerleri_listele` | İsteğe bağlı `uzmanlikId`, `hizmetId`, `aktif`, `arama`, `page=1`, `pageSize=20` | Kullanıcının görebildiği veteriner DTO'ları, sayfa ve toplam kayıt; sayfa en fazla 100 kayıt, arama en fazla 160 karakter |
+| `uygun_saatleri_getir` | `veterinerId`, `hizmetId`, `tarih` (`yyyy-MM-dd`), `evcilHayvanId` | Yetkili kayıt için Türkiye gününde çalışma aralıkları ve uygun başlangıç saatleri; REST ile aynı DTO ve `IRandevuService` hesabı |
+| `asi_takvimi_getir` | `evcilHayvanId` **veya** `hayvanAdi`; isteğe bağlı `page=1`, `pageSize=20` | Yetkili hayvanın adı, sayfalı kayıtlı aşıları ve bugün/sonrasındaki en yakın kayıtlı sonraki doz; aynı ad varsa güvenli aday listesi |
+| `randevu_olustur` | `evcilHayvanId`, `hizmetId`, `veterinerId`, `randevuTarihi` (`yyyy-MM-dd`), `baslangicSaati` (`HH:mm`), isteğe bağlı `aciklama` (2000 karakter) | Gerçek SQLite kaydı ve `RandevuDto`; başlangıç durumu `OnayBekliyor`. **Veri yazar**, otomatik tekrar için uygun değildir |
+
+Araçlar entity, parola, kullanıcı kimliği veya gereksiz iletişim alanları döndürmez. Üye başka sahibin hayvanını, Veteriner başka hekim veya yetkisiz klinik bağlamını seçerek veri okuyamaz. Yetkisiz ve olmayan nesneler aynı kontrollü 404 araç hatasını verir. Doğrulama hatası 400, doğrudan yetki hatası 403 olarak `isError=true` ve `hata: { kod, mesaj, alanlar }` içinde döner. HTTP kimlik hataları 401/403'tür; MVC giriş sayfasına yönlendirilmez. Başarılı sonuçlar `structuredContent` ve aynı verinin JSON metnini içerir.
+
+Aşı adı seçimi, erişim kapsamındaki **tam adla** yapılır; boşluklar temizlenir, SQLite'ın mevcut harf duyarlılığı korunur. ID ile adı birlikte göndermeyin. Aynı adlı birden fazla yetkili hayvan varsa `durum: "SecimGerekli"`, yalnız ID/ad içeren en fazla 100 aday, toplam eşleşme ve devam bilgisi döner; sağlık geçmişi veya gelecek doz seçilmez. Kullanıcı ID ile seçer. Aşı geçmişi en fazla 100 kayıtlık sayfalara ayrılır; en yakın kayıtlı sonraki doz yalnız ilk sayfadan değil bütün yetkili kayıtlardan SQL ile seçilir. Veteriner için diğer kliniklerin aynı hayvana ait aşı kayıtları da gizlidir. Gelecek kayıt yoksa alan `null` olur; teşhis veya takvim tahmini üretilmez.
+
+Yazma aracında kullanıcı, rol, ücret, süre, bitiş, durum ve onaylayan kişi parametresi yoktur. Ortak `IApiRandevuService` → `IRandevuService` akışı transaction içinde yetkiyi, aktifliği, çalışma saatlerini ve doluluğu yeniden kontrol eder; ücret ve süre snapshot'ı sunucudan kaydedilir. SQLite tetikleyicileri ve mevcut transaction, aynı saate eşzamanlı iki kaydın yazılmasını engeller. Çakışma `isError=true`, `hata.kod=409` ve güvenli açıklama döndürür. Yazma metadata'sı `readOnlyHint=false`, `idempotentHint=false`, `destructiveHint=false` şeklindedir. Kullanıcının onayından sonra çağırın. Yanıt kaybolduysa yeniden göndermeden mevcut randevuları kontrol edin; aynı etkin randevunun tekrarı çakışır, özel idempotency tablosu eklenmedi.
+
+Cookie, MCP uç noktasında kabul edilmediğinden cookie ile örtük yazma yapılamaz. Cookie kullanan erişim üretme POST'u antiforgery ister; Bearer çağrıları da mevcut Host/Origin/IP ve güncel Identity denetimlerinden geçer.
+
+### Girdi ve çıktı örnekleri
+
+Aşağıdakiler kurgusal örneklerdir; ID ve tarihler gerçek yetkili kayıtlardan seçilmelidir. İstemci SDK'sına verilen araç adı ve argümanlar gösterilir; protokol mesajını SDK oluşturur.
+
+```json
+{"arac":"veterinerleri_listele","argumanlar":{"aktif":true,"pageSize":10}}
+{"arac":"uygun_saatleri_getir","argumanlar":{"evcilHayvanId":1,"hizmetId":1,"veterinerId":1,"tarih":"2026-12-18"}}
+{"arac":"asi_takvimi_getir","argumanlar":{"hayvanAdi":"Pamuk"}}
+{"arac":"randevu_olustur","argumanlar":{"evcilHayvanId":1,"hizmetId":1,"veterinerId":1,"randevuTarihi":"2026-12-18","baslangicSaati":"09:00","aciklama":"Kontrol talebi"}}
+```
+
+Başarılı liste `kayitlar/page/pageSize/toplamKayit`, müsaitlik `tarih/calismaAraliklari/baslangicSaatleri/mesaj` alanlarını taşır. Aşı yanıtı `durum/hayvanAdi/asilar/enYakinGelecekDoz/bugun` ve ayrıştırma alanlarını içerir. Yazma yanıtı mevcut randevu DTO'sudur. Örnek yanıtların yalnız ilgili alanları:
+
+```json
+{"hayvanAdi":"Pamuk","asilar":{"kayitlar":[{"asiAdi":"Kayıtlı aşı","uygulamaTarihi":"2026-12-01","sonrakiDozTarihi":"2026-12-20"}]},"enYakinGelecekDoz":{"asiAdi":"Kayıtlı aşı","sonrakiDozTarihi":"2026-12-20"}}
+{"id":6,"durum":"OnayBekliyor","baslangicSaati":"09:00:00","bitisSaati":"10:00:00","hizmetSuresiDakika":60,"hizmetUcreti":123.45}
+{"hata":{"kod":409,"mesaj":"Seçilen saat aralığı artık uygun değil."}}
+```
+
+### MCP Inspector ve gerçek istemci doğrulaması
+
+Resmî [MCP Inspector](https://github.com/modelcontextprotocol/inspector) arayüzünde sunucu ekleyin; taşıma **Streamable HTTP**, adres `http://localhost:5080/mcp`, kişisel başlık `Authorization: Bearer <accessToken>` olsun. Sürümün Server Settings/Headers alanından başlığı girip bağlantı ve araç listesini açın. Token süresi dolunca yenisini alın; tokenı ekran görüntülerine veya paylaşılacak yapılandırmaya koymayın. Tarayıcıdan farklı origin ile doğrudan bağlantı, bu sunucunun CORS/Origin kuralları nedeniyle reddedilir. Inspector'ın native/proxy taşıması Origin göndermemeli veya uygulamanın aynı origin'ini kullanmalıdır; bağlantı için sunucu korumalarını kaldırmayın.
+
+Bu geliştirme oturumunda kullanılabilir bağlı tarayıcı bulunmadığı için **Inspector arayüz bağlantısı ve ekran görüntüsü doğrulanmadı**. Gerçek protokol kanıtı, resmî C# SDK'nın `HttpClientTransport` istemcisiyle dört aracın keşfedildiği ve çağrıldığı entegrasyon testleridir; sahte görsel üretilmedi. Son teslimde güvenli gerçek istemci ekran görüntüsü ayrıca alınmalıdır. Testleri çalıştırmak için:
+
+```sh
+dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifiedName~Mcp'
+```
 
 ## Kontroller
 
@@ -537,6 +619,8 @@ Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların gör
 - Sağlık modülü test kapsamı aşı/muayene CRUD, tarih ve sonraki doz kuralları, klinik-hasta/hekim ilişkileri, kayıt kaynağı, sahte form kimliği ve rol/nesne sınırlarını içerir. Gerçek SQLite ilişkileri ve MVC HTTP akışı kullanılır; güncel sonuçlar son doğrulamada kaydedilir.
 - Son doğrulama (12 Aralık 2026): uygulama ve test restore başarılı; açık proje yoluyla uygulama build'i 0 hata/0 uyarı. Toplam 516/516 otomatik vaka geçti, başarısız veya atlanan yok. Önceki 371 vaka korundu; 145 yeni randevu vakasının 59'u servis, 22'si SQLite kısıtları, 3'ü ayrı disk bağlantılarıyla eşzamanlılık, 1'i veri koruyan migration ve 60'ı gerçek Identity/cookie/antiforgery MVC HTTP kontrolüdür. HTTP kapsamı Development/Production rol matrisi, URL/form ID değişiklikleri ve tamamlanan randevudan muayene notu oluşturmayı içerir. Önceki Production demo cookie engeli de başarılıdır.
 - Son API doğrulaması (15 Aralık 2026): iki restore başarılı, build 0 hata/0 uyarı; önceki 516 vaka ve 158 yeni vaka birlikte **674/674** geçti, 0 başarısız/0 atlanan. Yeni kapsam 147 gerçek Identity/cookie/antiforgery API HTTP vakası ve 11 sorgu/SQL servis vakasıdır. 200/201/400/401/403/404/409; DTO ve gizli alanlar, IDOR, kapsamdan sonra sayım, sıralama/sayfalama, tüm durum POST'larında CSRF, paralel rezervasyon, snapshot, exact para toplamı, N+1, Production/Development OpenAPI ve güvenli 500 yanıtı doğrulandı. İki projenin doğrudan/transitif NuGet denetimi temiz. SDK 10.0.405 ve runtime 10.0.16 kurulu; model farkı yok, yeni migration oluşturulmadı.
+- Son MCP 11A doğrulaması (16 Aralık 2026): iki restore ve build başarılı, 0 hata/0 uyarı. Önceki 674 test korunarak **769/769** vaka geçti; 0 başarısız/0 atlanan. Yeni 95 vaka: 33 resmî SDK protokol/araç, 24 Identity/erişim güvenliği ve 38 Host/Origin/IP/Production sınırı. Gerçek SDK keşfi ve iki araç çağrısı, REST DTO eşitliği, rol/IDOR, cookie+CSRF ile erişim üretimi, yalnız Bearer kabulü, süre sonu/stamp/rol/kilit/silinmiş kullanıcı, Admin cookie'sinin Üye erişimini genişletememesi ve Production HTTP/HTTPS kapısı doğrulandı. Testler `WebApplicationFactory` üzerinden resmî SDK'nın HTTP taşımasını kullanır; Inspector arayüzü veya public dağıtım testi değildir. İki NuGet denetimi temiz; SQLite integrity `ok`, FK ihlali 0, altı migration ve yedi trigger korunmuş, model değişikliği yok.
+- Son MCP 11B doğrulaması (16 Aralık 2026): **800/800** test başarılı, 0 başarısız/0 atlanan. Önceki 769 vaka korunup dört araç sözleşmesine uyarlandı; 31 yeni gerçek SDK/izole SQLite vakası eklendi. Toplam MCP kapsamı 126 vakadır. Üye/Veteriner/Admin ile dört aracın keşfi ve çağrısı; ID/ad ile aşı okuma, aynı isim ayrıştırma, diğer sahip/klinik kayıtlarının gizlenmesi, görünür sayfadan bağımsız en yakın kayıtlı doz, gerçek randevu yazma, OnayBekliyor ve kullanıcı/fiyat/süre/bitiş snapshot, sahte argümanlar, güvenli hata, aynı isteğin tekrarı ve iki SDK istemcisinin aynı slota yarışı doğrulandı. İki restore ve build başarılı, son derlemede hata/uyarı yok; doğrudan/transitif iki NuGet denetimi temiz. Asıl SQLite ve mevcut altı migration/yedi trigger değişmedi; integrity ok/FK ihlali 0, model farkı yok. Inspector arayüzü ve çağrı ekran görüntüsü bağlı tarayıcı bulunmadığından doğrulanmadı; bu teslim işi bekliyor.
 - Önceki sağlık sürümünde `20261209100311_AddHealthRecordsAndClinicPatients` uygulanmış ve beş migration doğrulanmıştı. Eski 17 tablonun içerikleri ve hesap bağları korunmuş; yeni üç sağlık tablosu boştu. Dolu 17 eski tabloyla yükseltme testi bütün eski kolonları, ID'leri, parola hash'lerini ve ilişkileri korudu. Randevu migration'ının güncel veri koruma ve bütünlük sonucu ayrıca doğrulanır.
 - `20261211204120_AddAppointmentSchedulingAndExamLinks` yedek sonrası yerel veritabanına uygulandı. Altı migration ve yedi trigger mevcut; bekleyen model farkı yok. Eski 20 tablonun bütün eski kolon/satır/ilişkileri korundu; randevu tablosu boş, deneme kaydı eklenmedi. SQLite integrity kontrolü `ok`, Foreign Key hatası yok. Ayrıca 20 tablonun da dolu olduğu bağımsız yükseltme testi geçti. Muayene tablosu, veriler açık kolon eşlemesiyle kopyalanarak aynı transaction içinde yenilenir; trigger'lar yenilemeden sonra kurulur ve FK kontrolleri kapatılmaz.
 - Otomatik HTTP testleri gerçek tarayıcıda görsel, native validation, klavye veya ekran okuyucu kontrolünün yerine geçmez. Public sunucuya dağıtım yapılmadı.
@@ -550,4 +634,4 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 
 ## Sonraki adım
 
-MCP entegrasyonu: araçlar, API Controller'larını HTTP üzerinden çağırmak yerine mevcut uygulama servislerini aynı yetki kurallarıyla kullanabilecek. MCP henüz uygulanmadı. Sonraki teslim çalışmaları, mevcut MVC/Identity/API davranışını koruyarak arayüz uyarlaması, gerçek ekran görüntüleri ve uçtan uca doğrulamayı kapsayacak.
+Quiet Motion ve son teslim: mevcut MVC/Identity/API/MCP davranışını koruyarak arayüz uyarlaması, CRUD ve uçtan uca kontroller, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü bu aşamada ayrıca tamamlanmalıdır.

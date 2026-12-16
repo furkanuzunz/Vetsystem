@@ -50,6 +50,9 @@ public sealed class VeterinerSorgusu : SayfalamaSorgusu
 
 public sealed class HayvanSorgusu : SayfalamaSorgusu
 {
+    // MCP'de ada göre seçim, türü de arayan serbest aramadan ayrı ve tam eşleşir.
+    [StringLength(100)]
+    public string? Ad { get; set; }
     [StringLength(160)]
     public string? Arama { get; set; }
     [StringLength(50)]

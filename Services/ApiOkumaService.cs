@@ -45,6 +45,11 @@ public sealed class ApiOkumaService(ApplicationDbContext db,
         HayvanSorgusu sorgu, CancellationToken cancellationToken)
     {
         var query = IzinliHayvanlar();
+        if (!string.IsNullOrWhiteSpace(sorgu.Ad))
+        {
+            var ad = sorgu.Ad.Trim();
+            query = query.Where(h => h.Ad == ad);
+        }
         if (!string.IsNullOrWhiteSpace(sorgu.Arama))
         {
             var arama = sorgu.Arama.Trim();

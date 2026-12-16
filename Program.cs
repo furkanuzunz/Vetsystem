@@ -3,6 +3,8 @@ using Vetsystem.Data;
 using Vetsystem.Services;
 using Vetsystem.Security;
 using Vetsystem.Api;
+using Vetsystem.Mcp;
+using Vetsystem.Mcp.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddVetsystemIdentity(builder.Environment);
 builder.Services.AddVetsystemApi(builder.Environment);
+builder.Services.AddVetsystemMcp(builder.Environment);
 // Arayüzler her çağrıda yetki denetler; ham sınıflar iş kurallarını korur.
 builder.Services.AddScoped<KlinikKayitService>();
 builder.Services.AddScoped<KlinikYonetimService>();
@@ -43,6 +46,8 @@ builder.Services.AddScoped<IRandevuService, RandevuService>();
 
 var app = builder.Build();
 
+// MCP sınırı Production'da HTTPS yönlendirmesinden de önce 404 döndürür.
+app.UseMiddleware<McpBoundaryMiddleware>();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -55,12 +60,16 @@ app.UseRouting();
 app.UseMiddleware<ApiProblemMiddleware>();
 
 app.UseAuthentication();
+app.UseMiddleware<McpProtocolAccessMiddleware>();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
 app.MapControllers();
 if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi().RequireAuthorization();
+    app.MapMcp("/mcp").RequireAuthorization(McpAuthorization.Policy);
+}
 
 app.MapControllerRoute(
     name: "default",
