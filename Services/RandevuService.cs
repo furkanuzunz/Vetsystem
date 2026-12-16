@@ -110,7 +110,7 @@ public sealed partial class RandevuService(ApplicationDbContext db,
             db.Set<Randevu>().Add(entity);
             await db.SaveChangesAsync(cancellationToken);
             return KayitSonucu.Tamam(entity.Id);
-        }, cancellationToken);
+        }, cancellationToken, cakismaOlarakIsle: true);
     }
 
     private IQueryable<RandevuGorunumu> Gorunum(IQueryable<Randevu> query)

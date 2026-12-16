@@ -39,7 +39,7 @@ public sealed partial class RandevuService
                 _ => false
             };
             if (!allowed)
-                return KayitSonucu.Hata(
+                return KayitSonucu.Cakisma(
                     "Randevunun mevcut durumu veya saati bu işleme uygun değil.");
 
             if (hedef == RandevuDurumu.Onaylandi)
@@ -69,6 +69,6 @@ public sealed partial class RandevuService
             entity.IslemNotu = note;
             await db.SaveChangesAsync(cancellationToken);
             return KayitSonucu.Tamam(entity.Id);
-        }, cancellationToken);
+        }, cancellationToken, cakismaOlarakIsle: true);
     }
 }

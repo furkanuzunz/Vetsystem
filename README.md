@@ -8,7 +8,7 @@
 
 ## Proje açıklaması
 
-Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Klinik, hizmet, veteriner, haftalık çalışma planı ve sağlık kayıtları SQLite üzerinde yönetiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi bulunuyor. Randevular hizmet süresi, klinik ve hekim saatleri ile mevcut doluluk dikkate alınarak oluşturuluyor; yetkili hekim veya Admin tarafından onaylanıp tamamlanabiliyor. Geçmişten girilmiş muayene notlarının yanında tamamlanan randevuya bağlı muayene notu da tutuluyor. REST API ve MCP henüz geliştirilmedi.
+Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Klinik, hizmet, veteriner, haftalık çalışma planı ve sağlık kayıtları SQLite üzerinde yönetiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi bulunuyor. Randevular hizmet süresi, klinik ve hekim saatleri ile mevcut doluluk dikkate alınarak oluşturuluyor; yetkili hekim veya Admin tarafından onaylanıp tamamlanabiliyor. Geçmişten girilmiş muayene notlarının yanında tamamlanan randevuya bağlı muayene notu da tutuluyor. Aynı uygulamadaki REST API, yetki kapsamına göre veteriner, hayvan, sağlık geçmişi, randevu ve raporları JSON olarak sunuyor. MCP henüz geliştirilmedi.
 
 ## Geliştirme durumu
 
@@ -51,6 +51,7 @@ Tamamlananlar:
 - Randevunun hizmet süresi ve ücreti oluşturulduğu andaki değerleriyle saklanıyor; sonraki hizmet değişiklikleri eski randevuyu yeniden fiyatlandırmıyor.
 - Bekleyen veya onaylı randevuyla çelişen klinik/hekim/hizmet pasifleştirme, saat daraltma ve hizmet atamasını kaldırma işlemleri engelleniyor.
 - Tamamlanan randevuya tek muayene kaydı bağlanabiliyor. Hayvan, klinik, hekim ve muayene tarihi formdan seçilmeden randevudan alınıyor.
+- `/api/v1` altında DTO, filtreleme, sayfalama, randevu işlemleri ve Admin raporları bulunuyor. API ve MVC aynı randevu kurallarını, erişim yardımcılarını ve SQLite veritabanını kullanıyor.
 
 `/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Yönetim, sağlık geçmişi ve randevu ekranlarındaki gerçek kayıtlar veritabanından okunur. Denemelerde yalnızca kurgusal kayıtlar kullanılır; örnek hasta, hekim, uzmanlık, sağlık geçmişi veya randevu otomatik eklenmez.
 
@@ -58,13 +59,13 @@ Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır.
 
 Planlananlar:
 
-- REST API ve MCP sunucusu.
+- MCP sunucusu ve son teslim çalışmaları.
 
 ## Teknolojiler
 
 Şu anda .NET 10, ASP.NET Core MVC, C#, Razor, Bootstrap 5.3.3, SQLite ve Entity Framework Core 10.0.16 kullanılıyor. Bootstrap dosyaları proje içinde bulunuyor; sayfalar için CDN bağlantısı gerekmiyor. Sürüm takibi Git ile yapılıyor. `global.json`, SDK 10.0.404 sürümünü veya aynı özellik bandındaki uygun daha yeni bir yamayı seçiyor.
 
-Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 sürümündedir. Migration aracı `dotnet-ef` 10.0.16, kökteki `dotnet-tools.json` ile projeye özeldir. Otomatik testlerde xUnit ve gerçek cookie akışını çalıştıran `Microsoft.AspNetCore.Mvc.Testing` 10.0.16 kullanılır.
+Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityFrameworkCore.Design` ve `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 sürümündedir. Migration aracı `dotnet-ef` 10.0.16, kökteki `dotnet-tools.json` ile projeye özeldir. OpenAPI belgesi için resmî `Microsoft.AspNetCore.OpenApi` 10.0.16 kullanılır; Swagger UI eklenmedi. Otomatik testlerde xUnit ve gerçek cookie akışını çalıştıran `Microsoft.AspNetCore.Mvc.Testing` 10.0.16 kullanılır.
 
 Identity paketlerinin 10.0.16 yaması, [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) ve [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) duyurularındaki hizmet engelleme açıklarını giderir. NuGet paketlerini güncellemek makinede kurulu ASP.NET Core Runtime'ı güncellemez; uygulamayı çalıştıran ortamda da 10.0.16 veya daha yeni bir .NET 10 güvenlik yaması kullanılmalıdır.
 
@@ -166,7 +167,7 @@ export DOTNET_ROOT="$HOME/.dotnet"
 export PATH="$DOTNET_ROOT:$PATH"
 ```
 
-Bu bilgisayarda SDK 10.0.404 ve .NET 10 çalışma zamanı bu kullanıcı kurulumunda doğrulandı.
+15 Aralık 2026 kontrolünde bu kullanıcı kurulumunda SDK 10.0.405, .NET ve ASP.NET Core Runtime 10.0.16 doğrulandı. `global.json` değiştirilmedi; aynı özellik bandında `latestPatch` seçimi korunuyor.
 
 ### Yerel gizli ayarlar ve ilk Admin
 
@@ -388,7 +389,139 @@ Ana sayfa, örnek hasta sayfası ve kayıt yönetimi ekranları bulunuyor. Veter
 
 ## REST API
 
-Henüz REST API geliştirilmedi. API hazır olduğunda HTTP metotları, adresler, yetki gereksinimleri, istek ve yanıt örnekleri ile durum kodları burada yer alacak.
+API, mevcut MVC uygulamasının içindedir. `[ApiController]`, `ControllerBase` ve attribute routing kullanır; Razor yerine JSON döndürür. `MapControllers` ile `/api/v1/...` adresleri eşlenir. Entity'ler doğrudan serileştirilmez. Yanıt DTO'ları yalnız gerekli alanları içerir; kullanıcı kimlikleri, parola hash'leri ve security stamp alanları çıkmaz. İstek DTO'ları, kullanıcıdan seçilmesi gereken alanlarla sınırlıdır. Bilinmeyen JSON yazma alanları 400 ile reddedilir.
+
+### Adresler ve yetki
+
+Tablodaki bütün adresler oturum gerektirir. Admin kayıtların tamamını; Üye kendi hayvanlarını, sağlık geçmişini ve randevularını görür. Veteriner hayvan/sağlık dosyalarında kendi aktif hekim kaydının kliniğiyle, randevularda ise kendisine atanmış kayıtlarla sınırlıdır. Üye, kendi hayvanının hasta dosyası bulunan aktif kliniğin aktif hekimlerini görebilir. Gizlenen kayıt, olmayan kayıtla aynı 404 yanıtını verir.
+
+| Metot | Adres | İşlem |
+| --- | --- | --- |
+| GET | `/api/v1/veterinerler` | Yetki kapsamındaki hekimleri filtrele ve sayfala |
+| GET | `/api/v1/veterinerler/{id}` | Hekim DTO'su |
+| GET | `/api/v1/veterinerler/{id}/musaitlik` | Hizmet süresine uygun gerçek boş başlangıç saatleri |
+| GET | `/api/v1/hayvanlar` | Yetki kapsamındaki hayvanları filtrele ve sayfala |
+| GET | `/api/v1/hayvanlar/{id}` | Hayvan DTO'su |
+| GET | `/api/v1/hayvanlar/{id}/asilar` | Klinik/sahiplik kapsamındaki aşı geçmişi |
+| GET | `/api/v1/hayvanlar/{id}/muayeneler` | Klinik/sahiplik kapsamındaki muayene geçmişi |
+| GET | `/api/v1/randevular` | Randevu filtreleme ve sayfalama |
+| GET | `/api/v1/randevular/{id}` | Randevu DTO'su |
+| POST | `/api/v1/randevular` | Yeni randevu; 201 ve Location |
+| GET | `/api/v1/randevular/uygun-saatler` | Yetkili hayvan/hizmet/hekim için gerçek boş saatler |
+| POST | `/api/v1/randevular/{id}/onayla` | Admin veya atanmış Veteriner |
+| POST | `/api/v1/randevular/{id}/reddet` | Admin veya atanmış Veteriner |
+| POST | `/api/v1/randevular/{id}/iptal-et` | Mevcut servis kurallarına göre yetkili kullanıcı |
+| POST | `/api/v1/randevular/{id}/tamamla` | Admin veya atanmış Veteriner; bitmiş onaylı randevu |
+| GET | `/api/v1/raporlar/randevular` | Yalnız Admin: durum toplamları ve hekim grupları |
+| GET | `/api/v1/raporlar/hizmetler` | Yalnız Admin: hizmet dağılımı ve kayıtlı ücret toplamı |
+| GET | `/api/v1/oturum/antiforgery` | Mevcut oturuma bağlı token ve başlık adı |
+
+API üzerinden hayvan/sağlık kaydı CRUD, randevu yeniden zamanlama veya PUT/PATCH/DELETE eklenmedi. Bunların uygulanmış endpoint'leri yoktur.
+
+### Cookie ve antiforgery
+
+JWT veya ayrı bir kimlik sistemi yoktur. Önce mevcut `/Hesap/Giris` formunda oturum açılır; giriş formunun kendi antiforgery token'ı kullanılır. Aynı Identity cookie'si API'de de geçerlidir. Anonim API isteği **401**, yanlış işlem rolü **403** döndürür; MVC giriş sayfasına 302 yönlendirme yapmaz. Mevcut MVC sayfalarının yönlendirme davranışı korunur.
+
+JSON ile yazmadan önce `GET /api/v1/oturum/antiforgery` çağrılır. Yanıt `{ "token": "OTURUMA_BAGLI_TOKEN", "headerName": "X-CSRF-TOKEN" }` biçimindedir. Buradaki metin sahte yer tutucudur. Cookie korunarak token, POST isteğinin `X-CSRF-TOKEN` başlığına eklenir. Eksik, yanlış veya başka oturuma ait token 400'dür. CORS açılmadı; SameSite veya JSON içerik türü, antiforgery yerine kullanılmaz. API ve token yanıtları önbelleğe alınmaması için `no-store` döner.
+
+Aşağıdaki örnek mevcut oturumla, aynı origin'deki tarayıcı konsolunda kullanılabilir. Kimlikler ve tarih temsildir; gerçek ve erişime izin verilen kayıtlarla değiştirilmelidir:
+
+```js
+const istek = {
+  evcilHayvanId: 1, hizmetId: 1, veterinerId: 1,
+  randevuTarihi: "2030-06-03", baslangicSaati: "09:00:00",
+  aciklama: "Temsili kontrol randevusu"
+};
+const tokenYaniti = await fetch("/api/v1/oturum/antiforgery", {
+  credentials: "same-origin"
+});
+if (!tokenYaniti.ok) throw new Error("Oturum/token alınamadı.");
+const csrf = await tokenYaniti.json();
+const yanit = await fetch("/api/v1/randevular", {
+  method: "POST", credentials: "same-origin",
+  headers: { "Content-Type": "application/json", [csrf.headerName]: csrf.token },
+  body: JSON.stringify(istek)
+});
+console.log(yanit.status, yanit.headers.get("Location"), await yanit.json());
+```
+
+### JSON, filtreler ve sayfalama
+
+JSON alanları camelCase'tir. Tarihler `yyyy-MM-dd`, saatler `HH:mm:ss`, audit zamanları UTC ofsetli ISO 8601 biçimindedir. Ücret alanları `decimal` TL, SQLite saklaması INTEGER kuruştur. `durum` adla döner: `OnayBekliyor`, `Onaylandi`, `Reddedildi`, `IptalEdildi`, `Tamamlandi`.
+
+Örnek randevu POST gövdesi:
+
+```json
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "randevuTarihi": "2030-06-03",
+  "baslangicSaati": "09:00:00",
+  "aciklama": "Temsili kontrol randevusu"
+}
+```
+
+Hizmet süresi, ücret, oluşturan kullanıcı ve başlangıç durumu sunucuda belirlenir. Oluşturma ve durum geçişleri `IRandevuService` üzerinden mevcut transaction, yeniden uygunluk kontrolü ve SQLite tetikleyicilerini kullanır. API için ikinci bir saat/çakışma algoritması yoktur. Durum POST gövdesi `{ "islemNotu": "Temsili açıklama" }` veya `{}` olabilir; geçerli antiforgery başlığı yine gereklidir.
+
+Sayfalanmış bir hayvan listesinin temsili JSON yanıtı:
+
+```json
+{
+  "kayitlar": [
+    {
+      "id": 1, "ad": "Örnek Kedi", "tur": "Kedi", "irk": null,
+      "dogumTarihi": "2023-05-10", "kilo": 4.2
+    }
+  ],
+  "page": 1, "pageSize": 20, "toplamKayit": 1
+}
+```
+
+Bu örnekler otomatik eklenen veya mevcut veritabanında bulunduğu iddia edilen kayıtlar değildir. Gerçek sonuçlar oturumun yetkili olduğu SQLite verilerinden gelir.
+
+Liste uçlarında varsayılan `page=1`, `pageSize=20`, en yüksek `pageSize=100` uygulanır. Sıfır/negatif değer, 100'den büyük boyut ve taşan sayfa aralığı 400'dür. Yetki kısıtı önce SQL sorgusuna eklenir; ardından `Where`, `Count`, kararlı `OrderBy`/`ThenBy(Id)`, `Skip`/`Take` ve DTO `Select` çalışır. Okumalar `AsNoTracking` ve async sorgularla yapılır; hekim alt koleksiyonlarında sabit sayıda split query kullanılarak N+1 önlenir.
+
+| Uç | Desteklenen filtreler |
+| --- | --- |
+| Veterinerler | `arama`, `uzmanlikId`, `hizmetId`, `aktif`, `page`, `pageSize` |
+| Hayvanlar | `arama`, `tur`, `page`, `pageSize` |
+| Aşı geçmişi | `baslangicTarihi`, `bitisTarihi`, `eskiTarihten`, `page`, `pageSize` |
+| Muayene geçmişi | Aşı filtrelerine ek `veterinerId` |
+| Randevular | `tarih`, `baslangicTarihi`, `bitisTarihi`, `hayvanId`, `veterinerId`, `hizmetId`, `durum`, `page`, `pageSize` |
+| Admin raporları | `baslangicTarihi`, `bitisTarihi`, `veterinerId`, `hizmetId`, `page`, `pageSize` |
+
+Randevu örneği: `/api/v1/randevular?page=1&pageSize=20&durum=Onaylandi`.
+
+Her iki müsaitlik ucu da **`evcilHayvanId`, `hizmetId`, `tarih`** ister; genel `/randevular/uygun-saatler` ayrıca `veterinerId` ister. Hekim adresinde hekim kimliği URL'den alınır. Hayvan bağlamı, mevcut servisin klinik-hasta ve sahiplik kontrolü için gereklidir. Örnek: `/api/v1/veterinerler/1/musaitlik?evcilHayvanId=1&hizmetId=1&tarih=2030-06-03`. Boş bir günün sonucu 200 ve boş `baslangicSaatleri` olabilir; bu, hekim haftalık planının uygun slot olduğu anlamına gelmez.
+
+### Raporlar ve HTTP kodları
+
+Admin raporları gerçek SQLite kayıtlarında tarih filtresi, `GroupBy`, `Count` ve `Sum` kullanır. Randevu raporu beş durum sayısını, genel toplamı ve hekim başına dağılımı; hizmet raporu hizmet başına dağılımı verir. Grup listeleri de sayfalanır; sayfa boyutu genel rapor toplamını değiştirmez. Ters tarih aralığı 400, boş veri kümesi sıfır toplam ve boş liste döndürür.
+
+Örnek rapor adresi: `/api/v1/raporlar/randevular?baslangicTarihi=2030-06-01&bitisTarihi=2030-06-30`. `tamamlananRandevularinKayitliUcretToplami`, yalnız tamamlanmış randevuların kayıt anındaki fiyat snapshot'larını toplar. **Tahsil edilmiş gelir değildir; ödeme sistemi yoktur.** SQL toplamı INTEGER kuruş üzerinden hesaplanır ve `decimal` TL'ye çevrilir. Gerçek SQLite testleri 1,11 + 2,22 = 3,33 ve büyük tutarları, ayrıca üretilen SQL'de INTEGER SUM kullanımını doğrular.
+
+| Kod | Anlam |
+| --- | --- |
+| 200 | Başarılı liste/detay/müsaitlik/durum işlemi |
+| 201 | Randevu oluşturuldu; Location detay adresini gösterir |
+| 400 | DTO, tarih, parametre, bilinmeyen gövde alanı veya antiforgery hatası |
+| 401 | Oturum yok |
+| 403 | İşlem/rapor için rol yetkisi yok |
+| 404 | Olmayan veya erişim kapsamı dışında kalan kayıt |
+| 409 | Randevu çakışması veya geçersiz durum geçişi |
+
+Hatalar `application/problem+json` içinde `ProblemDetails` veya alan hataları için `ValidationProblemDetails` döndürür. Beklenmeyen 500 hataları genel mesaj verir; stack trace, bağlantı veya ham veritabanı hatası API yanıtına eklenmez.
+
+### OpenAPI ve test etme
+
+`Microsoft.AspNetCore.OpenApi` 10.0.16 ile `/openapi/v1.json` belgesi yalnız **Development** ortamında ve oturum açmış kullanıcıya sunulur. Endpoint, DTO şemaları, durum kodları, cookie güvenliği ve yazma işlemlerindeki zorunlu `X-CSRF-TOKEN` başlığı belgelenir. MVC HTML action'ları belgeye alınmaz. Production'da belge rotası yoktur. Swagger UI eklenmedi; uygulamanın API uçları belgeden bağımsız çalışır. Dış dünyaya API dağıtımı yapılmadı.
+
+HTTP testleri `WebApplicationFactory`, gerçek Identity cookie ve bağımsız SQLite dosyaları kullanır. API testlerini ayrı çalıştırmak için:
+
+```sh
+dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifiedName~Api'
+```
 
 ## MCP
 
@@ -403,6 +536,7 @@ Henüz MCP sunucusu oluşturulmadı. Sunucu geliştirildiğinde araçların gör
 - Migration testleri Identity ve hesap bağlantısı şemasını, isteğe bağlı benzersiz bağlantıları ve eski kayıtları koruyan yükseltmeyi denetler.
 - Sağlık modülü test kapsamı aşı/muayene CRUD, tarih ve sonraki doz kuralları, klinik-hasta/hekim ilişkileri, kayıt kaynağı, sahte form kimliği ve rol/nesne sınırlarını içerir. Gerçek SQLite ilişkileri ve MVC HTTP akışı kullanılır; güncel sonuçlar son doğrulamada kaydedilir.
 - Son doğrulama (12 Aralık 2026): uygulama ve test restore başarılı; açık proje yoluyla uygulama build'i 0 hata/0 uyarı. Toplam 516/516 otomatik vaka geçti, başarısız veya atlanan yok. Önceki 371 vaka korundu; 145 yeni randevu vakasının 59'u servis, 22'si SQLite kısıtları, 3'ü ayrı disk bağlantılarıyla eşzamanlılık, 1'i veri koruyan migration ve 60'ı gerçek Identity/cookie/antiforgery MVC HTTP kontrolüdür. HTTP kapsamı Development/Production rol matrisi, URL/form ID değişiklikleri ve tamamlanan randevudan muayene notu oluşturmayı içerir. Önceki Production demo cookie engeli de başarılıdır.
+- Son API doğrulaması (15 Aralık 2026): iki restore başarılı, build 0 hata/0 uyarı; önceki 516 vaka ve 158 yeni vaka birlikte **674/674** geçti, 0 başarısız/0 atlanan. Yeni kapsam 147 gerçek Identity/cookie/antiforgery API HTTP vakası ve 11 sorgu/SQL servis vakasıdır. 200/201/400/401/403/404/409; DTO ve gizli alanlar, IDOR, kapsamdan sonra sayım, sıralama/sayfalama, tüm durum POST'larında CSRF, paralel rezervasyon, snapshot, exact para toplamı, N+1, Production/Development OpenAPI ve güvenli 500 yanıtı doğrulandı. İki projenin doğrudan/transitif NuGet denetimi temiz. SDK 10.0.405 ve runtime 10.0.16 kurulu; model farkı yok, yeni migration oluşturulmadı.
 - Önceki sağlık sürümünde `20261209100311_AddHealthRecordsAndClinicPatients` uygulanmış ve beş migration doğrulanmıştı. Eski 17 tablonun içerikleri ve hesap bağları korunmuş; yeni üç sağlık tablosu boştu. Dolu 17 eski tabloyla yükseltme testi bütün eski kolonları, ID'leri, parola hash'lerini ve ilişkileri korudu. Randevu migration'ının güncel veri koruma ve bütünlük sonucu ayrıca doğrulanır.
 - `20261211204120_AddAppointmentSchedulingAndExamLinks` yedek sonrası yerel veritabanına uygulandı. Altı migration ve yedi trigger mevcut; bekleyen model farkı yok. Eski 20 tablonun bütün eski kolon/satır/ilişkileri korundu; randevu tablosu boş, deneme kaydı eklenmedi. SQLite integrity kontrolü `ok`, Foreign Key hatası yok. Ayrıca 20 tablonun da dolu olduğu bağımsız yükseltme testi geçti. Muayene tablosu, veriler açık kolon eşlemesiyle kopyalanarak aynı transaction içinde yenilenir; trigger'lar yenilemeden sonra kurulur ve FK kontrolleri kapatılmaz.
 - Otomatik HTTP testleri gerçek tarayıcıda görsel, native validation, klavye veya ekran okuyucu kontrolünün yerine geçmez. Public sunucuya dağıtım yapılmadı.
@@ -416,4 +550,4 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 
 ## Sonraki adım
 
-Mevcut yetkilendirilmiş servisleri kullanarak REST API geliştirmek: entity'lerden ayrı istek/yanıt DTO'ları, kaynak adresleri, HTTP durum kodları ve yetki kontrolleri. Ardından MCP ve son teslim çalışmaları yapılacak; REST API ve MCP henüz geliştirilmedi.
+MCP entegrasyonu: araçlar, API Controller'larını HTTP üzerinden çağırmak yerine mevcut uygulama servislerini aynı yetki kurallarıyla kullanabilecek. MCP henüz uygulanmadı. Sonraki teslim çalışmaları, mevcut MVC/Identity/API davranışını koruyarak arayüz uyarlaması, gerçek ekran görüntüleri ve uçtan uca doğrulamayı kapsayacak.

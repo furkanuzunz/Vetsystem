@@ -8,7 +8,8 @@ namespace Vetsystem.Services;
 internal static class YetkiliIslem
 {
     internal static async Task<KayitSonucu> YazAsync(ApplicationDbContext context,
-        Func<Task<KayitSonucu>> islem, CancellationToken cancellationToken)
+        Func<Task<KayitSonucu>> islem, CancellationToken cancellationToken,
+        bool cakismaOlarakIsle = false)
     {
         try
         {
@@ -26,13 +27,16 @@ internal static class YetkiliIslem
         catch (DbUpdateConcurrencyException)
         {
             context.ChangeTracker.Clear();
-            return KayitSonucu.Yok();
+            return cakismaOlarakIsle
+                ? KayitSonucu.Cakisma(
+                    "Kayıt başka bir işlem tarafından değiştirildi. Yenileyip tekrar deneyin.")
+                : KayitSonucu.Yok();
         }
         catch (DbUpdateException error) when (error.InnerException is
             SqliteException { SqliteErrorCode: 19 })
         {
             context.ChangeTracker.Clear();
-            return KayitSonucu.Hata(
+            return Hata(
                 "Kayıt bağlantısı değiştiği için işlem tamamlanamadı. " +
                 "Sayfayı yenileyip tekrar deneyin.");
         }
@@ -40,14 +44,17 @@ internal static class YetkiliIslem
             SqliteException { SqliteErrorCode: 5 or 6 })
         {
             context.ChangeTracker.Clear();
-            return KayitSonucu.Hata(
+            return Hata(
                 "Başka bir kayıt işlemi sürüyor. Biraz sonra tekrar deneyin.");
         }
         catch (SqliteException error) when (error.SqliteErrorCode is 5 or 6)
         {
             context.ChangeTracker.Clear();
-            return KayitSonucu.Hata(
+            return Hata(
                 "Başka bir kayıt işlemi sürüyor. Biraz sonra tekrar deneyin.");
         }
+
+        KayitSonucu Hata(string mesaj) => cakismaOlarakIsle
+            ? KayitSonucu.Cakisma(mesaj) : KayitSonucu.Hata(mesaj);
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Vetsystem.Data;
 using Vetsystem.Services;
 using Vetsystem.Security;
+using Vetsystem.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,7 @@ var connectionString = builder.Configuration
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddVetsystemIdentity(builder.Environment);
+builder.Services.AddVetsystemApi(builder.Environment);
 // Arayüzler her çağrıda yetki denetler; ham sınıflar iş kurallarını korur.
 builder.Services.AddScoped<KlinikKayitService>();
 builder.Services.AddScoped<KlinikYonetimService>();
@@ -50,11 +52,15 @@ if (!app.Environment.IsDevelopment())
 
 // Geliştirmede HTTP profili de kullanılabilir; yayın ortamında HTTPS zorlanır.
 app.UseRouting();
+app.UseMiddleware<ApiProblemMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();
+app.MapControllers();
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi().RequireAuthorization();
 
 app.MapControllerRoute(
     name: "default",

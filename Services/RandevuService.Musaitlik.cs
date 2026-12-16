@@ -140,7 +140,7 @@ public sealed partial class RandevuService
         // [başlangıç, bitiş): bitişte başlayan başka kayıt çakışmaz.
         if (await busy.AnyAsync(r => start < r.BitisSaati &&
                 r.BaslangicSaati < end, cancellationToken))
-            return KayitSonucu.Hata(
+            return KayitSonucu.Cakisma(
                 "Bu saat aralığı başka bir randevu tarafından ayrılmış. " +
                 "Lütfen uygun saatleri yenileyin.", "BaslangicSaati");
         return null;
