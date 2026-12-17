@@ -8,7 +8,7 @@
         <h2 class="h4">@Model.Ad @Model.Soyad</h2><p>@Model.Telefon</p>
         @if (Model.EvcilHayvanlar.Count > 0)
         {
-            <div class="alert alert-warning" role="alert">Bu sahibin @Model.EvcilHayvanlar.Count hayvanı var.
+            <div class="alert alert-warning confirmation-panel" role="alert">Bu sahibin @Model.EvcilHayvanlar.Count hayvanı var.
                 @if (User.IsInRole(Vetsystem.Security.Roller.Admin))
                 { <span>Önce hayvanları başka bir sahibe aktarın veya hayvan kayıtlarını kaldırın.</span> }
                 else

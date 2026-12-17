@@ -1,7 +1,7 @@
 @model RandevuIslemFormViewModel
 @{ ViewData["Title"] = Model.IslemAdi; }
 <section class="records-section"><div class="container form-container">
-    <h1>@Model.IslemAdi</h1><p>@Model.Aciklama</p>
+    <partial name="_PageIntro" model="@((Model.IslemAdi, Model.Aciklama))" />
     <div class="record-card record-form mb-4"><partial name="_Ozet" model="Model.Kayit" /></div>
     <form asp-action="@Model.IslemAction" asp-route-id="@Model.Kayit.Id" method="post" class="record-card record-form">
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>

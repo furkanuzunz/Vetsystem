@@ -1,9 +1,9 @@
 @model RandevuSilViewModel
 @{ ViewData["Title"] = "Randevuyu sil"; }
 <section class="records-section"><div class="container form-container">
-    <h1>Randevuyu kalıcı olarak sil</h1>
+    <partial name="_PageIntro" model='@("Randevuyu kalıcı olarak sil", "Silmeden önce randevu bilgilerini kontrol et. Bu işlem geri alınamaz.")' />
     <div class="record-card record-form"><partial name="_Ozet" model="Model.Kayit" /></div>
-    <p class="alert alert-warning">Bu işlem iptalden farklıdır. Yalnız Admin, iptal edilmiş veya reddedilmiş ve muayeneye bağlı olmayan kaydı kalıcı olarak silebilir. Hayvan, klinik hasta dosyası ve sağlık geçmişi silinmez.</p>
+    <p class="alert alert-warning confirmation-panel">Bu işlem iptalden farklıdır. Yalnız Admin, iptal edilmiş veya reddedilmiş ve muayeneye bağlı olmayan kaydı kalıcı olarak silebilir. Hayvan, klinik hasta dosyası ve sağlık geçmişi silinmez.</p>
     <form asp-action="Delete" asp-route-id="@Model.Kayit.Id" method="post">
         <input asp-for="KayitSurumu" type="hidden" />
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>

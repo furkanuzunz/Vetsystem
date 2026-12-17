@@ -1,65 +1,84 @@
+@using Vetsystem.Security
 @model AnaSayfaViewModel
 @{
     ViewData["Title"] = "Ana sayfa";
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var admin = signedIn && User.IsInRole(Roller.Admin);
+    var vet = signedIn && User.IsInRole(Roller.Veteriner);
+    var member = signedIn && User.IsInRole(Roller.Uye);
 }
-
-<section class="hero-section">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6 hero-copy">
-                <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> VETERİNER KLİNİĞİ YÖNETİMİ</p>
-                <h1 class="hero-brand">@Model.Baslik</h1>
-                <h2 class="hero-title">Sağlıklı dostlar.<br /><span>Düzenli bir klinik.</span></h2>
-                <p class="hero-description">@Model.Aciklama</p>
-                <p class="hero-note">Hasta, ekip, sağlık geçmişi ve randevu takibi. Kayıt işlemleri giriş ve uygun kullanıcı yetkisi gerektirir.</p>
-                <div class="d-flex flex-wrap gap-3 mt-4">
-                    <a class="btn btn-clinic" asp-controller="Klinik" asp-action="Ornek">Örnek kayıtları gör <span aria-hidden="true">→</span></a>
-                    <a class="btn btn-quiet" href="#moduller">Modülleri keşfet <span aria-hidden="true">↓</span></a>
-                </div>
-                <p class="demo-note mt-4">Örnek kayıtlar sayfası temsili veri gösterir. Gerçek randevular giriş yaptıktan sonra Randevular menüsünden yönetilir.</p>
-            </div>
-            <div class="col-lg-6">
-                <div class="companion-card">
-                    <div class="companion-heading"><span class="tiny-label">ONLAR İÇİN, ÖZENLE</span><span class="round-mark" aria-hidden="true">+</span></div>
-                    <img class="companion-illustration" src="~/images/clinic-companions.svg"
-                         width="560" height="380" alt="Yan yana duran bir köpek ve kedi çizimi" />
-                    <div class="companion-caption"><span>Her dostun bir hikâyesi var.</span><span class="small">Takibi birlikte kolaylaştıralım.</span></div>
-                </div>
+<section class="home-intro">
+    <div class="container home-intro-grid">
+        <div>
+            <p class="eyebrow">@Model.Aciklama</p>
+            <h1>Her dostun kaydı,<br />özenle bir arada.</h1>
+            <p class="lead">Hayvan kayıtlarından sağlık geçmişine, uygun saatlerden randevu takibine. @Model.Baslik, kliniğin günlük işlerini aynı yerde buluşturur.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                @if (admin)
+                {
+                    <a class="btn btn-clinic" asp-controller="Randevular" asp-action="Index">Randevuları yönet</a>
+                    <a class="btn btn-outline-clinic" asp-controller="KlinikYonetimi" asp-action="Index">Klinik yönetimi</a>
+                }
+                else if (vet)
+                {
+                    <a class="btn btn-clinic" asp-controller="Randevular" asp-action="Index" asp-route-durum="0">Bekleyen taleplerim</a>
+                    <a class="btn btn-outline-clinic" asp-controller="Veterinerler" asp-action="Index">Hekim profilim ve planım</a>
+                }
+                else if (member)
+                {
+                    <a class="btn btn-clinic" asp-controller="Randevular" asp-action="Create">Randevu al</a>
+                    <a class="btn btn-outline-clinic" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a>
+                }
+                else if (signedIn)
+                { <a class="btn btn-clinic" asp-controller="Hesap" asp-action="Profil">Hesabıma git</a> }
+                else
+                {
+                    <a class="btn btn-clinic" asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="/Randevular/Create">Giriş yap ve randevu al</a>
+                    <a class="btn btn-outline-clinic" asp-controller="Hesap" asp-action="Kayit">Üye ol</a>
+                }
             </div>
         </div>
+        <figure class="home-art">
+            <img src="~/images/clinic-companions.svg" width="560" height="380" alt="Yan yana duran bir köpek ve kedi çizimi" />
+            <figcaption>Her dostun bir hikâyesi var.</figcaption>
+        </figure>
     </div>
 </section>
-
-<section id="moduller" class="modules-section">
+<section class="home-workflow" aria-labelledby="baslangic-baslik">
     <div class="container">
-        <div class="section-heading d-md-flex align-items-end justify-content-between gap-4">
-            <div><p class="eyebrow">ADIM ADIM GELİŞİYOR</p><h2>Kliniğin üç temel alanı</h2></div>
-            <p class="section-note">Aşağıdaki modüller plan aşamasındadır.<br class="d-none d-md-block" /> Henüz aktif işlem yapılamaz.</p>
-        </div>
-        <div class="row g-4">
-            @foreach (var alan in Model.TanitimAlanlari)
-            {
-                <div class="col-md-4">
-                    <article id="@alan.Kimlik" class="module-card h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <span class="module-number">@alan.Sira</span>
-                            <span class="planned-badge">Planlanıyor</span>
-                        </div>
-                        <h3>@alan.Baslik</h3>
-                        <p>@alan.Aciklama</p>
-                        <span class="module-line" aria-hidden="true"></span>
-                    </article>
-                </div>
-            }
-        </div>
+        <h2 id="baslangic-baslik">İlk randevuya giden yol</h2>
+        <ol class="workflow-list">
+            <li><h3>Hesabını ve hayvanını hazırla</h3><p>Üye ol, giriş yap ve hayvan bilgilerini ekle. Klinik hasta dosyanın bağlantısı için kliniğinle görüş.</p></li>
+            <li><h3>Sana uygun saati bul</h3><p>Hayvan, hizmet, veteriner ve tarih seç. Hizmetin süresi ile hekim ve klinik planına uyan boş saatleri gör.</p></li>
+            <li><h3>Talebini takip et</h3><p>Randevun onay bekleyen talep olarak açılır. Güncel durumu ve izin verilen düzenleme veya iptal işlemlerini randevu detayından takip et.</p></li>
+        </ol>
     </div>
 </section>
-
-<section class="example-section">
+<section id="moduller" class="home-modules" aria-labelledby="moduller-baslik">
     <div class="container">
-        <div class="example-panel d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
-            <div><p class="eyebrow">İLK ÇALIŞAN ÖRNEK</p><h2>Örnek hasta görünümüne göz atın.</h2><p>Gerçek hasta bilgisi içermeyen üç kayıtla ilk sayfamızı keşfedin.</p></div>
-            <a class="btn btn-outline-clinic flex-shrink-0" asp-controller="Klinik" asp-action="Ornek">Örneği incele <span aria-hidden="true">↗</span></a>
-        </div>
+        <h2 id="moduller-baslik" class="mb-4">Kliniğin çalışma alanları</h2>
+        @foreach (var alan in Model.TanitimAlanlari)
+        {
+            <article id="@alan.Kimlik" class="module-row">
+                <h3>@alan.Baslik</h3>
+                <p>@alan.Aciklama</p>
+                <p class="module-access">@(signedIn ? "İşlemler hesabının rolü ve kayıt yetkisine göre açılır." : "Kayıtları görmek ve işlem yapmak için giriş yapmalısın.")</p>
+            </article>
+        }
+        <article class="module-row">
+            <h3>Sağlık geçmişi</h3>
+            <p>Aşı uygulamaları, kayıtlı sonraki dozlar ve muayene notları aynı hayvanın geçmişinde izlenir.</p>
+            <p class="module-access">Üye kendi hayvanını; hekim yalnız yetkili olduğu klinik dosyalarını görür.</p>
+        </article>
+    </div>
+</section>
+<section class="home-start">
+    <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+        <div><h2>İşine kaldığın yerden devam et.</h2>
+            <p>@(signedIn ? "Rolüne uygun araçları üst menüde bulabilirsin." : "Üye hesabını oluşturabilir veya mevcut hesabınla giriş yapabilirsin.")</p></div>
+        @if (signedIn)
+        { <a class="btn btn-outline-clinic" asp-controller="Hesap" asp-action="Profil">Hesabım</a> }
+        else
+        { <a class="btn btn-outline-clinic" asp-controller="Hesap" asp-action="Giris">Giriş yap</a> }
     </div>
 </section>

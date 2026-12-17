@@ -1,115 +1,130 @@
 @using Vetsystem.Security
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var authenticated = User.Identity?.IsAuthenticated == true;
+    var role = User.IsInRole(Roller.Admin) ? "Yönetici" : User.IsInRole(Roller.Veteriner) ? "Veteriner" : User.IsInRole(Roller.Uye) ? "Üye" : "Hesap";
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var SectionCurrent = new[] { "KlinikYonetimi", "Hizmetler", "Veterinerler", "Uzmanliklar", "Musaitlikler", "HayvanSahipleri", "EvcilHayvanlar", "KlinikHastalar", "AsiKayitlari", "MuayeneKayitlari", "KullaniciYonetimi" }.Contains(controller, StringComparer.OrdinalIgnoreCase);
+    var healthCurrent = new[] { "AsiKayitlari", "MuayeneKayitlari" }.Contains(controller, StringComparer.OrdinalIgnoreCase);
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Vetsystem veteriner kliniği randevu ve hasta takip projesinin ilk tanıtım sürümü." />
+    <meta name="description" content="Vetsystem ile hayvan kayıtları, klinik sağlık geçmişi ve randevular aynı yerde." />
     <title>@ViewData["Title"] - Vetsystem</title>
     <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    @if (new[] { "Veterinerler", "Uzmanliklar", "Musaitlikler" }.Contains(
-        ViewContext.RouteData.Values["controller"]?.ToString(),
-        StringComparer.OrdinalIgnoreCase))
-    {
-        <link rel="stylesheet" href="~/css/veteriner.css" asp-append-version="true" />
-    }
+    @if (new[] { "Veterinerler", "Uzmanliklar", "Musaitlikler" }.Contains(controller, StringComparer.OrdinalIgnoreCase))
+    { <link rel="stylesheet" href="~/css/veteriner.css" asp-append-version="true" /> }
+    <noscript><style>
+        .site-header .navbar-collapse.collapse { display: block; }
+        .site-header .navbar-toggler, .site-header button.dropdown-toggle { display: none; }
+        .site-header .dropdown-menu { display: block; position: static; box-shadow: none; }
+    </style></noscript>
 </head>
-<body>
+<body data-page="@(controller.ToLowerInvariant() + "-" + action.ToLowerInvariant())">
     <a class="skip-link" href="#ana-icerik">İçeriğe geç</a>
     <header class="site-header">
         <nav class="navbar navbar-expand-xl" aria-label="Ana menü">
             <div class="container">
-                <a class="navbar-brand brand" asp-controller="Home" asp-action="Index">
-                    <img src="~/favicon.svg" width="36" height="36" alt="" />
+                <a class="navbar-brand brand" asp-controller="Home" asp-action="Index" aria-label="Vetsystem ana sayfa">
+                    <img src="~/favicon.svg" width="32" height="32" alt="" />
                     <span>Vetsystem<span class="brand-dot">.</span></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#anaMenu" aria-controls="anaMenu"
-                        aria-expanded="false" aria-label="Menüyü aç veya kapat">
-                    <span class="navbar-toggler-icon"></span>
+                        data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="anaMenu">
-                    <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-2">
+                    <ul class="navbar-nav align-items-xl-center">
+                        <li class="nav-item"><a class="nav-link" aria-current="@Current("Home")" asp-controller="Home" asp-action="Index">Ana sayfa</a></li>
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item dropdown">
-                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="KlinikYonetimi" asp-action="Index">Klinik ve çalışma saatleri</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Veteriner hekimler</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık alanları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
-                                    <li><a class="dropdown-item" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
-                                    <li><a class="dropdown-item" asp-controller="KlinikHastalar" asp-action="Index">Hasta sağlık dosyaları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
-                                    <li><a class="dropdown-item" asp-controller="KullaniciYonetimi" asp-action="Index">Kullanıcılar ve hesap bağlantıları</a></li>
+                                <button id="nav-admin" class="nav-link dropdown-toggle @(SectionCurrent ? "is-current" : "")" type="button" data-bs-toggle="dropdown" aria-expanded="false">Yönetim</button>
+                                <ul class="dropdown-menu" aria-labelledby="nav-admin">
+                                    <li><a class="dropdown-item" aria-current="@Current("KlinikYonetimi")" asp-controller="KlinikYonetimi" asp-action="Index">Klinik ve çalışma saatleri</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("Hizmetler")" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("Veterinerler")" asp-controller="Veterinerler" asp-action="Index">Veteriner hekimler</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("Uzmanliklar")" asp-controller="Uzmanliklar" asp-action="Index">Uzmanlık alanları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("HayvanSahipleri")" asp-controller="HayvanSahipleri" asp-action="Index">Hayvan sahipleri</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("EvcilHayvanlar")" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil hayvanlar</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("KlinikHastalar")" asp-controller="KlinikHastalar" asp-action="Index">Hasta sağlık dosyaları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("AsiKayitlari")" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("MuayeneKayitlari")" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("KullaniciYonetimi")" asp-controller="KullaniciYonetimi" asp-action="Index">Kullanıcılar ve hesap bağlantıları</a></li>
                                 </ul>
                             </li>
                         }
                         else if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Veteriner))
                         {
                             <li class="nav-item dropdown">
-                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Klinik işlemleri</button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="KlinikYonetimi" asp-action="Index">Klinik bilgileri</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Hizmetler" asp-action="Index">Klinik hizmetleri</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Veterinerler" asp-action="Index">Hekim profilim ve planım</a></li>
-                                    <li><a class="dropdown-item" asp-controller="KlinikHastalar" asp-action="Index">Hasta sağlık dosyaları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
+                                <button id="nav-vet" class="nav-link dropdown-toggle @(SectionCurrent ? "is-current" : "")" type="button" data-bs-toggle="dropdown" aria-expanded="false">Klinik işlemleri</button>
+                                <ul class="dropdown-menu" aria-labelledby="nav-vet">
+                                    <li><a class="dropdown-item" aria-current="@Current("KlinikYonetimi")" asp-controller="KlinikYonetimi" asp-action="Index">Klinik bilgileri</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("Hizmetler")" asp-controller="Hizmetler" asp-action="Index">Klinik hizmetleri</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("Veterinerler")" asp-controller="Veterinerler" asp-action="Index">Hekim profilim ve planım</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("KlinikHastalar")" asp-controller="KlinikHastalar" asp-action="Index">Hasta sağlık dosyaları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("AsiKayitlari")" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("MuayeneKayitlari")" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
                                 </ul>
                             </li>
                         }
                         else if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roller.Uye))
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="HayvanSahipleri" asp-action="Index">Sahip profilim</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@Current("HayvanSahipleri")" asp-controller="HayvanSahipleri" asp-action="Index">Sahip profilim</a></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@Current("EvcilHayvanlar")" asp-controller="EvcilHayvanlar" asp-action="Index">Hayvanlarım</a></li>
                             <li class="nav-item dropdown">
-                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Sağlık geçmişi</button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
-                                    <li><a class="dropdown-item" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
+                                <button id="nav-health" class="nav-link dropdown-toggle @(healthCurrent ? "is-current" : "")" type="button" data-bs-toggle="dropdown" aria-expanded="false">Sağlık geçmişi</button>
+                                <ul class="dropdown-menu" aria-labelledby="nav-health">
+                                    <li><a class="dropdown-item" aria-current="@Current("AsiKayitlari")" asp-controller="AsiKayitlari" asp-action="Index">Aşı kayıtları</a></li>
+                                    <li><a class="dropdown-item" aria-current="@Current("MuayeneKayitlari")" asp-controller="MuayeneKayitlari" asp-action="Index">Muayene geçmişi</a></li>
                                 </ul>
                             </li>
                         }
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="hizmetler">Hizmetler</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="veterinerler">Veterinerler</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
-                        <li class="nav-item ms-md-2"><a class="btn btn-outline-clinic btn-sm" asp-controller="Klinik" asp-action="Ornek">Örnek kayıtlar <span aria-hidden="true">↗</span></a></li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @if (authenticated)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Profil">Hesabım</a></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@Current("Randevular")" asp-controller="Randevular" asp-action="Index">Randevular</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="moduller">Sistemi keşfet</a></li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav nav-account align-items-xl-center">
+                        @if (authenticated)
+                        {
+                            <li class="nav-item"><span class="role-label">@role</span></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@Current("Hesap")" asp-controller="Hesap" asp-action="Profil">Hesabım</a></li>
                             <li class="nav-item"><form asp-controller="Hesap" asp-action="Cikis" method="post">
                                 <button class="btn btn-outline-clinic btn-sm" type="submit">Çıkış yap</button>
                             </form></li>
                         }
                         else
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Giris">Giriş yap</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Hesap" asp-action="Kayit">Üye ol</a></li>
+                            <li class="nav-item"><a class="nav-link" aria-current="@(action == "Giris" ? "page" : null)" asp-controller="Hesap" asp-action="Giris">Giriş yap</a></li>
+                            <li class="nav-item"><a class="btn btn-clinic btn-sm" aria-current="@(action == "Kayit" ? "page" : null)" asp-controller="Hesap" asp-action="Kayit">Üye ol</a></li>
                         }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-
-    <main id="ana-icerik" tabindex="-1">
-        @RenderBody()
-    </main>
-
+    <main id="ana-icerik" tabindex="-1">@RenderBody()</main>
     <footer class="site-footer">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
             <span class="footer-brand">Vetsystem<span class="brand-dot">.</span></span>
-            <span>Veteriner kliniği yönetimine küçük bir başlangıç.</span>
-            <span class="footer-status"><span class="status-dot" aria-hidden="true"></span> Geliştirme sürümü</span>
+            <span>Kayıt, sağlık geçmişi ve randevu. Bir arada.</span>
+            <div class="footer-links"><a asp-controller="Home" asp-action="Index" asp-fragment="moduller">Sistem hakkında</a>
+                <a asp-controller="Klinik" asp-action="Ornek">Örnek kayıtlar</a></div>
         </div>
     </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

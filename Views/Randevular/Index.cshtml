@@ -51,7 +51,7 @@
                         <span class="fw-normal">@kayit.BaslangicSaati.ToString("HH:mm")–@kayit.BitisSaati.ToString("HH:mm")</span></th>
                         <td>@kayit.HayvanAdi<br /><span class="text-muted">@kayit.KlinikAdi</span></td>
                         <td>@kayit.HizmetAdi<br /><span class="text-muted">@kayit.VeterinerAdi</span></td>
-                        <td><partial name="_Durum" model="kayit.Durum" /></td>
+                        <td><partial name="_DurumEtiketi" model="kayit.Durum" /></td>
                         <td><a asp-action="Details" asp-route-id="@kayit.Id" aria-label="@(kayit.HayvanAdi + " randevusunun detayı")">Detay ve işlemler</a></td></tr>
                 }</tbody>
             </table>

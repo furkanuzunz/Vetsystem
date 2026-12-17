@@ -1,7 +1,7 @@
 @model RandevuDuzenleViewModel
 @{ ViewData["Title"] = "Randevuyu düzenle"; }
 <section class="records-section"><div class="container form-container">
-    <h1>Randevuyu düzenle</h1>
+    <partial name="_PageIntro" model='@("Randevuyu düzenle", "Gelecekteki onay bekleyen talebinin seçimlerini güncelle.")' />
     <p>Yalnız gelecekteki onay bekleyen talepler düzenlenebilir. Hayvan, hizmet, hekim veya saat değişirse güncel hizmet ücreti ve süresi uygulanır. Yalnız açıklama değişirse önceki ücret ve süre korunur.</p>
     <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="record-card record-form">
         <input asp-for="KayitSurumu" type="hidden" />

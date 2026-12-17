@@ -50,8 +50,8 @@
                         <td>@(kayit.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")
                             @if (kayit.Yaklasiyor) { <span class="badge text-bg-warning">30 gün içinde</span> }</td>
                         <td><div class="record-actions"><a asp-action="Details" asp-route-id="@kayit.Id" aria-label="@(kayit.HayvanAdi + " aşı kaydının detayı")">Detay</a>
-                            @if (kayit.Duzenlenebilir) { <a asp-action="Edit" asp-route-id="@kayit.Id">Düzenle</a> }
-                            @if (kayit.Silinebilir) { <a asp-action="Delete" asp-route-id="@kayit.Id" class="text-danger">Sil</a> }
+                            @if (kayit.Duzenlenebilir) { <a asp-action="Edit" asp-route-id="@kayit.Id" aria-label="@(kayit.HayvanAdi + " kaydını düzenle")">Düzenle</a> }
+                            @if (kayit.Silinebilir) { <a asp-action="Delete" asp-route-id="@kayit.Id" class="text-danger" aria-label="@(kayit.HayvanAdi + " kaydını sil")">Sil</a> }
                         </div></td></tr>
                 }</tbody>
             </table>

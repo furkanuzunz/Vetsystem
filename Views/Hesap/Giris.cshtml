@@ -1,8 +1,7 @@
 @model Vetsystem.Models.InputModels.GirisInputModel
 @{ ViewData["Title"] = "Giriş"; }
-<section class="records-section"><div class="container form-container">
-    <h1>Hesabına giriş yap</h1>
-    <p class="text-muted">Üye kaydında kullandığın e-posta adresiyle giriş yapabilirsin.</p>
+<section class="records-section auth-section"><div class="container form-container">
+    <partial name="_PageIntro" model='@("Hesabına giriş yap", "Üye kaydında kullandığın e-posta adresiyle giriş yapabilirsin.")' />
     <form asp-action="Giris" method="post" class="record-card record-form">
         <div asp-validation-summary="All" class="text-danger validation-summary" role="alert"></div>
         <input asp-for="ReturnUrl" type="hidden" />

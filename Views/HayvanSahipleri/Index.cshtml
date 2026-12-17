@@ -28,7 +28,8 @@
         }
         else
         {
-            <div class="record-card table-responsive">
+            <p class="table-scroll-note">Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Hayvan sahipleri tablosu">
                 <table class="table align-middle mb-0">
                     <caption class="px-3">@Model.Kayitlar.Count sahip listeleniyor.</caption>
                     <thead><tr><th scope="col">Ad soyad</th><th scope="col">İletişim</th><th scope="col">Hayvan</th><th scope="col">İşlemler</th></tr></thead>
@@ -36,13 +37,13 @@
                     @foreach (var sahip in Model.Kayitlar)
                     {
                         <tr>
-                            <td><a asp-action="Details" asp-route-id="@sahip.Id">@sahip.Ad @sahip.Soyad</a></td>
+                            <td><a asp-action="Details" asp-route-id="@sahip.Id" aria-label="@(sahip.Ad + " " + sahip.Soyad + " kaydının detayı")">@sahip.Ad @sahip.Soyad</a></td>
                             <td>@sahip.Telefon<br /><span class="text-muted">@(sahip.Eposta ?? "E-posta belirtilmedi")</span></td>
                             <td>@sahip.HayvanSayisi</td>
                             <td><div class="record-actions">
-                                <a asp-action="Details" asp-route-id="@sahip.Id">Detay</a>
-                                <a asp-action="Edit" asp-route-id="@sahip.Id">Düzenle</a>
-                                <a asp-action="Delete" asp-route-id="@sahip.Id" class="text-danger">Sil</a>
+                                <a asp-action="Details" asp-route-id="@sahip.Id" aria-label="@(sahip.Ad + " " + sahip.Soyad + " kaydının detayı")">Detay</a>
+                                <a asp-action="Edit" asp-route-id="@sahip.Id" aria-label="@(sahip.Ad + " " + sahip.Soyad + " kaydını düzenle")">Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@sahip.Id" class="text-danger" aria-label="@(sahip.Ad + " " + sahip.Soyad + " kaydını sil")">Sil</a>
                             </div></td>
                         </tr>
                     }

@@ -1,10 +1,11 @@
 @model IReadOnlyList<KullaniciSatiri>
 @{ ViewData["Title"] = "Kullanıcı yönetimi"; }
-<section class="container py-5">
+<section class="records-section"><div class="container">
     <partial name="_KayitBildirim" />
     <h1>Kullanıcı yönetimi</h1>
     <p>Roller ve mevcut klinik profillerinin hesap bağlantıları yalnız Admin tarafından yönetilir.</p>
-    <div class="table-responsive" tabindex="0" role="region" aria-label="Kullanıcı listesi">
+    <p class="table-scroll-note">Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Kullanıcı listesi">
         <table class="table align-middle"><caption>Kayıtlı kullanıcı hesapları</caption>
             <thead><tr><th scope="col">Kullanıcı</th><th scope="col">E-posta</th>
                 <th scope="col">Rol</th><th scope="col">İşlem</th></tr></thead>
@@ -16,4 +17,4 @@
             }</tbody>
         </table>
     </div>
-</section>
+</div></section>

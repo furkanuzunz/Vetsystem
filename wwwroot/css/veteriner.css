@@ -1,23 +1,17 @@
 /* Yalnız hekim, uzmanlık ve haftalık plan ekranlarında kullanılan kurallar. */
 .vet-management {
-  --vet-ink: #213f35;
-  --vet-accent: #285c47;
-  --vet-paper: #f7f8f5;
-  --vet-muted: #56665d;
-  --vet-line: #d9e0d9;
-  --vet-error: #a43d30;
+  --vet-ink: var(--clinic-ink);
+  --vet-accent: var(--clinic-green);
+  --vet-paper: var(--clinic-paper);
+  --vet-muted: var(--clinic-muted);
+  --vet-line: var(--clinic-border);
+  --vet-error: var(--clinic-error);
   color: var(--vet-ink);
   background: var(--vet-paper);
-  padding: 2rem 0 4rem;
+  padding: var(--space-12) 0 var(--space-16);
   min-height: 65vh;
   font-size: 1rem;
   line-height: 1.5;
-}
-.vet-management h1 {
-  font: 400 clamp(2rem, 4.5vw, 3.25rem)/1.14 Georgia, "Times New Roman", serif;
-  letter-spacing: -.04em;
-  margin: 0 0 .75rem;
-  overflow-wrap: anywhere;
 }
 .vet-management h2, .vet-management legend {
   font-size: 1.25rem;
@@ -43,31 +37,6 @@
 }
 .vet-module-nav .is-active::after, .vet-tabs [aria-current="page"]::after,
 .vet-module-nav a:hover::after, .vet-tabs a:hover::after { transform: scaleX(1); }
-.vet-management a { color: var(--vet-accent); text-underline-offset: 4px; }
-.vet-management .text-danger { color: var(--vet-error) !important; }
-.vet-management :focus-visible { outline: 3px solid var(--vet-accent);
-  outline-offset: 4px; box-shadow: none; }
-.vet-management .btn { border-radius: 6px; min-height: 2.75rem;
-  padding: .65rem 1rem; font-size: .875rem;
-  transition: transform 150ms ease, background-color 150ms ease; }
-.vet-management .btn:active { transform: translateY(1px); }
-.vet-management .btn-clinic { background: var(--vet-accent);
-  border-color: var(--vet-accent); color: #fff; }
-.vet-management .btn-clinic:hover { background: #204b3a; }
-.vet-management .btn-outline-clinic { border-color: #a9b6ab; color: var(--vet-ink); }
-.vet-management .btn-outline-danger { color: var(--vet-error); }
-.vet-management .btn-outline-danger:hover { color: #fff; }
-.vet-management .form-label, .vet-management .form-check-label { font-size: .875rem; }
-.vet-management .form-control, .vet-management .form-select {
-  border-color: #a9b6ab; border-radius: 6px; min-height: 2.75rem;
-  font-size: 1rem; color: var(--vet-ink); background-color: #fff;
-}
-.vet-management .form-control:focus, .vet-management .form-select:focus {
-  border-color: var(--vet-accent); box-shadow: none;
-}
-.vet-management .input-validation-error { border-color: var(--vet-error); }
-.vet-management .form-check-input:checked { background-color: var(--vet-accent);
-  border-color: var(--vet-accent); }
 .vet-management .form-check-input { margin-top: .2rem; }
 .vet-management .form-text, .vet-management .local-notice,
 .vet-meta { font-size: .875rem; color: var(--vet-muted); }
@@ -81,7 +50,7 @@
 .vet-table-wrap { overflow-x: auto; border-top: 1px solid var(--vet-ink); }
 .vet-table { min-width: 700px; margin-bottom: 0; background: #fff;
   --bs-table-color: var(--vet-ink); --bs-table-border-color: var(--vet-line); }
-.vet-table caption { font-size: .8125rem; color: var(--vet-muted);
+.vet-table caption { font-size: var(--text-sm); color: var(--vet-muted);
   caption-side: bottom; padding-top: 1rem; }
 .vet-table > :not(caption) > * > * { padding: 1rem; }
 .vet-table thead th { background: var(--vet-paper); color: var(--vet-muted);
@@ -97,7 +66,7 @@
 .vet-state.is-passive { color: var(--vet-muted); background: #ecefec; }
 .vet-empty { padding: 2rem 0; border-top: 1px solid var(--vet-line); }
 .vet-empty p { color: var(--vet-muted); margin-bottom: 0; }
-.vet-scroll-hint { display: none; color: var(--vet-muted); font-size: .8125rem; }
+.vet-scroll-hint { display: none; color: var(--vet-muted); font-size: var(--text-sm); }
 .vet-details { display: grid; grid-template-columns: 12rem minmax(0, 1fr);
   max-width: 860px; margin-bottom: 2rem; border-top: 1px solid var(--vet-line); }
 .vet-details dt, .vet-details dd { padding: 1rem 0; margin: 0;
@@ -121,9 +90,6 @@
 .vet-clinic-hours li { display: flex; justify-content: space-between;
   gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--vet-line);
   font-size: .875rem; color: var(--vet-muted); }
-.vet-management .alert-success { animation: vet-confirm 200ms ease; }
-@keyframes vet-confirm { from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 767.98px) {
   .vet-management { padding-top: 1.5rem; }
   .vet-module-nav, .vet-tabs { gap: 1.25rem; }

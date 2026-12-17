@@ -2,7 +2,7 @@
 @model HesapProfilViewModel
 @{ ViewData["Title"] = "Hesabım"; }
 <section class="records-section"><div class="container form-container">
-    <h1>Hesabım</h1>
+    <partial name="_PageIntro" model='@("Hesabım", "Hesap bilgilerin ve bağlı klinik profillerin.")' />
     @if (TempData["Basari"] is string mesaj)
     { <div class="alert alert-success" role="status">@mesaj</div> }
     <div class="record-card record-details">

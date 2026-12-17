@@ -1,10 +1,10 @@
 @model KullaniciYetkiFormViewModel
 @{ ViewData["Title"] = "Hesap yetkisi"; }
-<section class="container py-5">
+<section class="records-section"><div class="container">
     <h1>Hesap yetkisi</h1><p>@Model.KullaniciAdi</p>
     <p>Bağlantı e-posta eşleşmesiyle kurulmaz. Seçilen profil bu hesaba açıkça bağlanır.
         Başka hesaba bağlı profiller önce o hesaptan ayrılmalıdır; kayıtlar silinmez.</p>
-    <form method="post" asp-action="Edit" class="col-lg-7">
+    <form method="post" asp-action="Edit" class="record-card record-form form-container">
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <div class="mb-3"><label asp-for="Rol" class="form-label"></label>
             <select asp-for="Rol" class="form-select">
@@ -24,5 +24,5 @@
         <button class="btn btn-clinic" type="submit">Kaydet</button>
         <a class="btn btn-outline-clinic" asp-action="Index">Vazgeç</a>
     </form>
-</section>
+</div></section>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

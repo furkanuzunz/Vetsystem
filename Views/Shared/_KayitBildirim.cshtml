@@ -1,7 +1,4 @@
-<div class="local-notice mb-4">
-    Yerel geliştirme alanı · Yalnızca kurgusal deneme bilgileri kullanın.
-</div>
 @if (TempData["Basari"] is string mesaj)
 {
-    <div class="alert alert-success" role="status">@mesaj</div>
+    <div class="alert alert-success" role="status" aria-live="polite">@mesaj</div>
 }

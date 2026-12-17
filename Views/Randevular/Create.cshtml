@@ -1,8 +1,11 @@
 @model RandevuFormViewModel
-@{ ViewData["Title"] = "Yeni randevu"; }
+@{
+    ViewData["Title"] = "Yeni randevu";
+    var secilenHizmet = Model.Secenekler.Hizmetler.FirstOrDefault(h => h.Id == Model.HizmetId);
+}
 <section class="records-section"><div class="container form-container">
-    <h1>Yeni randevu</h1>
-    <p>Hayvanı seçip devam edin. Ardından hizmet, hekim ve tarihi seçerek uygun saatleri getirin.</p>
+    <partial name="_PageIntro" model='@("Yeni randevu", "Hayvanı seçip devam edin. Ardından hizmet, hekim ve tarihi seçerek uygun saatleri getirin.")' />
+    <ol class="booking-steps" aria-label="Randevu oluşturma adımları"><li>Evcil hayvan</li><li>Hizmet</li><li>Veteriner</li><li>Tarih</li><li>Uygun saat</li><li>Talep oluştur</li></ol>
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
     <form id="randevu-secim-formu" data-musaitlik-url="@Url.Content("~/api/v1/randevular/uygun-saatler")" asp-action="Create" method="get" class="record-card record-form mb-4" aria-label="Randevu seçimlerini yap">
         <div class="mb-3"><label for="secim-hayvan" class="form-label">1. Evcil hayvan</label>
@@ -12,10 +15,10 @@
                 { <option value="@h.Id" selected="@(h.Id == Model.EvcilHayvanId)">@h.Ad</option> }
             </select></div>
         <div class="mb-3"><label for="secim-hizmet" class="form-label">2. Hizmet</label>
-            <select id="secim-hizmet" name="hizmetId" class="form-select" disabled="@(Model.Secenekler.Hizmetler.Count == 0)">
+            <select id="secim-hizmet" name="hizmetId" class="form-select" aria-describedby="randevu-hizmet-bilgisi" disabled="@(Model.Secenekler.Hizmetler.Count == 0)">
                 <option value="">Hizmet seçiniz</option>
                 @foreach (var h in Model.Secenekler.Hizmetler)
-                { <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">@h.Ad — @h.KlinikAdi (@h.SureDakika dk, @h.Ucret.ToString("N2") TL)</option> }
+                { <option value="@h.Id" selected="@(h.Id == Model.HizmetId)" data-duration="@h.SureDakika" data-price="@h.Ucret.ToString("N2")">@h.Ad — @h.KlinikAdi (@h.SureDakika dk, @h.Ucret.ToString("N2") TL)</option> }
             </select></div>
         <div class="mb-3"><label for="secim-hekim" class="form-label">3. Veteriner hekim</label>
             <select id="secim-hekim" name="veterinerId" class="form-select" disabled="@(Model.Secenekler.Veterinerler.Count == 0)">
@@ -27,6 +30,7 @@
             <input id="secim-tarih" name="randevuTarihi" type="date" class="form-control"
                    min="@Model.Bugun.ToString("yyyy-MM-dd")" value="@Model.RandevuTarihi?.ToString("yyyy-MM-dd")" />
             <p class="form-text">Tarih ve saatler Türkiye saatine göre değerlendirilir.</p></div>
+        <p id="randevu-hizmet-bilgisi" class="selection-summary" role="status" aria-live="polite">@(secilenHizmet is null ? "Süre ve ücreti görmek için bir hizmet seçiniz." : $"Seçilen hizmet: {secilenHizmet.SureDakika} dakika · {secilenHizmet.Ucret:N2} TL. Kaydederken güncel bilgiler doğrulanır.")</p>
         <button type="submit" class="btn btn-clinic">Devam et / saatleri göster</button>
         <button type="submit" class="btn btn-outline-clinic" data-normal-submit="true">Seçenekleri sayfada yenile</button>
         <p class="form-text mt-3 mb-0">Her seçimden sonra bu düğmeyle seçenekleri güncelleyebilirsiniz. Tüm seçimler tamamlandığında uygun saatler aşağıda görünür.</p>

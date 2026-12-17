@@ -26,8 +26,9 @@
         </div><div class="col-lg-7">
             <h2 class="h4">Haftalık çalışma saatleri</h2>
             <p class="text-muted">İlk kayıtta tüm günler kapalıdır; çalışma günlerini buradan düzenleyin. Gece yarısını aşan vardiyalar desteklenmez.</p>
-            <div class="record-card table-responsive"><table class="table mb-0"><caption class="visually-hidden">Haftalık çalışma planı</caption>
-                <thead><tr><th>Gün</th><th>Çalışma saatleri</th></tr></thead><tbody>
+            <p class="table-scroll-note">Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
+        <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Klinik çalışma saatleri tablosu"><table class="table mb-0"><caption class="visually-hidden">Haftalık çalışma planı</caption>
+                <thead><tr><th scope="col">Gün</th><th scope="col">Çalışma saatleri</th></tr></thead><tbody>
                 @foreach (var gun in HaftaGunleri.Sira)
                 {
                     var saat = Model.CalismaSaatleri.SingleOrDefault(s => s.Gun == gun);

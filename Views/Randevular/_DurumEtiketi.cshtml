@@ -1,0 +1,11 @@
+@using Vetsystem.Models.Entities
+@model RandevuDurumu
+@{
+    var tone = Model switch {
+        RandevuDurumu.OnayBekliyor => "is-pending",
+        RandevuDurumu.Onaylandi => "is-approved",
+        RandevuDurumu.Tamamlandi => "is-completed",
+        _ => "is-muted"
+    };
+}
+<span class="status-tag @tone"><partial name="~/Views/Randevular/_Durum.cshtml" model="Model" /></span>

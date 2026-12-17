@@ -55,6 +55,8 @@ Tamamlananlar:
 - Tamamlanan randevuya tek muayene kaydı bağlanabiliyor. Hayvan, klinik, hekim ve muayene tarihi formdan seçilmeden randevudan alınıyor.
 - `/api/v1` altında DTO, filtreleme, sayfalama, randevu işlemleri ve Admin raporları bulunuyor. API ve MVC aynı randevu kurallarını, erişim yardımcılarını ve SQLite veritabanını kullanıyor.
 - Yerel Development ortamındaki `/mcp`, resmî C# SDK ile üç okuma aracı ve gerçek randevu oluşturan bir yazma aracı sunuyor. Araçlar mevcut Identity kullanıcısının rol ve kayıt kapsamını koruyarak uygulama servislerini doğrudan kullanıyor.
+- Quiet Motion arayüzü; rolüne uygun üst menü, ortak renk/yazı/boşluk değerleri, okunabilir tablolar ve tutarlı formlar kullanıyor. Başlıklar, durum etiketleri, görünür odak ve azaltılmış hareket desteği ortaklaştırıldı.
+- Formlarda zorunlu alan işareti ve alan-hata ilişkileri Razor yardımcılarıyla üretiliyor. Randevu adımları ile seçilen hizmetin süre/ücreti açıkça gösteriliyor; mevcut API, JavaScript kapalı Razor ve antiforgery akışları korunuyor.
 
 `/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Yönetim, sağlık geçmişi ve randevu ekranlarındaki gerçek kayıtlar veritabanından okunur. Denemelerde yalnızca kurgusal kayıtlar kullanılır; örnek hasta, hekim, uzmanlık, sağlık geçmişi veya randevu otomatik eklenmez.
 
@@ -62,7 +64,7 @@ Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır.
 
 Planlananlar:
 
-- Quiet Motion uyarlaması, gerçek tarayıcı/mobil kontroller, ekran görüntüleri ve son teslim kontrolleri.
+- Gerçek tarayıcı/mobil kontroller, ekran görüntüleri ve son teslim kontrolleri.
 
 ## Teknolojiler
 
@@ -611,7 +613,9 @@ Başarılı liste `kayitlar/page/pageSize/toplamKayit`, müsaitlik `tarih/calism
 
 Resmî [MCP Inspector](https://github.com/modelcontextprotocol/inspector) arayüzünde sunucu ekleyin; taşıma **Streamable HTTP**, adres `http://localhost:5080/mcp`, kişisel başlık `Authorization: Bearer <accessToken>` olsun. Sürümün Server Settings/Headers alanından başlığı girip bağlantı ve araç listesini açın. Token süresi dolunca yenisini alın; tokenı ekran görüntülerine veya paylaşılacak yapılandırmaya koymayın. Tarayıcıdan farklı origin ile doğrudan bağlantı, bu sunucunun CORS/Origin kuralları nedeniyle reddedilir. Inspector'ın native/proxy taşıması Origin göndermemeli veya uygulamanın aynı origin'ini kullanmalıdır; bağlantı için sunucu korumalarını kaldırmayın.
 
-Bu geliştirme oturumunda kullanılabilir bağlı tarayıcı bulunmadığı için **Inspector arayüz bağlantısı ve ekran görüntüsü doğrulanmadı**. Gerçek protokol kanıtı, resmî C# SDK'nın `HttpClientTransport` istemcisiyle dört aracın keşfedildiği ve çağrıldığı entegrasyon testleridir; sahte görsel üretilmedi. Son teslimde güvenli gerçek istemci ekran görüntüsü ayrıca alınmalıdır. Testleri çalıştırmak için:
+Bu geliştirme oturumunda kullanılabilir bağlı tarayıcı bulunmadığı için **Inspector arayüz bağlantısı ve ekran görüntüsü doğrulanmadı**. Gerçek protokol kanıtı, resmî C# SDK'nın `HttpClientTransport` istemcisiyle dört aracın keşfedildiği ve çağrıldığı entegrasyon testleridir; sahte görsel üretilmedi. Son teslimde güvenli gerçek istemci ekran görüntüsü ayrıca alınmalıdır. Son arayüz doğrulaması (17 Aralık 2026): önceki 861 test korunarak **895/895 .NET testi** ve **21/21 JavaScript testi** başarılı; 34 yeni Razor/menü/form/erişilebilirlik HTTP vakası ve 10 yeni menü/hizmet özeti JS vakası bulunuyor. Build 0 hata/0 uyarı, iki doğrudan/transitif NuGet denetimi temiz. Backend/API/MCP ve yedi migration korunuyor. HTTP ve DOM taklidi testleri gerçek tarayıcı değildir; dört ekran genişliğinde görsel, native validation ve ekran okuyucu kontrolleri bekliyor.
+
+Testleri çalıştırmak için:
 
 ```sh
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifiedName~Mcp'
@@ -640,9 +644,9 @@ Testleri çalıştırmak için:
 ```sh
 dotnet restore tests/Vetsystem.Tests/Vetsystem.Tests.csproj
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
-node --test tests/Vetsystem.Tests/Frontend/randevu-api.test.cjs
+node --test tests/Vetsystem.Tests/Frontend/*.test.cjs
 ```
 
 ## Sonraki adım
 
-Quiet Motion ve son teslim: mevcut MVC/Identity/API/MCP davranışını koruyarak arayüz uyarlaması, mevcut CRUD akışlarının gerçek tarayıcı/uçtan uca kontrolleri, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü bu aşamada ayrıca tamamlanmalıdır.
+Son teslim: mevcut CRUD akışlarının gerçek tarayıcı/mobil/uçtan uca kontrolleri, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü ayrıca tamamlanmalıdır.
