@@ -13,7 +13,10 @@ public record HayvanSahibiSatiri(
 public record SahipSecenegi(int Id, string AdSoyad);
 
 public record HayvanSahibiListeViewModel(
-    string? Arama, IReadOnlyList<HayvanSahibiSatiri> Kayitlar);
+    string? Arama, IReadOnlyList<HayvanSahibiSatiri> Kayitlar)
+{
+    public HayvanSahibi? UyeProfili { get; init; }
+}
 
 public record EvcilHayvanListeViewModel(
     string? Arama, IReadOnlyList<EvcilHayvan> Kayitlar);

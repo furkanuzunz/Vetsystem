@@ -1,15 +1,34 @@
+@using Vetsystem.Security
 @model RandevuGorunumu
-@{ ViewData["Title"] = "Randevu detayı"; }
+@{
+    ViewData["Title"] = "Randevu detayı";
+    var turkiyeSaati = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+}
 <section class="records-section"><div class="container form-container">
     <partial name="_KayitBildirim" />
     <h1>Randevu detayı</h1>
+    @if (Model.OnaySuresiGecmis && !Model.Onaylanabilir)
+    {
+        <div class="alert alert-info" role="status">
+            @if (User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner))
+            {
+                <p class="mb-0">Randevu saati geçti. Bu talebin planlanan zamanı geçmiş olduğu için artık onaylanamaz.</p>
+            }
+            else
+            {
+                <p>Randevu saatiniz geçti ancak talebiniz henüz onaylanmadı. Yeni bir randevu oluşturabilirsiniz.</p>
+                <a asp-action="Create" asp-route-evcilHayvanId="@Model.EvcilHayvanId" class="alert-link">Yeni randevu oluştur</a>
+            }
+        </div>
+    }
     <div class="record-card record-form"><partial name="_Ozet" model="Model" />
         <p class="form-text">Süre ve ücret, talep oluşturulduğu anda kaydedilen değerlerdir.</p>
         <dl class="mb-0"><dt>Açıklama</dt><dd class="text-break">@(Model.Aciklama ?? "Belirtilmedi")</dd>
-            <dt>Oluşturulma zamanı (UTC)</dt><dd>@Model.OlusturulmaZamani.ToUniversalTime().ToString("dd.MM.yyyy HH:mm 'UTC'")</dd>
+            <dt>Talep oluşturma tarihi</dt><dd><time datetime="@Model.OlusturulmaZamani.ToString("O")">@TimeZoneInfo.ConvertTime(Model.OlusturulmaZamani, turkiyeSaati).ToString("dd.MM.yyyy HH:mm")</time></dd>
             @if (Model.OnayRedZamani.HasValue)
-            { <dt>Onay / red zamanı (UTC)</dt><dd>@Model.OnayRedZamani.Value.ToUniversalTime().ToString("dd.MM.yyyy HH:mm 'UTC'")</dd> }
+            { <dt>Onay veya ret tarihi</dt><dd><time datetime="@Model.OnayRedZamani.Value.ToString("O")">@TimeZoneInfo.ConvertTime(Model.OnayRedZamani.Value, turkiyeSaati).ToString("dd.MM.yyyy HH:mm")</time></dd> }
             <dt>Son işlem notu</dt><dd class="text-break">@(Model.IslemNotu ?? "Belirtilmedi")</dd></dl>
+        <p class="form-text mt-3 mb-0">Tarihler Türkiye saatine göre gösterilir.</p>
     </div>
     <div class="d-flex gap-3 flex-wrap mt-4">
         @if (Model.Duzenlenebilir) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-clinic">Düzenle</a> }

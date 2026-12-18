@@ -6,6 +6,7 @@ public class MusaitlikInputModel : IValidatableObject
 {
     [Display(Name = "Gün")]
     [Range(0, 6, ErrorMessage = "Geçerli bir hafta günü seçiniz.")]
+    [Required(ErrorMessage = "Geçerli bir hafta günü seçiniz.")]
     public DayOfWeek Gun { get; set; }
     [Display(Name = "Başlangıç saati"), DataType(DataType.Time)]
     [Required(ErrorMessage = "Başlangıç saati gereklidir.")]

@@ -34,7 +34,7 @@
         const option = selection.selectedOptions[0];
         summary.textContent = option && option.value && option.dataset.duration && option.dataset.price
             ? "Seçilen hizmet: " + option.dataset.duration + " dakika · " + option.dataset.price +
-              " TL. Kaydederken güncel bilgiler doğrulanır."
+              " TL. Süre ve ücret talep sırasında tekrar kontrol edilir."
             : "Süre ve ücreti görmek için bir hizmet seçiniz.";
     }
     selection.addEventListener("change", showService);

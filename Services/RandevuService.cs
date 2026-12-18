@@ -71,7 +71,9 @@ public sealed partial class RandevuService(ApplicationDbContext db,
     public Task<KayitSonucu> OlusturAsync(RandevuInputModel input,
         CancellationToken cancellationToken)
     {
-        if (!erisim.RolVar) return Task.FromResult(KayitSonucu.Yok());
+        // Talebi Üye veya Admin oluşturur; hekim mevcut talepleri yönetir.
+        if (!erisim.Admin && !erisim.Uye)
+            return Task.FromResult(KayitSonucu.Yok());
         // SQLite immediate yazma işlemi tüm kimlik ve uygunluk okumalarından önce açılır.
         return YetkiliIslem.YazAsync(db, async () =>
         {
@@ -149,6 +151,9 @@ public sealed partial class RandevuService(ApplicationDbContext db,
             Silinebilir = erisim.Admin && r.MuayeneKaydi == null &&
                 (r.Durum == RandevuDurumu.Reddedildi ||
                  r.Durum == RandevuDurumu.IptalEdildi),
+            OnaySuresiGecmis = r.Durum == RandevuDurumu.OnayBekliyor &&
+                (r.RandevuTarihi < today ||
+                 r.RandevuTarihi == today && r.BaslangicSaati <= time),
             Onaylanabilir = staff && r.Durum == RandevuDurumu.OnayBekliyor &&
                 (r.RandevuTarihi > today ||
                  r.RandevuTarihi == today && r.BaslangicSaati > time),

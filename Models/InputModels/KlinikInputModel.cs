@@ -5,6 +5,7 @@ namespace Vetsystem.Models.InputModels;
 public class KlinikInputModel
 {
     [Display(Name = "Yeni randevu kabul ediyor")]
+    [Required(ErrorMessage = "{0} alanı gereklidir.")]
     public bool Aktif { get; set; } = true;
     [Display(Name = "Klinik adı"), Required(ErrorMessage = "Klinik adı gereklidir.")]
     [StringLength(120, ErrorMessage = "Ad en fazla 120 karakter olabilir.")]

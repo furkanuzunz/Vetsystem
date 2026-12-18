@@ -1,4 +1,8 @@
 using System.Net;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using Vetsystem.Models.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using Xunit;
 using Vetsystem.Security;
@@ -58,6 +62,40 @@ public class IdentityDemoHttpTests
         IdentityHttpTests.AssertLoginRedirect(replay);
         Assert.Contains(replay.Headers.GetValues("Set-Cookie"),
             value => value.StartsWith(".Vetsystem.Identity=;", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Development", true)]
+    [InlineData("Production", false)]
+    public async Task ShortPasswordMarkedMemberDemoRemainsLocalAndNeverGainsAdminAccess(
+        string environment, bool allowed)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var host = new IdentityTestHost(environment);
+        await host.InitializeDatabaseAsync(ct);
+        var demo = await host.CreateAccountAsync(Roller.Uye, ct, demo: true);
+        var shortPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(3))[..3];
+        using (var scope = host.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await users.FindByIdAsync(demo.Id))!;
+            user.PasswordHash = users.PasswordHasher.HashPassword(user, shortPassword);
+            Assert.True((await users.UpdateSecurityStampAsync(user)).Succeeded);
+        }
+        using var client = host.NewClient();
+        using var login = await IdentityTestHost.LoginAsync(client, demo, ct, password: shortPassword);
+        Assert.Equal(allowed ? HttpStatusCode.Redirect : HttpStatusCode.OK, login.StatusCode);
+        using var profile = await client.GetAsync("/Hesap/Profil", ct);
+        if (allowed)
+        {
+            Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
+            var html = await profile.Content.ReadAsStringAsync(ct);
+            Assert.DoesNotContain("href=\"/KullaniciYonetimi\"", html);
+            using var admin = await client.GetAsync("/KullaniciYonetimi", ct);
+            Assert.Equal(HttpStatusCode.Redirect, admin.StatusCode);
+            Assert.Contains("/Hesap/ErisimEngellendi", admin.Headers.Location!.OriginalString);
+        }
+        else IdentityHttpTests.AssertLoginRedirect(profile);
     }
 
     private static string Cookie(HttpResponseMessage response) =>

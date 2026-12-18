@@ -42,6 +42,7 @@ public class GirisInputModel
     [DataType(DataType.Password)]
     public string Parola { get; set; } = string.Empty;
     [Display(Name = "Beni hatırla")]
+    [Required(ErrorMessage = "{0} alanı gereklidir.")]
     public bool BeniHatirla { get; set; }
     public string? ReturnUrl { get; set; }
 }

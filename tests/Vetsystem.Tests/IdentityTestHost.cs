@@ -26,6 +26,7 @@ internal sealed class IdentityTestHost : WebApplicationFactory<Program>
     private readonly bool _ownsDirectory;
     private readonly string _directory;
     private readonly IDataProtectionProvider _protection;
+    private readonly TimeProvider? _timeProvider;
     public string DatabasePath { get; }
     public string ConnectionString => new SqliteConnectionStringBuilder
     {
@@ -35,9 +36,11 @@ internal sealed class IdentityTestHost : WebApplicationFactory<Program>
         Convert.ToHexString(RandomNumberGenerator.GetBytes(16)) + "!aA9";
 
     public IdentityTestHost(string environment = "Production",
-        string? databasePath = null, IDataProtectionProvider? protection = null)
+        string? databasePath = null, IDataProtectionProvider? protection = null,
+        TimeProvider? timeProvider = null)
     {
         _environment = environment;
+        _timeProvider = timeProvider;
         _ownsDirectory = databasePath is null;
         _directory = databasePath is null
             ? Path.Combine(Path.GetTempPath(), "vetsystem-identity-" + Guid.NewGuid().ToString("N"))
@@ -75,6 +78,11 @@ internal sealed class IdentityTestHost : WebApplicationFactory<Program>
             services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite(ConnectionString));
             services.RemoveAll<IDataProtectionProvider>();
             services.AddSingleton(_protection);
+            if (_timeProvider is not null)
+            {
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton(_timeProvider);
+            }
             services.AddSingleton<IStartupFilter, LoopbackRequests>();
         });
     }

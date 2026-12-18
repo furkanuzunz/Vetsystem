@@ -1,0 +1,1695 @@
+{
+  "evidenceType": "Canlı Development Kestrel üzerinde gerçek MCP istemci çağrıları; ekran görüntüsü değildir.",
+  "baseCommit": "9152c3a3393594c27ae0357d63b4f57b9d124aa9",
+  "sourceStatus": "Henüz yayımlanmayan MCP TimeOnly çıktı şeması düzeltmesi dahil çalışma ağacı",
+  "allPatientDataFictional": true,
+  "screenshotsCaptured": false,
+  "csharpSdk": {
+    "client": "Resmî C# MCP SDK 2.4.1 yerel konsol istemcisi",
+    "actualKestrelEndpoint": "http://localhost:5086/mcp",
+    "authenticated": true,
+    "tokenLogged": false,
+    "verifiedAt": "2026-12-17T11:19:46.765996+00:00",
+    "tools": [
+      "asi_takvimi_getir",
+      "randevu_olustur",
+      "uygun_saatleri_getir",
+      "veterinerleri_listele"
+    ],
+    "calls": [
+      {
+        "name": "veterinerleri_listele",
+        "arguments": {},
+        "result": {
+          "kayitlar": [
+            {
+              "id": 1,
+              "ad": "Ada",
+              "soyad": "Örnek",
+              "klinikId": 1,
+              "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+              "aktif": true,
+              "uzmanliklar": [
+                {
+                  "id": 1,
+                  "ad": "İç hastalıkları"
+                }
+              ],
+              "hizmetler": [
+                {
+                  "id": 2,
+                  "ad": "Aşı uygulaması",
+                  "sureDakika": 20,
+                  "ucret": 650,
+                  "aktif": true
+                },
+                {
+                  "id": 1,
+                  "ad": "Genel muayene",
+                  "sureDakika": 30,
+                  "ucret": 900,
+                  "aktif": true
+                },
+                {
+                  "id": 3,
+                  "ad": "Kontrol muayenesi",
+                  "sureDakika": 20,
+                  "ucret": 450,
+                  "aktif": true
+                }
+              ]
+            },
+            {
+              "id": 3,
+              "ad": "Duru",
+              "soyad": "Demo",
+              "klinikId": 1,
+              "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+              "aktif": true,
+              "uzmanliklar": [
+                {
+                  "id": 3,
+                  "ad": "Cerrahi"
+                }
+              ],
+              "hizmetler": [
+                {
+                  "id": 2,
+                  "ad": "Aşı uygulaması",
+                  "sureDakika": 20,
+                  "ucret": 650,
+                  "aktif": true
+                },
+                {
+                  "id": 1,
+                  "ad": "Genel muayene",
+                  "sureDakika": 30,
+                  "ucret": 900,
+                  "aktif": true
+                },
+                {
+                  "id": 3,
+                  "ad": "Kontrol muayenesi",
+                  "sureDakika": 20,
+                  "ucret": 450,
+                  "aktif": true
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "ad": "Eren",
+              "soyad": "Kurgusal",
+              "klinikId": 1,
+              "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+              "aktif": true,
+              "uzmanliklar": [
+                {
+                  "id": 2,
+                  "ad": "Koruyucu hekimlik"
+                }
+              ],
+              "hizmetler": [
+                {
+                  "id": 2,
+                  "ad": "Aşı uygulaması",
+                  "sureDakika": 20,
+                  "ucret": 650,
+                  "aktif": true
+                },
+                {
+                  "id": 1,
+                  "ad": "Genel muayene",
+                  "sureDakika": 30,
+                  "ucret": 900,
+                  "aktif": true
+                },
+                {
+                  "id": 3,
+                  "ad": "Kontrol muayenesi",
+                  "sureDakika": 20,
+                  "ucret": 450,
+                  "aktif": true
+                }
+              ]
+            }
+          ],
+          "page": 1,
+          "pageSize": 20,
+          "toplamKayit": 3
+        }
+      },
+      {
+        "name": "asi_takvimi_getir",
+        "arguments": {
+          "evcilHayvanId": 1
+        },
+        "result": {
+          "durum": "Bulundu",
+          "mesaj": "En yakın tarih, yalnız erişilebilen kayıtlı sonraki dozlardan alındı.",
+          "evcilHayvanId": 1,
+          "hayvanAdi": "Misket",
+          "adaylar": [],
+          "toplamEslesen": 1,
+          "devamiVar": false,
+          "asilar": {
+            "kayitlar": [
+              {
+                "id": 1,
+                "evcilHayvanId": 1,
+                "klinikId": 1,
+                "asiAdi": "Kedi karma aşısı",
+                "uygulamaTarihi": "2026-11-29",
+                "sonrakiDozTarihi": "2026-12-27",
+                "aciklama": "Kurgusal gösterim kaydı; tıbbi öneri değildir."
+              }
+            ],
+            "page": 1,
+            "pageSize": 20,
+            "toplamKayit": 1
+          },
+          "enYakinGelecekDoz": {
+            "id": 1,
+            "evcilHayvanId": 1,
+            "klinikId": 1,
+            "asiAdi": "Kedi karma aşısı",
+            "uygulamaTarihi": "2026-11-29",
+            "sonrakiDozTarihi": "2026-12-27",
+            "aciklama": "Kurgusal gösterim kaydı; tıbbi öneri değildir."
+          },
+          "bugun": "2026-12-17"
+        }
+      },
+      {
+        "name": "uygun_saatleri_getir",
+        "arguments": {
+          "evcilHayvanId": 1,
+          "veterinerId": 1,
+          "hizmetId": 1,
+          "tarih": "2026-12-18"
+        },
+        "result": {
+          "tarih": "2026-12-18",
+          "calismaAraliklari": [
+            {
+              "baslangicSaati": "09:00:00",
+              "bitisSaati": "12:30:00"
+            },
+            {
+              "baslangicSaati": "13:30:00",
+              "bitisSaati": "18:00:00"
+            }
+          ],
+          "baslangicSaatleri": [
+            "09:30:00",
+            "10:30:00",
+            "11:30:00",
+            "11:31:00",
+            "11:32:00",
+            "11:33:00",
+            "11:34:00",
+            "11:35:00",
+            "11:36:00",
+            "11:37:00",
+            "11:38:00",
+            "11:39:00",
+            "11:40:00",
+            "11:41:00",
+            "11:42:00",
+            "11:43:00",
+            "11:44:00",
+            "11:45:00",
+            "11:46:00",
+            "11:47:00",
+            "11:48:00",
+            "11:49:00",
+            "11:50:00",
+            "11:51:00",
+            "11:52:00",
+            "11:53:00",
+            "11:54:00",
+            "11:55:00",
+            "11:56:00",
+            "11:57:00",
+            "11:58:00",
+            "11:59:00",
+            "12:00:00",
+            "13:30:00",
+            "13:31:00",
+            "13:32:00",
+            "13:33:00",
+            "13:34:00",
+            "13:35:00",
+            "13:36:00",
+            "13:37:00",
+            "13:38:00",
+            "13:39:00",
+            "13:40:00",
+            "13:41:00",
+            "13:42:00",
+            "13:43:00",
+            "13:44:00",
+            "13:45:00",
+            "13:46:00",
+            "13:47:00",
+            "13:48:00",
+            "13:49:00",
+            "13:50:00",
+            "13:51:00",
+            "13:52:00",
+            "13:53:00",
+            "13:54:00",
+            "13:55:00",
+            "13:56:00",
+            "13:57:00",
+            "13:58:00",
+            "13:59:00",
+            "14:00:00",
+            "14:01:00",
+            "14:02:00",
+            "14:03:00",
+            "14:04:00",
+            "14:05:00",
+            "14:06:00",
+            "14:07:00",
+            "14:08:00",
+            "14:09:00",
+            "14:10:00",
+            "14:11:00",
+            "14:12:00",
+            "14:13:00",
+            "14:14:00",
+            "14:15:00",
+            "14:16:00",
+            "14:17:00",
+            "14:18:00",
+            "14:19:00",
+            "14:20:00",
+            "14:21:00",
+            "14:22:00",
+            "14:23:00",
+            "14:24:00",
+            "14:25:00",
+            "14:26:00",
+            "14:27:00",
+            "14:28:00",
+            "14:29:00",
+            "14:30:00",
+            "14:31:00",
+            "14:32:00",
+            "14:33:00",
+            "14:34:00",
+            "14:35:00",
+            "14:36:00",
+            "14:37:00",
+            "14:38:00",
+            "14:39:00",
+            "14:40:00",
+            "14:41:00",
+            "14:42:00",
+            "14:43:00",
+            "14:44:00",
+            "14:45:00",
+            "14:46:00",
+            "14:47:00",
+            "14:48:00",
+            "14:49:00",
+            "14:50:00",
+            "14:51:00",
+            "14:52:00",
+            "14:53:00",
+            "14:54:00",
+            "14:55:00",
+            "14:56:00",
+            "14:57:00",
+            "14:58:00",
+            "14:59:00",
+            "15:00:00",
+            "15:01:00",
+            "15:02:00",
+            "15:03:00",
+            "15:04:00",
+            "15:05:00",
+            "15:06:00",
+            "15:07:00",
+            "15:08:00",
+            "15:09:00",
+            "15:10:00",
+            "15:11:00",
+            "15:12:00",
+            "15:13:00",
+            "15:14:00",
+            "15:15:00",
+            "15:16:00",
+            "15:17:00",
+            "15:18:00",
+            "15:19:00",
+            "15:20:00",
+            "15:21:00",
+            "15:22:00",
+            "15:23:00",
+            "15:24:00",
+            "15:25:00",
+            "15:26:00",
+            "15:27:00",
+            "15:28:00",
+            "15:29:00",
+            "15:30:00",
+            "15:31:00",
+            "15:32:00",
+            "15:33:00",
+            "15:34:00",
+            "15:35:00",
+            "15:36:00",
+            "15:37:00",
+            "15:38:00",
+            "15:39:00",
+            "15:40:00",
+            "15:41:00",
+            "15:42:00",
+            "15:43:00",
+            "15:44:00",
+            "15:45:00",
+            "15:46:00",
+            "15:47:00",
+            "15:48:00",
+            "15:49:00",
+            "15:50:00",
+            "15:51:00",
+            "15:52:00",
+            "15:53:00",
+            "15:54:00",
+            "15:55:00",
+            "15:56:00",
+            "15:57:00",
+            "15:58:00",
+            "15:59:00",
+            "16:00:00",
+            "16:01:00",
+            "16:02:00",
+            "16:03:00",
+            "16:04:00",
+            "16:05:00",
+            "16:06:00",
+            "16:07:00",
+            "16:08:00",
+            "16:09:00",
+            "16:10:00",
+            "16:11:00",
+            "16:12:00",
+            "16:13:00",
+            "16:14:00",
+            "16:15:00",
+            "16:16:00",
+            "16:17:00",
+            "16:18:00",
+            "16:19:00",
+            "16:20:00",
+            "16:21:00",
+            "16:22:00",
+            "16:23:00",
+            "16:24:00",
+            "16:25:00",
+            "16:26:00",
+            "16:27:00",
+            "16:28:00",
+            "16:29:00",
+            "16:30:00",
+            "16:31:00",
+            "16:32:00",
+            "16:33:00",
+            "16:34:00",
+            "16:35:00",
+            "16:36:00",
+            "16:37:00",
+            "16:38:00",
+            "16:39:00",
+            "16:40:00",
+            "16:41:00",
+            "16:42:00",
+            "16:43:00",
+            "16:44:00",
+            "16:45:00",
+            "16:46:00",
+            "16:47:00",
+            "16:48:00",
+            "16:49:00",
+            "16:50:00",
+            "16:51:00",
+            "16:52:00",
+            "16:53:00",
+            "16:54:00",
+            "16:55:00",
+            "16:56:00",
+            "16:57:00",
+            "16:58:00",
+            "16:59:00",
+            "17:00:00",
+            "17:01:00",
+            "17:02:00",
+            "17:03:00",
+            "17:04:00",
+            "17:05:00",
+            "17:06:00",
+            "17:07:00",
+            "17:08:00",
+            "17:09:00",
+            "17:10:00",
+            "17:11:00",
+            "17:12:00",
+            "17:13:00",
+            "17:14:00",
+            "17:15:00",
+            "17:16:00",
+            "17:17:00",
+            "17:18:00",
+            "17:19:00",
+            "17:20:00",
+            "17:21:00",
+            "17:22:00",
+            "17:23:00",
+            "17:24:00",
+            "17:25:00",
+            "17:26:00",
+            "17:27:00",
+            "17:28:00",
+            "17:29:00",
+            "17:30:00"
+          ],
+          "mesaj": null
+        }
+      },
+      {
+        "name": "randevu_olustur",
+        "arguments": {
+          "evcilHayvanId": 1,
+          "hizmetId": 1,
+          "veterinerId": 1,
+          "randevuTarihi": "2026-12-18",
+          "baslangicSaati": "09:30",
+          "aciklama": "Gerçek MCP istemci çağrısı — kurgusal son teslim demosu"
+        },
+        "result": {
+          "id": 7,
+          "klinikId": 1,
+          "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+          "evcilHayvanId": 1,
+          "hayvanAdi": "Misket",
+          "veterinerId": 1,
+          "veterinerAdi": "Ada Örnek",
+          "hizmetId": 1,
+          "hizmetAdi": "Genel muayene",
+          "randevuTarihi": "2026-12-18",
+          "baslangicSaati": "09:30:00",
+          "bitisSaati": "10:00:00",
+          "hizmetSuresiDakika": 30,
+          "hizmetUcreti": 900,
+          "durum": "OnayBekliyor",
+          "olusturulmaZamani": "2026-12-17T11:19:46.056372+00:00",
+          "aciklama": "Gerçek MCP istemci çağrısı — kurgusal son teslim demosu",
+          "onayRedZamani": null,
+          "islemNotu": null,
+          "muayeneKaydiId": null
+        }
+      }
+    ],
+    "actorRole": "Üye",
+    "evidenceType": "Canlı Kestrel üzerinde gerçek MCP protokolü; test veya screenshot değildir.",
+    "databaseWriteVerified": {
+      "id": 7,
+      "state": "OnayBekliyor",
+      "evcilHayvanId": 1,
+      "veterinerId": 1,
+      "hizmetId": 1,
+      "date": "2026-12-18",
+      "start": "09:30"
+    },
+    "screenshotCaptured": false,
+    "allPatientDataFictional": true
+  },
+  "inspectorAttempt": {
+    "client": "Resmî MCP Inspector 2.19.0 CLI",
+    "endpoint": "http://localhost:5086/mcp",
+    "verifiedAt": "2026-12-17T13:31:08.583418+00:00",
+    "initialize": {
+      "serverInfo": {
+        "name": "Vetsystem",
+        "version": "1.0.0.0"
+      },
+      "protocolVersion": "2025-11-25",
+      "capabilities": {
+        "logging": {},
+        "tools": {}
+      }
+    },
+    "toolsList": {
+      "tools": []
+    },
+    "completedToolCalls": false,
+    "secretsLogged": false,
+    "status": "Initialize başarılı; araç listesi beklenen dört aracı göstermedi. İşlevsel Inspector kabulü tamamlanmadı.",
+    "nodeVersion": "24.22.1 (izole macOS arm64; resmî SHA256 doğrulandı)",
+    "npmAuditVulnerabilities": 0,
+    "historicalAttempt": true,
+    "resolvedBy": "Inspector stock suppressNotificationStream:true; stateless GET404 bağımsız bildirim akışı kapatıldı; POST ve sunucu korumaları aynı."
+  },
+  "inspector": {
+    "client": "Resmî MCP Inspector CLI 2.19.0 (çıktının kısa terminal sunumu)",
+    "endpoint": "http://localhost:5086/mcp",
+    "transport": "Streamable HTTP",
+    "verifiedAt": "2026-12-17T14:28:32.164Z",
+    "node": "24.22.1 (izole arm64)",
+    "suppressNotificationStream": true,
+    "tokenStored": false,
+    "tokenPrinted": false,
+    "allPatientDataFictional": true,
+    "screenshotCaptured": false,
+    "calls": [
+      {
+        "method": "initialize",
+        "result": {
+          "serverInfo": {
+            "name": "Vetsystem",
+            "version": "1.0.0.0"
+          },
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "logging": {},
+            "tools": {}
+          }
+        }
+      },
+      {
+        "method": "tools/list",
+        "result": {
+          "tools": [
+            {
+              "name": "veterinerleri_listele",
+              "description": "Kullanıcının erişebildiği veterinerleri uzmanlık, hizmet, aktiflik ve ad ile filtreler. Yalnız okur; her sayfada en fazla 100 kayıt döndürür.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "uzmanlikId": {
+                    "description": "Uzmanlık filtresi; verilirse pozitif kayıt numarası.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "default": null,
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "hizmetId": {
+                    "description": "Hizmet filtresi; verilirse pozitif kayıt numarası.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "default": null,
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "aktif": {
+                    "description": "Aktiflik filtresi; boş bırakılırsa kullanıcının erişebildiği tüm durumlar.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "arama": {
+                    "description": "Ad veya soyad araması; en fazla 160 karakter.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null,
+                    "maxLength": 160
+                  },
+                  "page": {
+                    "description": "Sayfa numarası; en az 1.",
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "pageSize": {
+                    "description": "Sayfa başına kayıt sayısı; 1 ile 100 arasında.",
+                    "type": "integer",
+                    "default": 20,
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                }
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "kayitlar": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "ad": {
+                          "type": "string"
+                        },
+                        "soyad": {
+                          "type": "string"
+                        },
+                        "klinikId": {
+                          "type": "integer"
+                        },
+                        "klinikAdi": {
+                          "type": "string"
+                        },
+                        "aktif": {
+                          "type": "boolean"
+                        },
+                        "uzmanliklar": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "ad": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "ad"
+                            ]
+                          }
+                        },
+                        "hizmetler": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "integer"
+                              },
+                              "ad": {
+                                "type": "string"
+                              },
+                              "sureDakika": {
+                                "type": "integer"
+                              },
+                              "ucret": {
+                                "type": "number"
+                              },
+                              "aktif": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "ad",
+                              "sureDakika",
+                              "ucret",
+                              "aktif"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "ad",
+                        "soyad",
+                        "klinikId",
+                        "klinikAdi",
+                        "aktif",
+                        "uzmanliklar",
+                        "hizmetler"
+                      ]
+                    }
+                  },
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  },
+                  "toplamKayit": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kayitlar",
+                  "page",
+                  "pageSize",
+                  "toplamKayit"
+                ]
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "uygun_saatleri_getir",
+              "description": "Yetkili olunan hayvan, veteriner, hizmet ve Türkiye takvim gününe göre uygun randevu başlangıç saatlerini getirir. Randevu oluşturmaz.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "veterinerId": {
+                    "description": "Pozitif veteriner kayıt numarası.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "hizmetId": {
+                    "description": "Pozitif hizmet kayıt numarası.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "tarih": {
+                    "description": "Europe/Istanbul takviminde yyyy-MM-dd biçiminde tarih.",
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 10
+                  },
+                  "evcilHayvanId": {
+                    "description": "Kullanıcının erişebildiği evcil hayvanın pozitif kayıt numarası.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "required": [
+                  "veterinerId",
+                  "hizmetId",
+                  "tarih",
+                  "evcilHayvanId"
+                ]
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "tarih": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "calismaAraliklari": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "baslangicSaati": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?$",
+                          "description": "Europe/Istanbul yerel duvar saati; HH:mm:ss, isteğe bağlı 1–7 kesir hanesi. Saat dilimi/ofset içermez."
+                        },
+                        "bitisSaati": {
+                          "type": "string",
+                          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?$",
+                          "description": "Europe/Istanbul yerel duvar saati; HH:mm:ss, isteğe bağlı 1–7 kesir hanesi. Saat dilimi/ofset içermez."
+                        }
+                      },
+                      "required": [
+                        "baslangicSaati",
+                        "bitisSaati"
+                      ]
+                    }
+                  },
+                  "baslangicSaatleri": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?$",
+                      "description": "Europe/Istanbul yerel duvar saati; HH:mm:ss, isteğe bağlı 1–7 kesir hanesi. Saat dilimi/ofset içermez."
+                    }
+                  },
+                  "mesaj": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "tarih",
+                  "calismaAraliklari",
+                  "baslangicSaatleri",
+                  "mesaj"
+                ]
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "asi_takvimi_getir",
+              "description": "Yetkili hayvanın kayıtlı aşı geçmişini ve en yakın kayıtlı gelecek dozunu okur; tahmin veya teşhis üretmez. ID ya da tam ad veriniz. Aynı isimde birden fazla hayvan varsa ID ile seçim ister. Geçmiş sayfalanır.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "evcilHayvanId": {
+                    "description": "Pozitif hayvan ID; ad ile birlikte verilmez.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "default": null,
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "hayvanAdi": {
+                    "description": "Erişim kapsamındaki hayvanın tam adı; ID ile birlikte verilmez.",
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null,
+                    "maxLength": 100
+                  },
+                  "page": {
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "default": 20,
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                }
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "durum": {
+                    "type": "string"
+                  },
+                  "mesaj": {
+                    "type": "string"
+                  },
+                  "evcilHayvanId": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "hayvanAdi": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "adaylar": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "evcilHayvanId": {
+                          "type": "integer"
+                        },
+                        "hayvanAdi": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "evcilHayvanId",
+                        "hayvanAdi"
+                      ]
+                    }
+                  },
+                  "toplamEslesen": {
+                    "type": "integer"
+                  },
+                  "devamiVar": {
+                    "type": "boolean"
+                  },
+                  "asilar": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "kayitlar": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "integer"
+                            },
+                            "evcilHayvanId": {
+                              "type": "integer"
+                            },
+                            "klinikId": {
+                              "type": "integer"
+                            },
+                            "asiAdi": {
+                              "type": "string"
+                            },
+                            "uygulamaTarihi": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "sonrakiDozTarihi": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date"
+                            },
+                            "aciklama": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "evcilHayvanId",
+                            "klinikId",
+                            "asiAdi",
+                            "uygulamaTarihi",
+                            "sonrakiDozTarihi",
+                            "aciklama"
+                          ]
+                        }
+                      },
+                      "page": {
+                        "type": "integer"
+                      },
+                      "pageSize": {
+                        "type": "integer"
+                      },
+                      "toplamKayit": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kayitlar",
+                      "page",
+                      "pageSize",
+                      "toplamKayit"
+                    ]
+                  },
+                  "enYakinGelecekDoz": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "evcilHayvanId": {
+                        "type": "integer"
+                      },
+                      "klinikId": {
+                        "type": "integer"
+                      },
+                      "asiAdi": {
+                        "type": "string"
+                      },
+                      "uygulamaTarihi": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "sonrakiDozTarihi": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "format": "date"
+                      },
+                      "aciklama": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "evcilHayvanId",
+                      "klinikId",
+                      "asiAdi",
+                      "uygulamaTarihi",
+                      "sonrakiDozTarihi",
+                      "aciklama"
+                    ]
+                  },
+                  "bugun": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "durum",
+                  "mesaj",
+                  "evcilHayvanId",
+                  "hayvanAdi",
+                  "adaylar",
+                  "toplamEslesen",
+                  "devamiVar",
+                  "asilar",
+                  "enYakinGelecekDoz",
+                  "bugun"
+                ]
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "randevu_olustur",
+              "description": "VERİ YAZAR: yetkili kullanıcı adına OnayBekliyor randevusu oluşturur. Kullanıcı onayından sonra çağırınız. Tarih yyyy-MM-dd, saat HH:mm Türkiye saatidir. Ücret, süre, bitiş ve durum sunucudan gelir. Aynı çağrıyı körlemesine tekrarlamayınız; yanıt kaybolursa önce mevcut randevuyu kontrol ediniz. Uygunluk transaction içinde yeniden denetlenir.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "evcilHayvanId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "hizmetId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "veterinerId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "randevuTarihi": {
+                    "description": "Türkiye takviminde yyyy-MM-dd.",
+                    "type": "string"
+                  },
+                  "baslangicSaati": {
+                    "description": "Türkiye saatinde HH:mm; saniye içermez.",
+                    "type": "string"
+                  },
+                  "aciklama": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "default": null,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "evcilHayvanId",
+                  "hizmetId",
+                  "veterinerId",
+                  "randevuTarihi",
+                  "baslangicSaati"
+                ]
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "klinikId": {
+                    "type": "integer"
+                  },
+                  "klinikAdi": {
+                    "type": "string"
+                  },
+                  "evcilHayvanId": {
+                    "type": "integer"
+                  },
+                  "hayvanAdi": {
+                    "type": "string"
+                  },
+                  "veterinerId": {
+                    "type": "integer"
+                  },
+                  "veterinerAdi": {
+                    "type": "string"
+                  },
+                  "hizmetId": {
+                    "type": "integer"
+                  },
+                  "hizmetAdi": {
+                    "type": "string"
+                  },
+                  "randevuTarihi": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "baslangicSaati": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?$",
+                    "description": "Europe/Istanbul yerel duvar saati; HH:mm:ss, isteğe bağlı 1–7 kesir hanesi. Saat dilimi/ofset içermez."
+                  },
+                  "bitisSaati": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,7})?$",
+                    "description": "Europe/Istanbul yerel duvar saati; HH:mm:ss, isteğe bağlı 1–7 kesir hanesi. Saat dilimi/ofset içermez."
+                  },
+                  "hizmetSuresiDakika": {
+                    "type": "integer"
+                  },
+                  "hizmetUcreti": {
+                    "type": "number"
+                  },
+                  "durum": {
+                    "type": "string",
+                    "enum": [
+                      "OnayBekliyor",
+                      "Onaylandi",
+                      "Reddedildi",
+                      "IptalEdildi",
+                      "Tamamlandi"
+                    ]
+                  },
+                  "olusturulmaZamani": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "aciklama": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "onayRedZamani": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "islemNotu": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "muayeneKaydiId": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                }
+              },
+              "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": false,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      },
+      {
+        "method": "tools/call",
+        "name": "veterinerleri_listele",
+        "arguments": {
+          "pageSize": 1
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"kayitlar\":[{\"id\":1,\"ad\":\"Ada\",\"soyad\":\"\\u00D6rnek\",\"klinikId\":1,\"klinikAdi\":\"\\u00D6zen Veteriner Klini\\u011Fi \\u2014 Kurgusal Demo\",\"aktif\":true,\"uzmanliklar\":[{\"id\":1,\"ad\":\"\\u0130\\u00E7 hastal\\u0131klar\\u0131\"}],\"hizmetler\":[{\"id\":2,\"ad\":\"A\\u015F\\u0131 uygulamas\\u0131\",\"sureDakika\":20,\"ucret\":650,\"aktif\":true},{\"id\":1,\"ad\":\"Genel muayene\",\"sureDakika\":30,\"ucret\":900,\"aktif\":true},{\"id\":3,\"ad\":\"Kontrol muayenesi\",\"sureDakika\":20,\"ucret\":450,\"aktif\":true}]}],\"page\":1,\"pageSize\":1,\"toplamKayit\":3}"
+            }
+          ],
+          "structuredContent": {
+            "kayitlar": [
+              {
+                "id": 1,
+                "ad": "Ada",
+                "soyad": "Örnek",
+                "klinikId": 1,
+                "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+                "aktif": true,
+                "uzmanliklar": [
+                  {
+                    "id": 1,
+                    "ad": "İç hastalıkları"
+                  }
+                ],
+                "hizmetler": [
+                  {
+                    "id": 2,
+                    "ad": "Aşı uygulaması",
+                    "sureDakika": 20,
+                    "ucret": 650,
+                    "aktif": true
+                  },
+                  {
+                    "id": 1,
+                    "ad": "Genel muayene",
+                    "sureDakika": 30,
+                    "ucret": 900,
+                    "aktif": true
+                  },
+                  {
+                    "id": 3,
+                    "ad": "Kontrol muayenesi",
+                    "sureDakika": 20,
+                    "ucret": 450,
+                    "aktif": true
+                  }
+                ]
+              }
+            ],
+            "page": 1,
+            "pageSize": 1,
+            "toplamKayit": 3
+          },
+          "isError": false
+        }
+      },
+      {
+        "method": "tools/call",
+        "name": "asi_takvimi_getir",
+        "arguments": {
+          "evcilHayvanId": 1
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"durum\":\"Bulundu\",\"mesaj\":\"En yak\\u0131n tarih, yaln\\u0131z eri\\u015Filebilen kay\\u0131tl\\u0131 sonraki dozlardan al\\u0131nd\\u0131.\",\"evcilHayvanId\":1,\"hayvanAdi\":\"Misket\",\"adaylar\":[],\"toplamEslesen\":1,\"devamiVar\":false,\"asilar\":{\"kayitlar\":[{\"id\":1,\"evcilHayvanId\":1,\"klinikId\":1,\"asiAdi\":\"Kedi karma a\\u015F\\u0131s\\u0131\",\"uygulamaTarihi\":\"2026-11-29\",\"sonrakiDozTarihi\":\"2026-12-27\",\"aciklama\":\"Kurgusal g\\u00F6sterim kayd\\u0131; t\\u0131bbi \\u00F6neri de\\u011Fildir.\"}],\"page\":1,\"pageSize\":20,\"toplamKayit\":1},\"enYakinGelecekDoz\":{\"id\":1,\"evcilHayvanId\":1,\"klinikId\":1,\"asiAdi\":\"Kedi karma a\\u015F\\u0131s\\u0131\",\"uygulamaTarihi\":\"2026-11-29\",\"sonrakiDozTarihi\":\"2026-12-27\",\"aciklama\":\"Kurgusal g\\u00F6sterim kayd\\u0131; t\\u0131bbi \\u00F6neri de\\u011Fildir.\"},\"bugun\":\"2026-12-17\"}"
+            }
+          ],
+          "structuredContent": {
+            "durum": "Bulundu",
+            "mesaj": "En yakın tarih, yalnız erişilebilen kayıtlı sonraki dozlardan alındı.",
+            "evcilHayvanId": 1,
+            "hayvanAdi": "Misket",
+            "adaylar": [],
+            "toplamEslesen": 1,
+            "devamiVar": false,
+            "asilar": {
+              "kayitlar": [
+                {
+                  "id": 1,
+                  "evcilHayvanId": 1,
+                  "klinikId": 1,
+                  "asiAdi": "Kedi karma aşısı",
+                  "uygulamaTarihi": "2026-11-29",
+                  "sonrakiDozTarihi": "2026-12-27",
+                  "aciklama": "Kurgusal gösterim kaydı; tıbbi öneri değildir."
+                }
+              ],
+              "page": 1,
+              "pageSize": 20,
+              "toplamKayit": 1
+            },
+            "enYakinGelecekDoz": {
+              "id": 1,
+              "evcilHayvanId": 1,
+              "klinikId": 1,
+              "asiAdi": "Kedi karma aşısı",
+              "uygulamaTarihi": "2026-11-29",
+              "sonrakiDozTarihi": "2026-12-27",
+              "aciklama": "Kurgusal gösterim kaydı; tıbbi öneri değildir."
+            },
+            "bugun": "2026-12-17"
+          },
+          "isError": false
+        }
+      },
+      {
+        "method": "tools/call",
+        "name": "uygun_saatleri_getir",
+        "arguments": {
+          "evcilHayvanId": 1,
+          "hizmetId": 1,
+          "veterinerId": 1,
+          "tarih": "2026-12-18"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"tarih\":\"2026-12-18\",\"calismaAraliklari\":[{\"baslangicSaati\":\"09:00:00\",\"bitisSaati\":\"12:30:00\"},{\"baslangicSaati\":\"13:30:00\",\"bitisSaati\":\"18:00:00\"}],\"baslangicSaatleri\":[\"10:30:00\",\"11:30:00\",\"11:31:00\",\"11:32:00\",\"11:33:00\",\"11:34:00\",\"11:35:00\",\"11:36:00\",\"11:37:00\",\"11:38:00\",\"11:39:00\",\"11:40:00\",\"11:41:00\",\"11:42:00\",\"11:43:00\",\"11:44:00\",\"11:45:00\",\"11:46:00\",\"11:47:00\",\"11:48:00\",\"11:49:00\",\"11:50:00\",\"11:51:00\",\"11:52:00\",\"11:53:00\",\"11:54:00\",\"11:55:00\",\"11:56:00\",\"11:57:00\",\"11:58:00\",\"11:59:00\",\"12:00:00\",\"13:30:00\",\"13:31:00\",\"13:32:00\",\"13:33:00\",\"13:34:00\",\"13:35:00\",\"13:36:00\",\"13:37:00\",\"13:38:00\",\"13:39:00\",\"13:40:00\",\"13:41:00\",\"13:42:00\",\"13:43:00\",\"13:44:00\",\"13:45:00\",\"13:46:00\",\"13:47:00\",\"13:48:00\",\"13:49:00\",\"13:50:00\",\"13:51:00\",\"13:52:00\",\"13:53:00\",\"13:54:00\",\"13:55:00\",\"13:56:00\",\"13:57:00\",\"13:58:00\",\"13:59:00\",\"14:00:00\",\"14:01:00\",\"14:02:00\",\"14:03:00\",\"14:04:00\",\"14:05:00\",\"14:06:00\",\"14:07:00\",\"14:08:00\",\"14:09:00\",\"14:10:00\",\"14:11:00\",\"14:12:00\",\"14:13:00\",\"14:14:00\",\"14:15:00\",\"14:16:00\",\"14:17:00\",\"14:18:00\",\"14:19:00\",\"14:20:00\",\"14:21:00\",\"14:22:00\",\"14:23:00\",\"14:24:00\",\"14:25:00\",\"14:26:00\",\"14:27:00\",\"14:28:00\",\"14:29:00\",\"14:30:00\",\"14:31:00\",\"14:32:00\",\"14:33:00\",\"14:34:00\",\"14:35:00\",\"14:36:00\",\"14:37:00\",\"14:38:00\",\"14:39:00\",\"14:40:00\",\"14:41:00\",\"14:42:00\",\"14:43:00\",\"14:44:00\",\"14:45:00\",\"14:46:00\",\"14:47:00\",\"14:48:00\",\"14:49:00\",\"14:50:00\",\"14:51:00\",\"14:52:00\",\"14:53:00\",\"14:54:00\",\"14:55:00\",\"14:56:00\",\"14:57:00\",\"14:58:00\",\"14:59:00\",\"15:00:00\",\"15:01:00\",\"15:02:00\",\"15:03:00\",\"15:04:00\",\"15:05:00\",\"15:06:00\",\"15:07:00\",\"15:08:00\",\"15:09:00\",\"15:10:00\",\"15:11:00\",\"15:12:00\",\"15:13:00\",\"15:14:00\",\"15:15:00\",\"15:16:00\",\"15:17:00\",\"15:18:00\",\"15:19:00\",\"15:20:00\",\"15:21:00\",\"15:22:00\",\"15:23:00\",\"15:24:00\",\"15:25:00\",\"15:26:00\",\"15:27:00\",\"15:28:00\",\"15:29:00\",\"15:30:00\",\"15:31:00\",\"15:32:00\",\"15:33:00\",\"15:34:00\",\"15:35:00\",\"15:36:00\",\"15:37:00\",\"15:38:00\",\"15:39:00\",\"15:40:00\",\"15:41:00\",\"15:42:00\",\"15:43:00\",\"15:44:00\",\"15:45:00\",\"15:46:00\",\"15:47:00\",\"15:48:00\",\"15:49:00\",\"15:50:00\",\"15:51:00\",\"15:52:00\",\"15:53:00\",\"15:54:00\",\"15:55:00\",\"15:56:00\",\"15:57:00\",\"15:58:00\",\"15:59:00\",\"16:00:00\",\"16:01:00\",\"16:02:00\",\"16:03:00\",\"16:04:00\",\"16:05:00\",\"16:06:00\",\"16:07:00\",\"16:08:00\",\"16:09:00\",\"16:10:00\",\"16:11:00\",\"16:12:00\",\"16:13:00\",\"16:14:00\",\"16:15:00\",\"16:16:00\",\"16:17:00\",\"16:18:00\",\"16:19:00\",\"16:20:00\",\"16:21:00\",\"16:22:00\",\"16:23:00\",\"16:24:00\",\"16:25:00\",\"16:26:00\",\"16:27:00\",\"16:28:00\",\"16:29:00\",\"16:30:00\",\"16:31:00\",\"16:32:00\",\"16:33:00\",\"16:34:00\",\"16:35:00\",\"16:36:00\",\"16:37:00\",\"16:38:00\",\"16:39:00\",\"16:40:00\",\"16:41:00\",\"16:42:00\",\"16:43:00\",\"16:44:00\",\"16:45:00\",\"16:46:00\",\"16:47:00\",\"16:48:00\",\"16:49:00\",\"16:50:00\",\"16:51:00\",\"16:52:00\",\"16:53:00\",\"16:54:00\",\"16:55:00\",\"16:56:00\",\"16:57:00\",\"16:58:00\",\"16:59:00\",\"17:00:00\",\"17:01:00\",\"17:02:00\",\"17:03:00\",\"17:04:00\",\"17:05:00\",\"17:06:00\",\"17:07:00\",\"17:08:00\",\"17:09:00\",\"17:10:00\",\"17:11:00\",\"17:12:00\",\"17:13:00\",\"17:14:00\",\"17:15:00\",\"17:16:00\",\"17:17:00\",\"17:18:00\",\"17:19:00\",\"17:20:00\",\"17:21:00\",\"17:22:00\",\"17:23:00\",\"17:24:00\",\"17:25:00\",\"17:26:00\",\"17:27:00\",\"17:28:00\",\"17:29:00\",\"17:30:00\"],\"mesaj\":null}"
+            }
+          ],
+          "structuredContent": {
+            "tarih": "2026-12-18",
+            "calismaAraliklari": [
+              {
+                "baslangicSaati": "09:00:00",
+                "bitisSaati": "12:30:00"
+              },
+              {
+                "baslangicSaati": "13:30:00",
+                "bitisSaati": "18:00:00"
+              }
+            ],
+            "baslangicSaatleri": [
+              "10:30:00",
+              "11:30:00",
+              "11:31:00",
+              "11:32:00",
+              "11:33:00",
+              "11:34:00",
+              "11:35:00",
+              "11:36:00",
+              "11:37:00",
+              "11:38:00",
+              "11:39:00",
+              "11:40:00",
+              "11:41:00",
+              "11:42:00",
+              "11:43:00",
+              "11:44:00",
+              "11:45:00",
+              "11:46:00",
+              "11:47:00",
+              "11:48:00",
+              "11:49:00",
+              "11:50:00",
+              "11:51:00",
+              "11:52:00",
+              "11:53:00",
+              "11:54:00",
+              "11:55:00",
+              "11:56:00",
+              "11:57:00",
+              "11:58:00",
+              "11:59:00",
+              "12:00:00",
+              "13:30:00",
+              "13:31:00",
+              "13:32:00",
+              "13:33:00",
+              "13:34:00",
+              "13:35:00",
+              "13:36:00",
+              "13:37:00",
+              "13:38:00",
+              "13:39:00",
+              "13:40:00",
+              "13:41:00",
+              "13:42:00",
+              "13:43:00",
+              "13:44:00",
+              "13:45:00",
+              "13:46:00",
+              "13:47:00",
+              "13:48:00",
+              "13:49:00",
+              "13:50:00",
+              "13:51:00",
+              "13:52:00",
+              "13:53:00",
+              "13:54:00",
+              "13:55:00",
+              "13:56:00",
+              "13:57:00",
+              "13:58:00",
+              "13:59:00",
+              "14:00:00",
+              "14:01:00",
+              "14:02:00",
+              "14:03:00",
+              "14:04:00",
+              "14:05:00",
+              "14:06:00",
+              "14:07:00",
+              "14:08:00",
+              "14:09:00",
+              "14:10:00",
+              "14:11:00",
+              "14:12:00",
+              "14:13:00",
+              "14:14:00",
+              "14:15:00",
+              "14:16:00",
+              "14:17:00",
+              "14:18:00",
+              "14:19:00",
+              "14:20:00",
+              "14:21:00",
+              "14:22:00",
+              "14:23:00",
+              "14:24:00",
+              "14:25:00",
+              "14:26:00",
+              "14:27:00",
+              "14:28:00",
+              "14:29:00",
+              "14:30:00",
+              "14:31:00",
+              "14:32:00",
+              "14:33:00",
+              "14:34:00",
+              "14:35:00",
+              "14:36:00",
+              "14:37:00",
+              "14:38:00",
+              "14:39:00",
+              "14:40:00",
+              "14:41:00",
+              "14:42:00",
+              "14:43:00",
+              "14:44:00",
+              "14:45:00",
+              "14:46:00",
+              "14:47:00",
+              "14:48:00",
+              "14:49:00",
+              "14:50:00",
+              "14:51:00",
+              "14:52:00",
+              "14:53:00",
+              "14:54:00",
+              "14:55:00",
+              "14:56:00",
+              "14:57:00",
+              "14:58:00",
+              "14:59:00",
+              "15:00:00",
+              "15:01:00",
+              "15:02:00",
+              "15:03:00",
+              "15:04:00",
+              "15:05:00",
+              "15:06:00",
+              "15:07:00",
+              "15:08:00",
+              "15:09:00",
+              "15:10:00",
+              "15:11:00",
+              "15:12:00",
+              "15:13:00",
+              "15:14:00",
+              "15:15:00",
+              "15:16:00",
+              "15:17:00",
+              "15:18:00",
+              "15:19:00",
+              "15:20:00",
+              "15:21:00",
+              "15:22:00",
+              "15:23:00",
+              "15:24:00",
+              "15:25:00",
+              "15:26:00",
+              "15:27:00",
+              "15:28:00",
+              "15:29:00",
+              "15:30:00",
+              "15:31:00",
+              "15:32:00",
+              "15:33:00",
+              "15:34:00",
+              "15:35:00",
+              "15:36:00",
+              "15:37:00",
+              "15:38:00",
+              "15:39:00",
+              "15:40:00",
+              "15:41:00",
+              "15:42:00",
+              "15:43:00",
+              "15:44:00",
+              "15:45:00",
+              "15:46:00",
+              "15:47:00",
+              "15:48:00",
+              "15:49:00",
+              "15:50:00",
+              "15:51:00",
+              "15:52:00",
+              "15:53:00",
+              "15:54:00",
+              "15:55:00",
+              "15:56:00",
+              "15:57:00",
+              "15:58:00",
+              "15:59:00",
+              "16:00:00",
+              "16:01:00",
+              "16:02:00",
+              "16:03:00",
+              "16:04:00",
+              "16:05:00",
+              "16:06:00",
+              "16:07:00",
+              "16:08:00",
+              "16:09:00",
+              "16:10:00",
+              "16:11:00",
+              "16:12:00",
+              "16:13:00",
+              "16:14:00",
+              "16:15:00",
+              "16:16:00",
+              "16:17:00",
+              "16:18:00",
+              "16:19:00",
+              "16:20:00",
+              "16:21:00",
+              "16:22:00",
+              "16:23:00",
+              "16:24:00",
+              "16:25:00",
+              "16:26:00",
+              "16:27:00",
+              "16:28:00",
+              "16:29:00",
+              "16:30:00",
+              "16:31:00",
+              "16:32:00",
+              "16:33:00",
+              "16:34:00",
+              "16:35:00",
+              "16:36:00",
+              "16:37:00",
+              "16:38:00",
+              "16:39:00",
+              "16:40:00",
+              "16:41:00",
+              "16:42:00",
+              "16:43:00",
+              "16:44:00",
+              "16:45:00",
+              "16:46:00",
+              "16:47:00",
+              "16:48:00",
+              "16:49:00",
+              "16:50:00",
+              "16:51:00",
+              "16:52:00",
+              "16:53:00",
+              "16:54:00",
+              "16:55:00",
+              "16:56:00",
+              "16:57:00",
+              "16:58:00",
+              "16:59:00",
+              "17:00:00",
+              "17:01:00",
+              "17:02:00",
+              "17:03:00",
+              "17:04:00",
+              "17:05:00",
+              "17:06:00",
+              "17:07:00",
+              "17:08:00",
+              "17:09:00",
+              "17:10:00",
+              "17:11:00",
+              "17:12:00",
+              "17:13:00",
+              "17:14:00",
+              "17:15:00",
+              "17:16:00",
+              "17:17:00",
+              "17:18:00",
+              "17:19:00",
+              "17:20:00",
+              "17:21:00",
+              "17:22:00",
+              "17:23:00",
+              "17:24:00",
+              "17:25:00",
+              "17:26:00",
+              "17:27:00",
+              "17:28:00",
+              "17:29:00",
+              "17:30:00"
+            ],
+            "mesaj": null
+          },
+          "isError": false
+        }
+      },
+      {
+        "method": "tools/call",
+        "name": "randevu_olustur",
+        "arguments": {
+          "evcilHayvanId": 1,
+          "hizmetId": 1,
+          "veterinerId": 1,
+          "randevuTarihi": "2026-12-18",
+          "baslangicSaati": "10:30",
+          "aciklama": "Resmî Inspector CLI ile kurgusal kanıt randevusu"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"id\":8,\"klinikId\":1,\"klinikAdi\":\"\\u00D6zen Veteriner Klini\\u011Fi \\u2014 Kurgusal Demo\",\"evcilHayvanId\":1,\"hayvanAdi\":\"Misket\",\"veterinerId\":1,\"veterinerAdi\":\"Ada \\u00D6rnek\",\"hizmetId\":1,\"hizmetAdi\":\"Genel muayene\",\"randevuTarihi\":\"2026-12-18\",\"baslangicSaati\":\"10:30:00\",\"bitisSaati\":\"11:00:00\",\"hizmetSuresiDakika\":30,\"hizmetUcreti\":900,\"durum\":\"OnayBekliyor\",\"olusturulmaZamani\":\"2026-12-17T14:28:32.148111+00:00\",\"aciklama\":\"Resm\\u00EE Inspector CLI ile kurgusal kan\\u0131t randevusu\",\"onayRedZamani\":null,\"islemNotu\":null,\"muayeneKaydiId\":null}"
+            }
+          ],
+          "structuredContent": {
+            "id": 8,
+            "klinikId": 1,
+            "klinikAdi": "Özen Veteriner Kliniği — Kurgusal Demo",
+            "evcilHayvanId": 1,
+            "hayvanAdi": "Misket",
+            "veterinerId": 1,
+            "veterinerAdi": "Ada Örnek",
+            "hizmetId": 1,
+            "hizmetAdi": "Genel muayene",
+            "randevuTarihi": "2026-12-18",
+            "baslangicSaati": "10:30:00",
+            "bitisSaati": "11:00:00",
+            "hizmetSuresiDakika": 30,
+            "hizmetUcreti": 900,
+            "durum": "OnayBekliyor",
+            "olusturulmaZamani": "2026-12-17T14:28:32.148111+00:00",
+            "aciklama": "Resmî Inspector CLI ile kurgusal kanıt randevusu",
+            "onayRedZamani": null,
+            "islemNotu": null,
+            "muayeneKaydiId": null
+          },
+          "isError": false
+        }
+      }
+    ],
+    "databaseWriteVerified": {
+      "id": 8,
+      "state": "OnayBekliyor",
+      "date": "2026-12-18",
+      "start": "10:30:00",
+      "readOnlySqliteVerified": true
+    }
+  },
+  "currentInspectorStatus": "Dört araç keşfi/dört gerçek tools/call başarılı; token yalnız bellekte"
+}

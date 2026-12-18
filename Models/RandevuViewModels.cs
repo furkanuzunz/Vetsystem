@@ -39,6 +39,8 @@ public sealed record RandevuGorunumu
     public DateTimeOffset? OnayRedZamani { get; init; }
     public string? IslemNotu { get; init; }
     public int? MuayeneKaydiId { get; init; }
+    // Yalnız görünüm bilgisi; kalıcı randevu durumu veya işlem yetkisi değildir.
+    public bool OnaySuresiGecmis { get; init; }
     public bool Onaylanabilir { get; init; }
     public bool Reddedilebilir { get; init; }
     public bool IptalEdilebilir { get; init; }

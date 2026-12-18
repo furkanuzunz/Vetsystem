@@ -1,0 +1,22 @@
+{
+  "capturedAt": "2026-12-18T16:41:21.959172+03:00",
+  "environment": "Development; izole kurgusal demo, localhost:5086",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/hayvanlar/1",
+    "authenticatedRole": "Üye"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "body": {
+      "id": 1,
+      "ad": "Misket",
+      "tur": "Kedi",
+      "irk": "Tekir",
+      "dogumTarihi": "2023-12-17",
+      "kilo": 4.2
+    }
+  },
+  "note": "Gerçek HTTP okuması. Cookie, parola, kimlik bilgisi ve erişim tokenı kaydedilmedi; veri yazılmadı."
+}

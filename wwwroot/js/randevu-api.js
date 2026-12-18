@@ -20,7 +20,7 @@
     }
     form.addEventListener("change", function () {
         clear();
-        status.textContent = "Seçimler değişti. Devam et / saatleri göster düğmesiyle güncelleyiniz.";
+        status.textContent = "Seçimler değişti. Uygun saatleri göster düğmesiyle yenileyin.";
     });
     form.addEventListener("submit", async function (event) {
         if (event.submitter && event.submitter.dataset.normalSubmit === "true") return;
@@ -36,7 +36,7 @@
         fields.forEach((name, i) => parameters.set(name === "randevuTarihi" ? "tarih" : name, values[i]));
         status.textContent = "Uygun saatler getiriliyor…";
         form.setAttribute("aria-busy", "true");
-        let failure = "Bağlantı kurulamadı. Tekrar deneyiniz veya normal sayfa akışını kullanınız.";
+        let failure = "Bağlantı kurulamadı. Tekrar deneyin veya “Saatler yüklenmiyorsa” bölümünden sayfayı yenileyin.";
         try {
             const response = await fetch(form.dataset.musaitlikUrl + "?" + parameters.toString(), {
                 method: "GET", credentials: "same-origin", cache: "no-store", redirect: "error",
@@ -47,7 +47,7 @@
                 const messages = {
                     400: "Seçimleri ve tarihi kontrol edip tekrar deneyiniz.",
                     401: "Oturumunuz sona ermiş olabilir. Yeniden giriş yapınız.",
-                    403: "Bu uygunluk sorgusu için yetkiniz yok.",
+                    403: "Bu kayıt için yetkiniz yok.",
                     404: "Seçilen kayıt bulunamadı veya erişiminiz değişti. Seçimleri yenileyiniz."
                 };
                 failure = messages[response.status] || "Saatler getirilemedi. Biraz sonra tekrar deneyiniz.";
@@ -58,7 +58,7 @@
             if (!Array.isArray(data.baslangicSaatleri) || data.baslangicSaatleri.length > 1440 ||
                 !data.baslangicSaatleri.every(s => typeof s === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d:00$/.test(s)))
             {
-                failure = "Saat yanıtı doğrulanamadı. Sayfayı yenileyiniz.";
+                failure = "Gelen saat yanıtı doğrulanamadı. Sayfayı yenileyin.";
                 throw new Error("response");
             }
             const empty = document.createElement("option");
@@ -76,7 +76,7 @@
             booking.hidden = save.disabled;
             status.textContent = save.disabled
                 ? "Bu seçimler için uygun boş saat bulunamadı. Başka tarih veya hekim seçiniz."
-                : data.baslangicSaatleri.length + " uygun saat getirildi. Kaydederken yeniden kontrol edilecek.";
+                : data.baslangicSaatleri.length + " uygun saat bulundu. Talebi gönderirken tekrar kontrol edilir.";
         } catch (error) {
             if (request === sequence && error.name !== "AbortError")
                 status.textContent = failure;

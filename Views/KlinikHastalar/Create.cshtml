@@ -4,18 +4,20 @@
     <partial name="_SaglikMenusu" /><h1>Klinik sağlık dosyası aç</h1>
     <p>Hayvanı takip edecek kliniği seçin. Bu kliniğin yetkili hekimleri hayvanın bu klinikteki sağlık kayıtlarını kullanabilir.</p>
     <form asp-action="Create" method="post" class="record-card record-form">
-        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         <div class="mb-3"><label asp-for="EvcilHayvanId" class="form-label"></label>
             <select asp-for="EvcilHayvanId" class="form-select"><option value="">Hayvan seçiniz</option>
                 @foreach (var h in Model.Secenekler.Hayvanlar) { <option value="@h.Id">@h.Ad</option> }
             </select><span asp-validation-for="EvcilHayvanId" class="text-danger"></span></div>
         <div class="mb-3"><label asp-for="KlinikId" class="form-label"></label>
-            <select asp-for="KlinikId" class="form-select"><option value="">Klinik seçiniz</option>
+            <select asp-for="KlinikId" class="form-select" disabled="@(Model.Secenekler.Klinikler.Count == 0)"><option value="">Klinik seçiniz</option>
                 @foreach (var k in Model.Secenekler.Klinikler) { <option value="@k.Id">@k.Ad</option> }
             </select><span asp-validation-for="KlinikId" class="text-danger"></span></div>
-        @if (Model.Secenekler.Hayvanlar.Count == 0 || Model.Secenekler.Klinikler.Count == 0)
-        { <p class="alert alert-info" role="status">Önce bir evcil hayvan ve klinik kaydı oluşturulmalıdır.</p> }
-        <div class="d-flex gap-3 flex-wrap"><button type="submit" class="btn btn-clinic">Dosyayı aç</button>
+        @if (Model.Secenekler.Klinikler.Count == 0)
+        { <p class="alert alert-info" role="status">Henüz klinik kaydı yok. Önce <a asp-controller="KlinikYonetimi" asp-action="Edit">klinik bilgilerini kaydedin</a>, ardından bu hayvan için sağlık dosyası açın.</p> }
+        @if (Model.Secenekler.Hayvanlar.Count == 0)
+        { <p class="alert alert-info" role="status">Henüz evcil hayvan kaydı yok. Önce <a asp-controller="EvcilHayvanlar" asp-action="Create">evcil hayvan ekleyin</a>.</p> }
+        <div class="d-flex gap-3 flex-wrap"><button type="submit" class="btn btn-clinic" disabled="@(Model.Secenekler.Hayvanlar.Count == 0 || Model.Secenekler.Klinikler.Count == 0)">Dosyayı aç</button>
             <a asp-action="Index" class="btn btn-outline-clinic">Vazgeç</a></div>
     </form>
 </div></section>

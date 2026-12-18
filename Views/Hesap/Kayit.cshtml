@@ -1,8 +1,8 @@
 @model Vetsystem.Models.InputModels.KayitInputModel
 @{ ViewData["Title"] = "Üye kaydı"; }
 <section class="records-section auth-section"><div class="container form-container">
-    <partial name="_PageIntro" model='@("Üye hesabı oluştur", "Yeni hesabınızla birlikte size ait bir hayvan sahibi profili oluşturulur.")' />
-    <form asp-action="Kayit" method="post" class="record-card record-form">
+    <partial name="_PageIntro" model='@("Üye hesabı oluştur", "Hayvanlarınızın sağlık kayıtlarını ve randevularını takip edin.")' />
+    <form asp-action="Kayit" method="post" class="record-card record-form auth-form">
         <div asp-validation-summary="All" class="text-danger validation-summary" role="alert"></div>
         <div class="row g-3">
             <div class="col-md-6"><label asp-for="Ad" class="form-label"></label>
@@ -26,10 +26,10 @@
                 <span asp-validation-for="ParolaTekrar" class="text-danger"></span></div>
         </div>
         <p class="form-text mt-3" id="parola-kurali">En az 10 karakter kullanın; büyük ve küçük harf, rakam, sembol ve en az dört farklı karakter bulunsun.</p>
-        <p class="form-text">Kayıt yalnız Üye hesabı açar. Mevcut klinik kayıtları e-posta eşleşmesiyle hesabınıza bağlanmaz.</p>
-        <div class="d-flex gap-3 mt-4 flex-wrap">
+        <p class="form-text">Mevcut klinik kayıtlarınızı hesabınıza bağlatmak için kliniğinizle görüşün.</p>
+        <div class="d-flex gap-3 mt-4 flex-wrap auth-actions">
             <button type="submit" class="btn btn-clinic">Hesap oluştur</button>
-            <a asp-action="Giris" class="btn btn-outline-clinic">Zaten hesabım var</a>
+            <a asp-action="Giris" class="auth-switch">Zaten hesabım var</a>
         </div>
     </form>
 </div></section>

@@ -85,3 +85,16 @@ nuget.config
 __pycache__/
 *.py[cod]
 /tmp/
+
+# Bu makinede olusan iki yerel arac dosyasi
+/.local/share/NuGet/Migrations/1
+/Library/Application Support/Microsoft/DeveloperTools/deviceid
+
+# Yayin icin uygun olmayan yerel goruntuler ve kullanici notu
+/docs/screenshots/01-admin-giris.png
+/docs/screenshots/09-admin-kullanici-yonetimi.png
+/docs/screenshots/OKU_BENI.txt
+/docs/screenshots/ek-gemini-denemesi/
+
+# Kurtarma sonrasinda korunan, calismayan yerel seeder yer tutucusu
+/Security/DevelopmentDemoDataSeeder.cs

@@ -21,7 +21,9 @@ public class VeterinerInputModel
     [StringLength(2000, ErrorMessage = "Açıklama en fazla 2000 karakter olabilir.")]
     public string? Aciklama { get; set; }
     [Display(Name = "Aktif")]
+    [Required(ErrorMessage = "{0} alanı gereklidir.")]
     public bool Aktif { get; set; } = true;
     [Range(1, int.MaxValue, ErrorMessage = "Önce klinik bilgilerini kaydedin.")]
+    [Required(ErrorMessage = "Önce klinik bilgilerini kaydedin.")]
     public int KlinikId { get; set; }
 }

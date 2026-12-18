@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vetsystem": {
+      "type": "http",
+      "url": "http://localhost:5086/mcp",
+      "protocolEra": "legacy",
+      "suppressNotificationStream": true,
+      "connectionTimeout": 10000,
+      "requestTimeout": 10000
+    }
+  }
+}

@@ -19,7 +19,9 @@ public class HaftalikCalismaInputModel : IValidatableObject
 public class CalismaGunuInputModel : IValidatableObject
 {
     [Range(0, 6, ErrorMessage = "Geçerli bir hafta günü seçilmelidir.")]
+    [Required(ErrorMessage = "Geçerli bir hafta günü seçilmelidir.")]
     public DayOfWeek Gun { get; set; }
+    [Required(ErrorMessage = "{0} alanı gereklidir.")]
     public bool Kapali { get; set; }
     [Display(Name = "Açılış saati"), DataType(DataType.Time)]
     public TimeOnly? AcilisSaati { get; set; }

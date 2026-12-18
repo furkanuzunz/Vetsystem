@@ -1,0 +1,20 @@
+RESMÎ MCP INSPECTOR CLI 2.19.0 — gerçek localhost:5086 bağlantısı; Bearer yalnız bellekte.
+VETSYSTEM — RESMÎ MCP INSPECTOR CLI 2.19.0 / CANLI KANIT
+Sunucu: Vetsystem | http://localhost:5086/mcp | Streamable HTTP
+Protokol: 2025-11-25 | Zaman: 17.12.2026 17:30:21
+Kişisel Bearer yalnız bellekte. Kurgusal demo verisi.
+tools/list BAŞARILI — asi_takvimi_getir, randevu_olustur, uygun_saatleri_getir, veterinerleri_listele
+
+[CANLI tools/call] veterinerleri_listele | pageSize=1
+BAŞARILI — toplam 3 hekim; ilk kayıt: Ada Örnek
+
+[CANLI tools/call] asi_takvimi_getir | evcilHayvanId=1
+BAŞARILI — Misket; kayıtlı aşı: 1
+
+[CANLI tools/call] uygun_saatleri_getir | {"evcilHayvanId":1,"hizmetId":1,"veterinerId":1,"tarih":"2026-12-18"}
+BAŞARILI — 272 uygun saat; ilk 6: 11:30:00, 11:31:00, 11:32:00, 11:33:00, 11:34:00, 11:35:00
+
+Gerçek ağ çağrıları; test/JSON oynatımı değildir. Asıl veritabanı kullanılmadı.
+
+HTTP teşhisi: yalnız POST; bağlantı/araç çağrıları başarılı. Sunucu güvenliği aynı.
+Schema portability: 0 errors, 20 warnings across 4 tools. Re-run with --strict for details.

@@ -2,11 +2,11 @@
 @{ ViewData["Title"] = "Kullanıcı yönetimi"; }
 <section class="records-section"><div class="container">
     <partial name="_KayitBildirim" />
-    <h1>Kullanıcı yönetimi</h1>
-    <p>Roller ve mevcut klinik profillerinin hesap bağlantıları yalnız Admin tarafından yönetilir.</p>
+    <div class="records-heading"><div><h1>Kullanıcı yönetimi</h1>
+    <p>Hesapların rollerini ve klinik profil bağlantılarını yönetin.</p></div></div>
     <p class="table-scroll-note">Dar ekranlarda tabloyu yatay kaydırabilirsiniz.</p>
         <div class="record-card table-responsive" tabindex="0" role="region" aria-label="Kullanıcı listesi">
-        <table class="table align-middle"><caption>Kayıtlı kullanıcı hesapları</caption>
+        <table class="table align-middle mb-0"><caption>@Model.Count kullanıcı listeleniyor.</caption>
             <thead><tr><th scope="col">Kullanıcı</th><th scope="col">E-posta</th>
                 <th scope="col">Rol</th><th scope="col">İşlem</th></tr></thead>
             <tbody>@foreach (var user in Model)

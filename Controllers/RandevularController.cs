@@ -37,7 +37,7 @@ public class RandevularController(IRandevuService randevular,
         return kayit is null ? NotFound() : View(kayit);
     }
 
-    [HttpGet]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye), HttpGet]
     public async Task<IActionResult> Create(int? evcilHayvanId, int? hizmetId,
         int? veterinerId, DateOnly? randevuTarihi,
         CancellationToken cancellationToken)
@@ -54,6 +54,7 @@ public class RandevularController(IRandevuService randevular,
         return View(input);
     }
 
+    [Authorize(Roles = Roller.Admin + "," + Roller.Uye)]
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(RandevuFormViewModel input,
         CancellationToken cancellationToken)

@@ -132,8 +132,8 @@ public class AppointmentHttpTests : IAsyncLifetime
     {
         await Login(data.Health.VetAccountA); var form = data.Form();
         form["VeterinerId"] = data.Health.VetPeer.ToString();
-        using var response = await IdentityTestHost.FormPostAsync(client, "/Randevular/Create", form, Ct, data.PreparedCreate);
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode); await AssertOriginal();
+        using var response = await IdentityTestHost.FormPostAsync(client, "/Randevular/Create", form, Ct, "/Hesap/Profil");
+        AssertDenied(response); await AssertOriginal();
     }
 
     [Theory]
@@ -403,8 +403,12 @@ public class AppointmentEnvironmentHttpTests
         using var own = await client.GetAsync($"/Randevular/Details/{d.Own}", Ct); Assert.Equal(HttpStatusCode.OK, own.StatusCode);
         using var other = await client.GetAsync($"/Randevular/Details/{d.Peer}", Ct);
         Assert.Equal(role == Roller.Admin ? HttpStatusCode.OK : HttpStatusCode.NotFound, other.StatusCode);
-        using var created = await IdentityTestHost.FormPostAsync(client, "/Randevular/Create", d.Form(), Ct, d.PreparedCreate);
+        using var created = await IdentityTestHost.FormPostAsync(client, "/Randevular/Create", d.Form(), Ct, "/Hesap/Profil");
         Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
+        if (role == Roller.Veteriner)
+            Assert.Contains("/Hesap/ErisimEngellendi", created.Headers.Location!.OriginalString);
+        else
+            Assert.Contains("/Randevular/Details/", created.Headers.Location!.OriginalString);
         using var approve = await IdentityTestHost.FormPostAsync(client, $"/Randevular/Onayla/{d.Own}", new Dictionary<string, string>(), Ct, "/Hesap/Profil");
         if (role == Roller.Uye)
         {
@@ -412,6 +416,7 @@ public class AppointmentEnvironmentHttpTests
         }
         else Assert.Equal(HttpStatusCode.Redirect, approve.StatusCode);
         await using var db = d.Host.Database();
+        Assert.Equal(role == Roller.Veteriner ? 5 : 6, await db.Randevular.CountAsync(Ct));
         Assert.Equal(role == Roller.Uye ? RandevuDurumu.OnayBekliyor : RandevuDurumu.Onaylandi,
             (await db.Randevular.SingleAsync(x => x.Id == d.Own, Ct)).Durum);
     }

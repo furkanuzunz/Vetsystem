@@ -6,14 +6,17 @@ public class RandevuInputModel
 {
     [Display(Name = "Evcil hayvan")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir hayvan seçiniz.")]
+    [Required(ErrorMessage = "Bir hayvan seçiniz.")]
     public int EvcilHayvanId { get; set; }
 
     [Display(Name = "Hizmet")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir hizmet seçiniz.")]
+    [Required(ErrorMessage = "Bir hizmet seçiniz.")]
     public int HizmetId { get; set; }
 
     [Display(Name = "Veteriner hekim")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir veteriner seçiniz.")]
+    [Required(ErrorMessage = "Bir veteriner seçiniz.")]
     public int VeterinerId { get; set; }
 
     [Display(Name = "Randevu tarihi"), DataType(DataType.Date)]

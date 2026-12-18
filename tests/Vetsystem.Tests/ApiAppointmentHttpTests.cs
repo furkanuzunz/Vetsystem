@@ -9,6 +9,15 @@ namespace Vetsystem.Tests;
 public class ApiAppointmentHttpTests : ApiHttpTestBase
 {
     [Fact]
+    public async Task VetCannotBypassMvcCreationRestrictionThroughTheApi()
+    {
+        await LoginAsync(Data.Health.VetAccountA);
+        using var response = await PostAsync("/api/v1/randevular", CreateBody());
+        await AssertProblemAsync(response, HttpStatusCode.NotFound);
+        await AssertOriginalAppointmentsAsync();
+    }
+
+    [Fact]
     public async Task AnonymousJsonMutationReturns401WithoutCsrfOrLoginRedirect()
     {
         using var response = await PostAsync("/api/v1/randevular", CreateBody(), csrf: false);

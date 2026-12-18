@@ -135,6 +135,10 @@ public class QuietMotionHttpTests : ApiHttpTestBase
         Assert.Equal(6, Regex.Matches(steps, "<li>").Count);
         Assert.Contains("data-musaitlik-url=\"/api/v1/randevular/uygun-saatler\"", html);
         Assert.Contains("data-normal-submit=\"true\"", html);
+        var fallback = Regex.Match(html, "<details class=\"booking-fallback\".*?</details>", RegexOptions.Singleline).Value;
+        Assert.Contains("data-normal-submit=\"true\"", fallback);
+        Assert.DoesNotContain(" open", fallback);
+        Assert.Contains("Uygun saatleri göster", WebUtility.HtmlDecode(html));
         Assert.Matches("id=\"randevu-secim-formu\"[^>]*method=\"get\"", html);
         Assert.Matches("id=\"randevu-talep-formu\"[^>]*method=\"post\"", html);
         Assert.Contains("value=\"09:00\"", html);
@@ -204,6 +208,53 @@ public class QuietMotionHttpTests : ApiHttpTestBase
             Assert.Contains("aria-label=\"", link.Value);
             Assert.Contains("kayd", WebUtility.HtmlDecode(link.Value));
         }
+    }
+
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    [InlineData(false, -5)]
+    [InlineData(true, -5)]
+    public async Task AppointmentAuditDatesUseIstanbulAcrossMidnightWithoutChangingStoredInstants(
+        bool approved, int offsetHours)
+    {
+        var created = new DateTimeOffset(2026, 1, 15, 23, 30, 0, TimeSpan.Zero)
+            .ToOffset(TimeSpan.FromHours(offsetHours));
+        DateTimeOffset? decision = approved
+            ? new DateTimeOffset(2026, 1, 16, 0, 15, 0, TimeSpan.Zero)
+                .ToOffset(TimeSpan.FromHours(offsetHours)) : null;
+        int id;
+        await using (var db = Data.Host.Database())
+        {
+            // Denetim zamanları değiştirilemez; test için ayrı bir kayıt eklenir.
+            var row = await db.Randevular.AsNoTracking().SingleAsync(r => r.Id == Data.Own, Ct);
+            row.Id = 0;
+            row.RandevuTarihi = row.RandevuTarihi.AddDays(28);
+            row.Durum = approved ? Vetsystem.Models.Entities.RandevuDurumu.Onaylandi
+                : Vetsystem.Models.Entities.RandevuDurumu.OnayBekliyor;
+            row.OlusturulmaZamani = created;
+            row.OnayRedZamani = decision;
+            row.OnayRedKullaniciId = approved ? Data.Health.Admin.Id : null;
+            db.Randevular.Add(row);
+            await db.SaveChangesAsync(Ct);
+            id = row.Id;
+        }
+        await LoginAsync(Data.Health.MemberA);
+        var html = WebUtility.HtmlDecode(await Client.GetStringAsync($"/Randevular/Details/{id}", Ct));
+        Assert.Contains("Talep oluşturma tarihi", html);
+        Assert.Contains("16.01.2026 02:30", html);
+        Assert.Contains("Türkiye saatine göre", html);
+        Assert.DoesNotContain("zamanı (UTC)", html);
+        if (approved)
+        {
+            Assert.Contains("Onay veya ret tarihi", html);
+            Assert.Contains("16.01.2026 03:15", html);
+        }
+        else Assert.DoesNotContain("Onay veya ret tarihi", html);
+        await using var stored = Data.Host.Database();
+        var preserved = await stored.Randevular.AsNoTracking().SingleAsync(r => r.Id == id, Ct);
+        Assert.Equal(created, preserved.OlusturulmaZamani);
+        Assert.Equal(decision, preserved.OnayRedZamani);
     }
 
     private static void AssertLandmarks(string html)

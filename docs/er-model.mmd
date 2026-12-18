@@ -1,0 +1,179 @@
+erDiagram
+    AsiKayitlari {
+        int Id PK
+        int EvcilHayvanId FK
+        int KlinikId FK
+        string AsiAdi
+        string UygulamaTarihi
+        string SonrakiDozTarihi
+        string OlusturanKullaniciId FK
+    }
+    AspNetRoleClaims {
+        int Id PK
+        string RoleId FK
+        string ClaimType
+    }
+    AspNetRoles {
+        string Id PK
+        string Name
+    }
+    AspNetUserClaims {
+        int Id PK
+        string UserId FK
+        string ClaimType
+    }
+    AspNetUserLogins {
+        string LoginProvider PK
+        string ProviderKey PK
+        string UserId FK
+    }
+    AspNetUserRoles {
+        string UserId PK, FK
+        string RoleId PK, FK
+    }
+    AspNetUserTokens {
+        string UserId PK, FK
+        string LoginProvider PK
+        string Name PK
+    }
+    AspNetUsers {
+        string Id PK
+        int GelistirmeDemoHesabi
+        string Email
+    }
+    EvcilHayvanlar {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk
+        string DogumTarihi
+        double Kilo
+        int HayvanSahibiId FK
+    }
+    HayvanSahipleri {
+        int Id PK
+        string Ad
+        string ApplicationUserId FK, UK
+        string Soyad
+    }
+    Hizmetler {
+        int Id PK
+        string Ad
+        int KlinikId FK
+        int SureDakika
+        int UcretKurus
+    }
+    KlinikCalismaSaatleri {
+        int Id PK
+        int KlinikId FK
+        int Gun
+        string AcilisSaati
+        string KapanisSaati
+        int Kapali
+    }
+    KlinikHastaKayitlari {
+        int EvcilHayvanId PK, FK
+        int KlinikId PK, FK
+        string OlusturanKullaniciId FK
+    }
+    Klinikler {
+        int Id PK
+        string Ad
+        int Aktif
+    }
+    MuayeneKayitlari {
+        int Id PK
+        int EvcilHayvanId FK
+        int Kaynak
+        int KlinikId FK
+        string MuayeneTarihi FK
+        string OlusturanKullaniciId FK
+        int RandevuId FK, UK
+        int VeterinerId FK
+    }
+    Randevular {
+        int Id PK
+        int KlinikId FK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        string RandevuTarihi
+        string BaslangicSaati
+        string BitisSaati
+        int HizmetSuresiDakika
+        int HizmetUcreti
+        int Durum
+        string OlusturanKullaniciId FK
+        string OnayRedKullaniciId FK
+        string SonIslemKullaniciId FK
+    }
+    Uzmanliklar {
+        int Id PK
+        string Ad
+    }
+    VeterinerHizmetleri {
+        int VeterinerId PK, FK
+        int HizmetId PK, FK
+        int KlinikId FK
+    }
+    VeterinerMusaitlikleri {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        string BaslangicSaati
+        string BitisSaati
+    }
+    VeterinerUzmanliklari {
+        int VeterinerId PK, FK
+        int UzmanlikId PK, FK
+    }
+    Veterinerler {
+        int Id PK
+        string Ad
+        int Aktif
+        string ApplicationUserId FK, UK
+        int KlinikId FK
+        string Soyad
+    }
+    __EFMigrationsHistory {
+        string MigrationId PK
+        string ProductVersion
+    }
+    __EFMigrationsLock {
+        int Id PK
+        string Timestamp
+    }
+    KlinikHastaKayitlari ||--o{ AsiKayitlari : "EvcilHayvanId + KlinikId"
+    EvcilHayvanlar ||--o{ AsiKayitlari : "EvcilHayvanId"
+    AspNetUsers ||--o{ AsiKayitlari : "OlusturanKullaniciId"
+    AspNetRoles ||--o{ AspNetRoleClaims : "RoleId"
+    AspNetUsers ||--o{ AspNetUserClaims : "UserId"
+    AspNetUsers ||--o{ AspNetUserLogins : "UserId"
+    AspNetUsers ||--o{ AspNetUserRoles : "UserId"
+    AspNetRoles ||--o{ AspNetUserRoles : "RoleId"
+    AspNetUsers ||--o{ AspNetUserTokens : "UserId"
+    HayvanSahipleri ||--o{ EvcilHayvanlar : "HayvanSahibiId"
+    AspNetUsers o|--o| HayvanSahipleri : "ApplicationUserId"
+    Klinikler ||--o{ Hizmetler : "KlinikId"
+    Klinikler ||--o{ KlinikCalismaSaatleri : "KlinikId"
+    Klinikler ||--o{ KlinikHastaKayitlari : "KlinikId"
+    EvcilHayvanlar ||--o{ KlinikHastaKayitlari : "EvcilHayvanId"
+    AspNetUsers ||--o{ KlinikHastaKayitlari : "OlusturanKullaniciId"
+    Veterinerler ||--o{ MuayeneKayitlari : "VeterinerId + KlinikId"
+    Randevular o|--o| MuayeneKayitlari : "RandevuId + EvcilHayvanId + KlinikId + VeterinerId + MuayeneTarihi"
+    KlinikHastaKayitlari ||--o{ MuayeneKayitlari : "EvcilHayvanId + KlinikId"
+    EvcilHayvanlar ||--o{ MuayeneKayitlari : "EvcilHayvanId"
+    AspNetUsers ||--o{ MuayeneKayitlari : "OlusturanKullaniciId"
+    Veterinerler ||--o{ Randevular : "VeterinerId + KlinikId"
+    KlinikHastaKayitlari ||--o{ Randevular : "EvcilHayvanId + KlinikId"
+    Hizmetler ||--o{ Randevular : "HizmetId + KlinikId"
+    AspNetUsers o|--o{ Randevular : "SonIslemKullaniciId"
+    AspNetUsers o|--o{ Randevular : "OnayRedKullaniciId"
+    AspNetUsers ||--o{ Randevular : "OlusturanKullaniciId"
+    Veterinerler ||--o{ VeterinerHizmetleri : "VeterinerId + KlinikId"
+    Hizmetler ||--o{ VeterinerHizmetleri : "HizmetId + KlinikId"
+    Veterinerler ||--o{ VeterinerMusaitlikleri : "VeterinerId"
+    Veterinerler ||--o{ VeterinerUzmanliklari : "VeterinerId"
+    Uzmanliklar ||--o{ VeterinerUzmanliklari : "UzmanlikId"
+    Klinikler ||--o{ Veterinerler : "KlinikId"
+    AspNetUsers o|--o| Veterinerler : "ApplicationUserId"

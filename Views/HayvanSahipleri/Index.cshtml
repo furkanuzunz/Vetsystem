@@ -1,5 +1,59 @@
+@using Vetsystem.Security
 @model HayvanSahibiListeViewModel
-@{ ViewData["Title"] = "Hayvan sahipleri"; }
+@{
+    var yonetici = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = yonetici ? "Hayvan sahipleri" : "Sahip profilim";
+}
+@if (!yonetici)
+{
+    <section class="records-section"><div class="container form-container">
+        <partial name="_KayitBildirim" />
+        <h1 class="mb-4">Sahip profilim</h1>
+        @if (Model.UyeProfili is { } profil)
+        {
+            <div class="record-card record-form">
+                <dl class="record-details">
+                    <dt>Ad soyad</dt><dd>@profil.Ad @profil.Soyad</dd>
+                    <dt>E-posta</dt><dd>@(profil.Eposta ?? "Belirtilmedi")</dd>
+                    <dt>Telefon</dt><dd>@profil.Telefon</dd>
+                    <dt>Kayıtlı evcil hayvan sayısı</dt><dd>@profil.EvcilHayvanlar.Count</dd>
+                </dl>
+                <h2 class="h5 mt-4">Kayıtlı hayvanlarım</h2>
+                @if (profil.EvcilHayvanlar.Count == 0)
+                {
+                    <p class="text-muted">Henüz kayıtlı bir evcil hayvanınız yok.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled d-grid gap-1 mb-0">
+                        @foreach (var hayvan in profil.EvcilHayvanlar)
+                        {
+                            <li><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-quiet text-break text-start justify-content-start">@hayvan.Ad</a></li>
+                        }
+                    </ul>
+                }
+                <div class="d-flex gap-3 flex-wrap mt-4">
+                    <a asp-action="Edit" asp-route-id="@profil.Id" class="btn btn-clinic">Profili düzenle</a>
+                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-clinic">Hayvanlarım</a>
+                    @if (profil.EvcilHayvanlar.Count == 0)
+                    {
+                        <a asp-action="Delete" asp-route-id="@profil.Id" class="btn btn-outline-danger">Profili sil</a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="record-card empty-state">
+                <h2 class="h4">Henüz bir sahip profiliniz yok</h2>
+                <p>İletişim bilgilerinizi ekleyerek kendi sahip profilinizi oluşturabilirsiniz.</p>
+                <a asp-action="Create" class="btn btn-clinic">Sahip profili oluştur</a>
+            </div>
+        }
+    </div></section>
+}
+else
+{
 <section class="records-section">
     <div class="container">
         <partial name="_KayitBildirim" />
@@ -53,3 +107,4 @@
         }
     </div>
 </section>
+}

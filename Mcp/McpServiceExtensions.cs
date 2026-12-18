@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 using Vetsystem.Mcp.Authorization;
 using Vetsystem.Mcp.Tools;
 using Vetsystem.Mcp.Services;
+using Vetsystem.Mcp.Models;
+using ModelContextProtocol.Server;
 using Vetsystem.Security;
 
 namespace Vetsystem.Mcp;
@@ -23,6 +25,7 @@ public static class McpServiceExtensions
             policy => policy.AddAuthenticationSchemes(McpAuthorization.Scheme)
                 .RequireAuthenticatedUser().RequireRole(Roller.TumRoller)));
         if (environment.IsDevelopment())
+        {
             services.AddMcpServer()
                 .WithHttpTransport(options =>
                     options.SessionMode = HttpServerSessionMode.Stateless)
@@ -34,6 +37,17 @@ public static class McpServiceExtensions
                     new JsonSerializerOptions(JsonSerializerDefaults.Web)
                     { Converters = { new JsonStringEnumConverter() } })
                 .AddAuthorizationFilters();
+            // SDK'nın otomatik TimeOnly şeması RFC 3339 "time" olarak çıkıyor.
+            // Kayıt/DI/yetki akışına ve JSON yanıtına dokunmadan yalnız ilan edilen
+            // yerel saat sözleşmesini sıkı bir TimeOnly deseniyle düzelt.
+            services.PostConfigure<McpServerOptions>(options =>
+            {
+                if (options.ToolCollection is null) return;
+                foreach (var tool in options.ToolCollection)
+                    if (tool.ProtocolTool.OutputSchema is { } schema)
+                        tool.ProtocolTool.OutputSchema = McpLocalTimeSchema.Normalize(schema);
+            });
+        }
         return services;
     }
 }

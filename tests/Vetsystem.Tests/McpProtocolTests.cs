@@ -41,10 +41,38 @@ public class McpProtocolTests : McpHttpTestBase
             Assert.DoesNotContain("userId", names, StringComparer.OrdinalIgnoreCase);
         }
 
+        // Gerçek istemci tools/list sözleşmesi: TimeOnly ofsetsiz yerel saattir;
+        // RFC 3339 "time" diye ilan edilirse sıkı Inspector doğrulaması reddeder.
+        var availabilitySchema = tools.Single(t => t.Name == AvailabilityTool).ProtocolTool.OutputSchema!.Value;
+        var availabilityProperties = availabilitySchema.GetProperty("properties");
+        var timeSchema = availabilityProperties.GetProperty("baslangicSaatleri").GetProperty("items");
+        Assert.False(timeSchema.TryGetProperty("format", out _));
+        var localTimePattern = timeSchema.GetProperty("pattern").GetString()!;
+        Assert.Matches(localTimePattern, "09:00:00");
+        Assert.Matches(localTimePattern, "23:59:59.1234567");
+        foreach (var invalid in new[] { "24:00:00", "09:60:00", "09:00:00Z", "09:00:00+03:00" })
+            Assert.DoesNotMatch(localTimePattern, invalid);
+        Assert.Equal("date", availabilityProperties.GetProperty("tarih").GetProperty("format").GetString());
+        var bookingProperties = tools.Single(t => t.Name == "randevu_olustur").ProtocolTool.OutputSchema!.Value
+            .GetProperty("properties");
+        foreach (var name in new[] { "baslangicSaati", "bitisSaati" })
+        {
+            var schema = bookingProperties.GetProperty(name);
+            Assert.False(schema.TryGetProperty("format", out _));
+            Assert.Equal(localTimePattern, schema.GetProperty("pattern").GetString());
+        }
+        Assert.Equal("date", bookingProperties.GetProperty("randevuTarihi").GetProperty("format").GetString());
+        Assert.Equal("date-time", bookingProperties.GetProperty("olusturulmaZamani").GetProperty("format").GetString());
+        Assert.Contains("OnayBekliyor", bookingProperties.GetProperty("durum").GetProperty("enum")
+            .EnumerateArray().Select(v => v.GetString()));
+
         Assert.NotEmpty(Rows(Success(await connection.Client.CallToolAsync(
             VeterinariansTool, cancellationToken: Ct))));
-        Assert.NotEmpty(Success(await connection.Client.CallToolAsync(AvailabilityTool,
-            AvailabilityArguments(), cancellationToken: Ct)).GetProperty("baslangicSaatleri").EnumerateArray());
+        var availability = Success(await connection.Client.CallToolAsync(AvailabilityTool,
+            AvailabilityArguments(), cancellationToken: Ct));
+        Assert.NotEmpty(availability.GetProperty("baslangicSaatleri").EnumerateArray());
+        Assert.All(availability.GetProperty("baslangicSaatleri").EnumerateArray(),
+            time => Assert.Matches(localTimePattern, time.GetString()!));
 
         var observations = connection.Probe.Requests.ToArray();
         Assert.Contains(observations, x => x.Path.StartsWith("/mcp", StringComparison.Ordinal));

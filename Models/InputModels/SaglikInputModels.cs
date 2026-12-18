@@ -6,10 +6,12 @@ public class KlinikHastaInputModel
 {
     [Display(Name = "Evcil hayvan")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir hayvan seçiniz.")]
+    [Required(ErrorMessage = "Bir hayvan seçiniz.")]
     public int EvcilHayvanId { get; set; }
 
     [Display(Name = "Klinik")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir klinik seçiniz.")]
+    [Required(ErrorMessage = "Bir klinik seçiniz.")]
     public int KlinikId { get; set; }
 }
 
@@ -43,6 +45,7 @@ public class MuayeneKaydiInputModel : KlinikHastaInputModel
 {
     [Display(Name = "Veteriner hekim")]
     [Range(1, int.MaxValue, ErrorMessage = "Bir veteriner seçiniz.")]
+    [Required(ErrorMessage = "Bir veteriner seçiniz.")]
     public int VeterinerId { get; set; }
 
     [Display(Name = "Muayene tarihi"), DataType(DataType.Date)]

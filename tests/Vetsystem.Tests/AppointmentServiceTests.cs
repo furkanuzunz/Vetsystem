@@ -13,6 +13,22 @@ public class AppointmentServiceTests
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task VetCannotCreateEvenAnOtherwiseEligibleOwnBookingThroughTheSharedService()
+    {
+        await using var d = await AppointmentTestData.CreateAsync(Ct);
+        var result = await d.Service(HealthTestData.VetAId, Roller.Veteriner)
+            .OlusturAsync(d.Input(), Ct);
+        Assert.True(result.Bulunamadi);
+        Assert.False(result.Basarili);
+        Assert.Empty(await d.Db.Randevular.AsNoTracking().ToListAsync(Ct));
+        // Aynı girdinin hekim, hizmet veya müsaitlik hatası yüzünden reddedilmediği doğrulanır.
+        var member = await d.Service(HealthTestData.MemberAId, Roller.Uye)
+            .OlusturAsync(d.Input(), Ct);
+        Assert.True(member.Basarili);
+        Assert.Single(await d.Db.Randevular.AsNoTracking().ToListAsync(Ct));
+    }
+
+    [Fact]
     public async Task CreateSnapshotsServerPriceDurationEndCreatorAndPendingStatus()
     {
         await using var d = await AppointmentTestData.CreateAsync(Ct);

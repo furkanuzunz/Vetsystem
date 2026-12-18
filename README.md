@@ -2,69 +2,32 @@
 
 ## Öğrenci bilgileri
 
-- **Öğrenci numarası:**
-- **Ad-soyad:**
-- **Ders grubu:**
+- **Öğrenci numarası:** b231200003
+- **Ad-soyad:** Furkan Uzun
+- **Ders grubu:** A Grubu
+- **GitHub:** [furkanuzunz/Vetsystem](https://github.com/furkanuzunz/Vetsystem)
 
 ## Proje açıklaması
 
 Vetsystem, bir veteriner kliniğinde hayvan sahiplerini, hayvan hastaları, randevuları ve muayene geçmişini takip etmek için geliştirdiğim bir web uygulamasıdır. Klinik, hizmet, veteriner, haftalık çalışma planı ve sağlık kayıtları SQLite üzerinde yönetiliyor. ASP.NET Core Identity ile kayıt, giriş, çıkış, hesap profili ve Admin/Veteriner/Üye yetkilendirmesi bulunuyor. Randevular hizmet süresi, klinik ve hekim saatleri ile mevcut doluluk dikkate alınarak oluşturuluyor; yetkili hekim veya Admin tarafından onaylanıp tamamlanabiliyor. Geçmişten girilmiş muayene notlarının yanında tamamlanan randevuya bağlı muayene notu da tutuluyor. Aynı uygulamadaki REST API, yetki kapsamına göre veteriner, hayvan, sağlık geçmişi, randevu ve raporları JSON olarak sunuyor. Development ortamındaki MCP sunucusu, aynı servislerden veteriner, uygun saat ve kayıtlı aşı takvimini okuyor; yetkili kullanıcı adına gerçek randevu oluşturuyor.
 
-## Geliştirme durumu
+## Kapsam
 
-Tamamlananlar:
+Uygulama tek klinik için hazırlanmıştır. Hizmet, veteriner, uzmanlık, sahip, hayvan, aşı, muayene ve randevu ekranlarında rolün izin verdiği CRUD işlemleri bulunur. Bağlı sağlık geçmişi olan kayıtların silinmesi iş kurallarıyla sınırlandırılır; klinik yönetimi tek klinik bilgileri ve çalışma saatlerini düzenler.
 
-- Kök dizinde ASP.NET Core MVC uygulaması oluşturuldu.
-- Bootstrap 5 ile Türkçe ve farklı ekran boyutlarına uyarlanan ana sayfa hazırlandı.
-- Ana sayfada uygulamanın modülleri tanıtıldı.
-- Controller'dan ViewModel aracılığıyla Razor View'a veri aktarımı uygulandı.
-- `/Klinik/Ornek` sayfasında Mavi, Zeytin ve Pati adlı üç örnek hasta gösteriliyor.
-- EF Core ile hayvan sahibi ve evcil hayvan entity sınıfları ve bire-çok ilişkisi oluşturuldu.
-- `ApplicationDbContext`, alan doğrulamaları ve ilk migration hazırlandı.
-- SQLite veritabanı migration ile oluşturuldu; veritabanı ve ilişki kontrolleri otomatik testlerle doğrulandı.
-- Hayvan sahibi ve evcil hayvan için liste, detay, ekleme, düzenleme ve silme onayı ekranları hazırlandı.
-- Sahip listesi ad, soyad veya telefonla; hayvan listesi ad, tür veya sahip adıyla filtrelenebiliyor.
-- Hayvan formunda kullanıcının erişebildiği sahipler seçiliyor. Hayvanı bulunan sahibin silinmesi engelleniyor; Admin hayvanı başka bir sahibe aktarabiliyor.
-- Formlarda input ViewModel, istemci/sunucu doğrulaması, antiforgery ve başarılı işlemden sonra yönlendirme kullanılıyor.
-- Veri işlemleri, ileride API ve MCP tarafından da kullanılabilecek `IKlinikKayitService` / `KlinikKayitService` katmanına taşındı.
-- Tek kliniğin iletişim bilgileri, randevu kabulü için aktif/pasif durumu ve haftanın yedi günü için çalışma saatleri görüntülenip düzenlenebiliyor.
-- Hizmetler eklenebiliyor, listelenebiliyor, adla aranabiliyor, düzenlenebiliyor ve onayla silinebiliyor. Aktif/pasif durumu form üzerinden değiştiriliyor.
-- Klinik ve hizmet kuralları ortak `IKlinikYonetimService` / `KlinikYonetimService` katmanında uygulanıyor.
-- Veteriner hekimler eklenebiliyor, listelenebiliyor, düzenlenebiliyor ve güvenli silme onayıyla yönetilebiliyor. Aktif/pasif durumu formdan değiştiriliyor; ad, soyad veya uzmanlıkla arama yapılabiliyor.
-- Uzmanlık tanımları ayrı tabloda tutuluyor. Bir hekime birden fazla uzmanlık ve kliniğine ait birden fazla hizmet atanabiliyor; atamalar kaldırılabiliyor.
-- Hekimler için aynı gün içinde birden fazla haftalık saat aralığı tanımlanabiliyor. Çakışma, kapalı gün ve klinik saatlerinin dışına çıkma engelleniyor.
-- Klinik saatleri, kayıtlı hekim planlarıyla çelişecek şekilde daraltılamıyor veya kapatılamıyor.
-- Hekim, atama ve müsaitlik kuralları `IVeterinerYonetimService` / `VeterinerYonetimService` içinde uygulanıyor. Hizmet sunan aktif hekim ve haftalık plan sorguları, randevu servisindeki gerçek boş saat hesabından ayrı tutuluyor.
-- Identity kullanıcı/rol tabloları ve isteğe bağlı hesap-profil bağlantıları mevcut kayıtların sayısal kimlikleri korunarak eklendi.
-- Yeni kayıt yalnız Üye rolü atıyor. Kullanıcı, rol veya hesap bağlantısını forma ek alan göndererek seçemiyor; yeni sahip profili sunucunun belirlediği kullanıcıya bağlanıyor.
-- Giriş, POST ile çıkış, hesap profili ve erişim engellendi ekranları hazırlandı. Menü ve işlem bağlantıları kullanıcının rolüne göre gösteriliyor.
-- Controller yetkilerinin yanında ortak servis arayüzleri de rol ve kayıt sahipliği denetimi yapıyor. Üye kendi sahip/hayvan kayıtlarını ve kendi hayvanının sağlık geçmişini kullanıyor; Veteriner kendi hekim/plan kayıtlarına ve yetkili olduğu klinik hasta dosyalarına erişiyor.
-- Admin için kullanıcı listesi, rol değiştirme ve mevcut sahip/hekim kaydını hesaba bağlama ekranları eklendi. Başka hesaba bağlı profil doğrudan alınamıyor; kendi Admin yetkisini ve son Admin yetkisini kaldırma engelleniyor.
-- Hayvanın hangi klinikte hasta dosyası bulunduğunu belirleyen bağlantılar Admin tarafından kuruluyor. Eski veya yeni hayvanlar otomatik olarak bir kliniğe bağlanmıyor.
-- Aşı adı, uygulama tarihi, isteğe bağlı sonraki doz ve açıklama kaydediliyor. Hayvan filtresi, tarih sıralaması ve önümüzdeki 30 gün içinde girilmiş sonraki doz tarihlerini gösteren filtre mevcut.
-- Geçmiş muayene tarihi, hekim, başvuru nedeni, gözlem, tanı ve öneri notları ayrı kayıtta tutuluyor. Muayene listesi hayvana ve hekime göre filtrelenebiliyor.
-- Aşı ve muayene için detay, ekleme, düzenleme ve Admin silme onayı ekranları bulunuyor. Hayvan detayında aynı hayvanın iki geçmişi kronolojik gösteriliyor.
-- Sağlık servisleri rolü, hayvan sahipliğini, hekim-klinik bağını ve kaydı oluşturan kişiyi sunucuda denetliyor. Üye klinik notları değiştiremiyor; Veteriner başka hekim adına yetkisiz muayene yazamıyor.
-- Randevu oluşturma formu hayvan, hizmet, hekim, tarih ve uygun saat sırasıyla kullanılıyor. Tarih, hekim ve duruma göre liste filtreleri mevcut.
-- `IRandevuService` / `RandevuService`, hizmetin tamamının tek hekim çalışma aralığına ve klinik saatlerine sığmasını kontrol ediyor. Gösterilen saatler kayıt anında yeniden doğrulanıyor.
-- Yeni randevu onay bekliyor durumunda açılıyor; onay, red, iptal ve tamamlama ayrı onay formlarıyla yapılıyor. İptal/red işlemleri kaydı koruyor; kalıcı silme ayrı bir Admin işlemidir.
-- Gelecekteki, onay bekleyen ve muayeneye bağlı olmayan randevu yetki kapsamında düzenlenebiliyor. Rezervasyon değişirse güncel hizmet ücreti/süresi uygulanıyor; yalnız açıklama değişirse önceki değerler korunuyor. Eski form ve çakışan eşzamanlı işlemler reddediliyor.
-- Admin yalnız iptal edilmiş/reddedilmiş ve muayeneye bağlı olmayan randevuyu onay formuyla kalıcı silebiliyor; hasta dosyası ve sağlık geçmişi korunuyor. Oluşturma sayfası uygun saatleri mevcut REST API'den `fetch` ile okuyor; JavaScript kapalıyken Razor GET akışı devam ediyor.
-- Randevunun hizmet süresi ve ücreti oluşturulduğu andaki değerleriyle saklanıyor; sonraki hizmet değişiklikleri eski randevuyu yeniden fiyatlandırmıyor.
-- Bekleyen veya onaylı randevuyla çelişen klinik/hekim/hizmet pasifleştirme, saat daraltma ve hizmet atamasını kaldırma işlemleri engelleniyor.
-- Tamamlanan randevuya tek muayene kaydı bağlanabiliyor. Hayvan, klinik, hekim ve muayene tarihi formdan seçilmeden randevudan alınıyor.
-- `/api/v1` altında DTO, filtreleme, sayfalama, randevu işlemleri ve Admin raporları bulunuyor. API ve MVC aynı randevu kurallarını, erişim yardımcılarını ve SQLite veritabanını kullanıyor.
-- Yerel Development ortamındaki `/mcp`, resmî C# SDK ile üç okuma aracı ve gerçek randevu oluşturan bir yazma aracı sunuyor. Araçlar mevcut Identity kullanıcısının rol ve kayıt kapsamını koruyarak uygulama servislerini doğrudan kullanıyor.
-- Quiet Motion arayüzü; rolüne uygun üst menü, ortak renk/yazı/boşluk değerleri, okunabilir tablolar ve tutarlı formlar kullanıyor. Başlıklar, durum etiketleri, görünür odak ve azaltılmış hareket desteği ortaklaştırıldı.
-- Formlarda zorunlu alan işareti ve alan-hata ilişkileri Razor yardımcılarıyla üretiliyor. Randevu adımları ile seçilen hizmetin süre/ücreti açıkça gösteriliyor; mevcut API, JavaScript kapalı Razor ve antiforgery akışları korunuyor.
+| Alan | Uygulanan işlev |
+| --- | --- |
+| Klinik ve hizmetler | İletişim, haftalık çalışma saatleri, aktiflik, hizmet süresi ve ücret |
+| Veterinerler | Uzmanlıklar, hizmet atamaları ve haftalık müsaitlik aralıkları |
+| Üyeler ve hayvanlar | Kayıt/giriş, kişisel sahip profili, birden fazla hayvan; tür, ırk, doğum tarihi ve kilo |
+| Sağlık geçmişi | Klinik hasta dosyası, aşı/sonraki doz, geçmiş muayene ve tamamlanan randevuya bağlı hekim notu |
+| Randevular | Üye/Admin talebi; ilgili Veteriner/Admin onay veya ret; çakışma, süre/ücret kaydı, düzenleme/iptal ve izinli silme |
+| REST API | DTO, LINQ filtreleri, sayfalama, uygun saat hesabı ve Admin raporları |
+| MCP | Aynı servisleri kullanan üç okuma ve bir randevu oluşturma aracı |
 
-`/Klinik/Ornek` sayfasındaki kayıtlar hâlâ her istekte yeniden hazırlanır ve veritabanından okunmaz. Yönetim, sağlık geçmişi ve randevu ekranlarındaki gerçek kayıtlar veritabanından okunur. Denemelerde yalnızca kurgusal kayıtlar kullanılır; örnek hasta, hekim, uzmanlık, sağlık geçmişi veya randevu otomatik eklenmez.
+Ekranlar Razor ve Bootstrap ile Quiet Motion tasarımında hazırlanmıştır. Aşağıdaki görüntüler kullanıcı tarafından gerçek Chrome ve Terminal oturumlarından alınmıştır; uygulama verileri kurgusaldır. Ekran görüntüsü bulunması bütün mobil/klavye akışlarının test edildiği anlamına gelmez.
 
-Yönetim ekranları `Production` dahil kimlik ve yetki kontrolüyle çalışır. Ana sayfa, örnek hasta sayfası, kayıt/giriş ve statik dosyalar herkese açıktır; diğer işlemler giriş gerektirir. Yetkisiz rol, erişim engellendi ekranına yönlendirilir. Kullanıcının rolü o bölüme girebildiği halde istenen kayıt kendisine ait değilse HTTP 404 döner. Menüde bir bağlantının gizlenmesi tek güvenlik kontrolü değildir.
-
-Planlananlar:
-
-- Gerçek tarayıcı/mobil kontroller, ekran görüntüleri ve son teslim kontrolleri.
+![Admin ana sayfası ve Quiet Motion tasarımı](docs/screenshots/03-admin-ana-sayfa.png)
 
 ## Teknolojiler
 
@@ -74,9 +37,45 @@ Veritabanı paketleri `Microsoft.EntityFrameworkCore.Sqlite`, `Microsoft.EntityF
 
 Identity paketlerinin 10.0.16 yaması, [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) ve [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) duyurularındaki hizmet engelleme açıklarını giderir. NuGet paketlerini güncellemek makinede kurulu ASP.NET Core Runtime'ı güncellemez; uygulamayı çalıştıran ortamda da 10.0.16 veya daha yeni bir .NET 10 güvenlik yaması kullanılmalıdır.
 
+## Mimari ve ortak iş kuralları
+
+MVC Controller HTTP isteğini karşılar; Razor View HTML ekranını, ViewModel ise ekrana veya forma ait veriyi temsil eder. Controller, formdan entity'nin bütün alanlarını almak yerine izin verilen alanları servis katmanına iletir. Dependency Injection, servislerin ihtiyaçlarını constructor üzerinden sağlar. `ApplicationDbContext`, EF Core ile bu nesnelerin SQLite karşılıklarını okur ve yazar.
+
+```mermaid
+flowchart LR
+    MVC["MVC Controller + Razor + ViewModel"] --> SERVICES["Yetkili uygulama servisleri"]
+    API["REST API Controller + DTO"] --> SERVICES
+    MCP["MCP araçları + Bearer kimliği"] --> SERVICES
+    SERVICES --> RULES["Sahiplik, klinik kapsamı, validation ve randevu kuralları"]
+    RULES --> EF["ApplicationDbContext / EF Core"]
+    EF --> DB["SQLite: FK, CHECK ve tetikleyiciler"]
+```
+
+`IRandevuService` üzerinden uygunluk, çakışma ve durum geçişleri aynı yerde uygulanır. API ve MCP ikinci bir randevu algoritması kullanmaz. Okuma uçları `IApiOkumaService` üzerinden LINQ ve DTO'ları kullanır. MVC'nin ViewModel'i ile API'nin DTO'su farklı sunumlardır; ikisi de erişim kapsamındaki veriyi taşır. MCP araçları veritabanına bağımsız yazmaz. Identity kullanıcısı ve rolü formdaki ID'lerden alınmaz; her giriş noktasında gerçek oturum veya doğrulanmış erişim kimliği kullanılır.
+
+Kaynaklar: [Program.cs](Program.cs), [Controllers](Controllers), [Services](Services), [Mcp](Mcp), [ApplicationDbContext](Data/ApplicationDbContext.cs).
+
 ## Kurulum ve çalıştırma
 
-[Resmî .NET 10 indirme sayfasındaki](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) SDK 10.0.405, .NET ve ASP.NET Core Runtime 10.0.16'yı birlikte içerir ve bu güvenlik güncellemesi için önerilir. SDK'nın `global.json` içindeki arama yollarından seçilebildiği, uygulamanın da güncel runtime ile çalıştığı doğrulanmalıdır. `Vetsystem.csproj` dosyasının bulunduğu kök klasörde:
+Kaynak kodu ayrı bir klasöre almak için:
+
+```sh
+git clone https://github.com/furkanuzunz/Vetsystem.git
+cd Vetsystem
+dotnet --info
+```
+
+Proje .NET 10 SDK gerektirir; [resmî indirme sayfası](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) kullanılabilir. Bu projede doğrulanan SDK 10.0.405, .NET ve ASP.NET Core Runtime sürümü 10.0.16'dır. SDK'nın `global.json` içindeki arama yollarından seçilebildiği, uygulamanın da güncel runtime ile çalıştığı doğrulanmalıdır. `Vetsystem.csproj` dosyasının bulunduğu kök klasörde:
+
+Son macOS arm64 kontrolünde SDK **10.0.405**, kullanıcı kurulumundaki .NET/ASP.NET Core **10.0.16** kullanıldı. Terminaldeki varsayılan `dotnet` başka bir kurulumun host'unu gösterebilir; SDK seçilmesi, aynı host'ta gerekli runtime'ın bulunduğunu tek başına kanıtlamaz. .NET 10 kullanıcı kurulumunuz `$HOME/.dotnet` içindeyse yalnız mevcut terminal oturumu için doğru kurulumu öne alabilirsiniz:
+
+```sh
+export PATH="$HOME/.dotnet:$PATH"
+dotnet --version
+dotnet --list-runtimes
+```
+
+`global.json` içindeki `latestPatch` davranışı değiştirilmedi; hedef `net10.0` olarak kalır. Arama yollarından en az biri makinenizdeki gerçek .NET 10 kurulumuyla eşleşmelidir. Son kurulum kontrolü açıkça `$HOME/.dotnet/dotnet` host'u ile yapıldı.
 
 ```sh
 dotnet tool restore
@@ -124,14 +123,14 @@ Sağlık geçmişine başlamak için Admin önce klinik, hayvan sahibi, hayvan v
 
 `/KlinikHastalar/Details/{id}` adresindeki numara hayvana aittir. Bu sağlık dosyasında Admin tüm geçmişi, Üye yalnız kendi hayvanının geçmişini, Veteriner ise yalnız yetkili olduğu kliniğin geçmişini görür. Genel hayvan/sahip CRUD ekranları önceki Admin/Üye sınırını korur; Veteriner sağlık kayıtlarına klinik hasta dosyası üzerinden ulaşır.
 
-Randevu için klinik aktif, hizmet aktif ve seçilen hekime atanmış, hekim de aktif olmalıdır. Hayvanın ilgili klinikte Admin tarafından açılmış hasta dosyası bulunmalıdır. Üye yalnız kendi hayvanını, Veteriner yalnız kendi aktif hekim kimliğini kullanır. Oluşturma formunda hayvan → hizmet → veteriner → tarih seçildikten sonra uygun saatler yenilenir; boş saat yoksa Türkçe açıklama gösterilir. Kaydetme sırasında seçilen saatin hâlâ uygun olması gerekir.
+Randevu için klinik aktif, hizmet aktif ve seçilen hekime atanmış, hekim de aktif olmalıdır. Hayvanın ilgili klinikte Admin tarafından açılmış hasta dosyası bulunmalıdır. Yeni talebi Üye veya Admin oluşturabilir. Üye yalnız kendi hayvanını seçer; Veteriner yeni talep oluşturamaz, kendisine atanmış talepleri görür ve onaylar/reddeder. Bu sınır Controller ile ortak serviste uygulanır; REST API ve MCP üzerinden de aşılamaz. Oluşturma formunda hayvan → hizmet → veteriner → tarih seçildikten sonra uygun saatler yenilenir; boş saat yoksa Türkçe açıklama gösterilir. Kaydetme sırasında seçilen saatin hâlâ uygun olması gerekir.
 
 Randevu ekranlarında kullanılan adresler:
 
 | Adres | Açıklama |
 | --- | --- |
 | `/Randevular` | Yetki kapsamındaki randevular; tarih, veteriner ve durum filtreleri |
-| `/Randevular/Create` | Hayvan, hizmet, hekim, tarih ve uygun saatle yeni talep |
+| `/Randevular/Create` | Üye veya Admin: hayvan, hizmet, hekim, tarih ve uygun saatle yeni talep; Veteriner GET/POST erişimi reddedilir |
 | `/Randevular/Details/{id}` | Randevunun saatleri, fiyatı, durumu ve izin verilen işlemler |
 | `/Randevular/Edit/{id}` | Admin, kayıt sahibi Üye veya atanmış Veteriner: gelecekteki onay bekleyen randevuyu düzenleme |
 | `/Randevular/Delete/{id}` | Admin: iptal edilmiş/reddedilmiş, muayenesiz randevuyu kalıcı silme onayı |
@@ -198,18 +197,36 @@ Demo hesabı yalnız Development ve loopback bağlantısı üzerinden `localhost
 
 Etkin yerel demo Admin için `DemoAdmin:StudentNumber` değerinin sonuna `@sakarya.edu.tr` eklenerek de giriş yapılabilir. Bu takma ad mevcut kullanıcı kimliğini/e-postasını değiştirmez; yalnız Development, loopback, etkin demo ayarı, demo işareti ve Admin rolü birlikte sağlanırsa çalışır. Parola yine mevcut Identity doğrulamasından geçer; örnek kısa parola veya öğrenci kimliği kaynak kodda tutulmaz.
 
+### Kurgusal demo verisini hazırlama
+
+Yeni kurulumda demo için ayrı bir SQLite dosyası seçin. Aynı bağlantıyı hem migration komutuna hem uygulama sürecine verin; yalnız port değiştirmek veritabanını ayırmaz. Örnekteki `vetsystem-demo.db` asıl `vetsystem.db` dosyasından ayrıdır:
+
+```sh
+ConnectionStrings__DefaultConnection='Data Source=vetsystem-demo.db;Foreign Keys=True' dotnet ef database update --project Vetsystem.csproj
+ASPNETCORE_ENVIRONMENT=Development ConnectionStrings__DefaultConnection='Data Source=vetsystem-demo.db;Foreign Keys=True' dotnet run --project Vetsystem.csproj --no-launch-profile --urls http://localhost:5086
+```
+
+Kendi kurgusal Development Admin hesabınızı yukarıdaki güvenli User Secrets yöntemiyle hazırlayın; kişisel hesabın parolasını demo verisine taşımayın. İşaretli Development demo hesapları Production'da kullanılamaz; kurgusal verilerle hazırlanan deneme veritabanını Production'a taşımayın. Sonra gerçek uygulama formları üzerinden şu sırayla kayıt girilebilir:
+
+1. Admin ile klinik bilgilerini ve haftalık çalışma saatlerini kaydedin.
+2. Hizmetleri ve uzmanlıkları oluşturun; hekimleri kliniğe bağlayıp hizmet/uzmanlık atamalarını ve çalışma saatleri içindeki müsaitliklerini girin.
+3. Kayıt ekranından iki kurgusal Üye oluşturun. Ayrı bir kurgusal hesabı Admin kullanıcı yönetiminde Veteriner rolüne ve ilgili hekim profiline bağlayın. Parolaları paylaşılacak dosyalara yazmayın.
+4. Üyelerin kendi sahip profilleri üzerinden hayvanları ekleyin. Admin ile hayvan-klinik hasta dosyası bağlarını kurun.
+5. Admin veya yetkili Veteriner ile geçmiş tarihli kurgusal aşı/muayene kayıtları girin. Üye ile gelecekteki uygun saatlerden randevu oluşturup hekim onay/red ve iptal durumlarını deneyin.
+
+Sunum ekranlarında mevcut izole demo kullanılmıştır: 1 klinik, 7 hizmet, 5 uzmanlık, 3 hekim, 7 hayvan, 7 aşı, 7 muayene ve 11 randevu. Üye Deniz Örnek’in Misket, Tarçın ve Limon; Üye Ece Kurgusal’ın Pamuk ve Karamel adlı hayvanları bulunur. Toplam sahip/hesap sayıları sonraki yerel kayıtlarla değişebilir; yeni kurulumda bu veriler kendiliğinden eklenmez. Demo veritabanı, hesap parolaları ve erişim tokenları depoya eklenmez.
+
 ### Migration işlemleri
 
 Migration kaynakları sırasıyla `InitialCreate`, `AddClinicAndServices`, `AddVeterinarianManagement`, `AddIdentityAndAccountLinks`, `AddHealthRecordsAndClinicPatients`, `AddAppointmentSchedulingAndExamLinks` ve `EnablePendingAppointmentEditing` adlarını kullanır. Depoyu indirdikten sonra mevcut migration'ları yeniden oluşturmak gerekmez; `database update` komutu yeterlidir. Model geliştirilirken yeni migration oluşturma ve durum kontrolü komutları şöyledir:
 
 ```sh
-dotnet ef migrations add AddAppointmentSchedulingAndExamLinks --project Vetsystem.csproj --output-dir Data/Migrations
 dotnet ef migrations list --project Vetsystem.csproj
 dotnet ef database update --project Vetsystem.csproj
 dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj
 ```
 
-`migrations add`, model değişikliğini C# kaynak dosyalarına dönüştürür. `database update`, bu dosyalardaki uygulanmamış değişiklikleri veritabanına işler. Uygulama başlangıcında otomatik migration çalıştırılmaz. Komutlar proje kökünden çalıştırılır; bağlantı `appsettings.json` içindeki `DefaultConnection` ayarından okunur. `vetsystem.db` yerel olarak oluşur, depoya eklenmez. Migration kaynakları ise paylaşılır.
+`migrations add`, yalnız gerçek bir model değişikliği geliştirildiğinde yeni C# kaynakları üretir; mevcut kurulumu çalıştırmak için yeni migration gerekmez. `database update`, mevcut dosyalardaki uygulanmamış değişiklikleri veritabanına işler. Uygulama başlangıcında otomatik migration çalıştırılmaz. Komutlar proje kökünden çalıştırılır; bağlantı `appsettings.json` içindeki `DefaultConnection` ayarından ve varsa ortam değişkeni geçersiz kılmasından okunur. `vetsystem.db` yerel olarak oluşur, depoya eklenmez. Migration kaynakları ise paylaşılır.
 
 Hayvan sahibi/hayvan CRUD geliştirmesinde şema değişmemişti. Klinik ve hizmet yönetimi için `AddClinicAndServices`, hekim yönetimi için `20261204101029_AddVeterinarianManagement` eklendi. Hekim migration'ı beş hekim yönetimi tablosunu, ilişki kısıtlarını ve mevcut hizmet tablosuna bileşik ilişki anahtarını oluşturur.
 
@@ -255,37 +272,237 @@ Klinik entity sınıfları `Models/Entities`, `ApplicationUser` sınıfı `Model
 | AspNetUserClaims / AspNetRoleClaims | Kullanıcıya veya role ait claim kayıtları |
 | AspNetUserLogins / AspNetUserTokens | Identity giriş sağlayıcısı ve token tabloları; dış sağlayıcı girişi henüz eklenmedi |
 
+Tek klinikli uygulama kullanılır. Klinik için ilk kayıt, görüntüleme, düzenleme ve çalışma saatleri yönetimi vardır; ikinci klinik ve fiziksel klinik silme eklenmez. Rol ve hayvan/randevu sahipliği denetimleri bu seçimden bağımsız korunur.
+
+### ER diyagramı — klinik kayıtları
+
+Aşağıdaki diyagram gerçek tablo ve foreign key ilişkilerini gösterir. `||` tam bir, `o|` sıfır veya bir, `o{` sıfır veya daha fazla kayıttır. `PK` birincil anahtar, `FK` foreign key, `UK` benzersiz alandır. Çoktan çoğa atamalar ara tablolar üzerinden yapılır. Diyagramda alanların ilişkiyi açıklayan bir bölümü gösterilmiştir.
+
 ```mermaid
 erDiagram
-    AspNetUsers o|--o| HayvanSahipleri : "istege bagli hesap bagi"
-    AspNetUsers o|--o| Veterinerler : "istege bagli hesap bagi"
-    AspNetUsers ||--o{ AspNetUserRoles : "rol uyeligi"
-    AspNetRoles ||--o{ AspNetUserRoles : "atanir"
-    HayvanSahipleri ||--o{ EvcilHayvanlar : "sahiptir"
-    Klinikler ||--o{ KlinikCalismaSaatleri : "calisma plani"
-    Klinikler ||--o{ Hizmetler : "sunar"
-    Klinikler ||--o{ Veterinerler : "calistirir"
-    Veterinerler ||--o{ VeterinerUzmanliklari : "uzmanlasir"
-    Uzmanliklar ||--o{ VeterinerUzmanliklari : "atanir"
-    Veterinerler ||--o{ VeterinerHizmetleri : "sunar"
-    Hizmetler ||--o{ VeterinerHizmetleri : "atanir"
-    Veterinerler ||--o{ VeterinerMusaitlikleri : "haftalik plani"
-    EvcilHayvanlar ||--o{ KlinikHastaKayitlari : "hasta dosyasi"
-    Klinikler ||--o{ KlinikHastaKayitlari : "kayitli hasta"
-    EvcilHayvanlar ||--o{ AsiKayitlari : "asi gecmisi"
-    EvcilHayvanlar ||--o{ MuayeneKayitlari : "muayene gecmisi"
-    KlinikHastaKayitlari ||--o{ AsiKayitlari : "klinik kapsaminda"
-    KlinikHastaKayitlari ||--o{ MuayeneKayitlari : "klinik kapsaminda"
-    Veterinerler ||--o{ MuayeneKayitlari : "muayene eden hekim"
-    AspNetUsers ||--o{ KlinikHastaKayitlari : "bagi olusturan"
-    AspNetUsers ||--o{ AsiKayitlari : "kaydi olusturan"
-    AspNetUsers ||--o{ MuayeneKayitlari : "kaydi olusturan"
-    KlinikHastaKayitlari ||--o{ Randevular : "klinik hastasi"
-    Veterinerler ||--o{ Randevular : "atanan hekim"
-    Hizmetler ||--o{ Randevular : "secilen hizmet"
-    AspNetUsers ||--o{ Randevular : "talebi olusturan"
-    Randevular o|--o| MuayeneKayitlari : "tamamlanan randevu notu"
+    AsiKayitlari {
+        int Id PK
+        int EvcilHayvanId FK
+        int KlinikId FK
+        string AsiAdi
+        string UygulamaTarihi
+        string SonrakiDozTarihi
+        string OlusturanKullaniciId FK
+    }
+    EvcilHayvanlar {
+        int Id PK
+        string Ad
+        string Tur
+        string Irk
+        string DogumTarihi
+        double Kilo
+        int HayvanSahibiId FK
+    }
+    HayvanSahipleri {
+        int Id PK
+        string Ad
+        string ApplicationUserId FK, UK
+        string Soyad
+    }
+    Hizmetler {
+        int Id PK
+        string Ad
+        int KlinikId FK
+        int SureDakika
+        int UcretKurus
+    }
+    KlinikCalismaSaatleri {
+        int Id PK
+        int KlinikId FK
+        int Gun
+        string AcilisSaati
+        string KapanisSaati
+        int Kapali
+    }
+    KlinikHastaKayitlari {
+        int EvcilHayvanId PK, FK
+        int KlinikId PK, FK
+        string OlusturanKullaniciId FK
+    }
+    Klinikler {
+        int Id PK
+        string Ad
+        int Aktif
+    }
+    MuayeneKayitlari {
+        int Id PK
+        int EvcilHayvanId FK
+        int Kaynak
+        int KlinikId FK
+        string MuayeneTarihi FK
+        string OlusturanKullaniciId FK
+        int RandevuId FK, UK
+        int VeterinerId FK
+    }
+    Randevular {
+        int Id PK
+        int KlinikId FK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        string RandevuTarihi
+        string BaslangicSaati
+        string BitisSaati
+        int HizmetSuresiDakika
+        int HizmetUcreti
+        int Durum
+        string OlusturanKullaniciId FK
+        string OnayRedKullaniciId FK
+        string SonIslemKullaniciId FK
+    }
+    Uzmanliklar {
+        int Id PK
+        string Ad
+    }
+    VeterinerHizmetleri {
+        int VeterinerId PK, FK
+        int HizmetId PK, FK
+        int KlinikId FK
+    }
+    VeterinerMusaitlikleri {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        string BaslangicSaati
+        string BitisSaati
+    }
+    VeterinerUzmanliklari {
+        int VeterinerId PK, FK
+        int UzmanlikId PK, FK
+    }
+    Veterinerler {
+        int Id PK
+        string Ad
+        int Aktif
+        string ApplicationUserId FK, UK
+        int KlinikId FK
+        string Soyad
+    }
+    KlinikHastaKayitlari ||--o{ AsiKayitlari : "EvcilHayvanId + KlinikId"
+    EvcilHayvanlar ||--o{ AsiKayitlari : "EvcilHayvanId"
+    HayvanSahipleri ||--o{ EvcilHayvanlar : "HayvanSahibiId"
+    Klinikler ||--o{ Hizmetler : "KlinikId"
+    Klinikler ||--o{ KlinikCalismaSaatleri : "KlinikId"
+    Klinikler ||--o{ KlinikHastaKayitlari : "KlinikId"
+    EvcilHayvanlar ||--o{ KlinikHastaKayitlari : "EvcilHayvanId"
+    Veterinerler ||--o{ MuayeneKayitlari : "VeterinerId + KlinikId"
+    Randevular o|--o| MuayeneKayitlari : "RandevuId + EvcilHayvanId + KlinikId + VeterinerId + MuayeneTarihi"
+    KlinikHastaKayitlari ||--o{ MuayeneKayitlari : "EvcilHayvanId + KlinikId"
+    EvcilHayvanlar ||--o{ MuayeneKayitlari : "EvcilHayvanId"
+    Veterinerler ||--o{ Randevular : "VeterinerId + KlinikId"
+    KlinikHastaKayitlari ||--o{ Randevular : "EvcilHayvanId + KlinikId"
+    Hizmetler ||--o{ Randevular : "HizmetId + KlinikId"
+    Veterinerler ||--o{ VeterinerHizmetleri : "VeterinerId + KlinikId"
+    Hizmetler ||--o{ VeterinerHizmetleri : "HizmetId + KlinikId"
+    Veterinerler ||--o{ VeterinerMusaitlikleri : "VeterinerId"
+    Veterinerler ||--o{ VeterinerUzmanliklari : "VeterinerId"
+    Uzmanliklar ||--o{ VeterinerUzmanliklari : "UzmanlikId"
+    Klinikler ||--o{ Veterinerler : "KlinikId"
 ```
+
+### ER diyagramı — Identity ve hesap bağlantıları
+
+```mermaid
+erDiagram
+    AspNetUsers {
+        string Id PK
+        int GelistirmeDemoHesabi
+        string Email
+    }
+    AspNetRoles {
+        string Id PK
+        string Name
+    }
+    AspNetUserRoles {
+        string UserId PK, FK
+        string RoleId PK, FK
+    }
+    AspNetUserClaims {
+        int Id PK
+        string UserId FK
+        string ClaimType
+    }
+    AspNetUserLogins {
+        string LoginProvider PK
+        string ProviderKey PK
+        string UserId FK
+    }
+    AspNetUserTokens {
+        string UserId PK, FK
+        string LoginProvider PK
+        string Name PK
+    }
+    AspNetRoleClaims {
+        int Id PK
+        string RoleId FK
+        string ClaimType
+    }
+    HayvanSahipleri {
+        int Id PK
+        string Ad
+        string ApplicationUserId FK, UK
+        string Soyad
+    }
+    Veterinerler {
+        int Id PK
+        string Ad
+        int Aktif
+        string ApplicationUserId FK, UK
+        int KlinikId FK
+        string Soyad
+    }
+    KlinikHastaKayitlari {
+        int EvcilHayvanId PK, FK
+        int KlinikId PK, FK
+        string OlusturanKullaniciId FK
+    }
+    AsiKayitlari {
+        int Id PK
+        string OlusturanKullaniciId FK
+    }
+    MuayeneKayitlari {
+        int Id PK
+        string OlusturanKullaniciId FK
+    }
+    Randevular {
+        int Id PK
+        string OlusturanKullaniciId FK
+        string OnayRedKullaniciId FK
+        string SonIslemKullaniciId FK
+    }
+    __EFMigrationsHistory {
+        string MigrationId PK
+        string ProductVersion
+    }
+    __EFMigrationsLock {
+        int Id PK
+        string Timestamp
+    }
+    AspNetUsers ||--o{ AspNetUserRoles : "UserId"
+    AspNetRoles ||--o{ AspNetUserRoles : "RoleId"
+    AspNetUsers ||--o{ AspNetUserClaims : "UserId"
+    AspNetUsers ||--o{ AspNetUserLogins : "UserId"
+    AspNetUsers ||--o{ AspNetUserTokens : "UserId"
+    AspNetRoles ||--o{ AspNetRoleClaims : "RoleId"
+    AspNetUsers o|--o| HayvanSahipleri : "ApplicationUserId"
+    AspNetUsers o|--o| Veterinerler : "ApplicationUserId"
+    AspNetUsers o|--o{ Randevular : "OnayRedKullaniciId"
+    AspNetUsers o|--o{ Randevular : "SonIslemKullaniciId"
+    AspNetUsers ||--o{ AsiKayitlari : "OlusturanKullaniciId"
+    AspNetUsers ||--o{ KlinikHastaKayitlari : "OlusturanKullaniciId"
+    AspNetUsers ||--o{ MuayeneKayitlari : "OlusturanKullaniciId"
+    AspNetUsers ||--o{ Randevular : "OlusturanKullaniciId"
+```
+
+İki ER diyagramının birleşimi **23 farklı tabloyu ve 34 gerçek FK ilişkisini doğrudan gösterir**. Model **14 klinik alan tablosu + 7 Identity tablosu + 2 EF altyapı tablosundan** oluşur. Toplam **23 tablo**, **7 migration** ve **7 tetikleyici** vardır; SQLite'ın kendi iç tabloları bu sayıya dahil değildir. EF'in iki altyapı tablosunun diğer tablolara foreign key'i yoktur. Sağlık kayıtları hayvan-klinik birleşik anahtarına, randevu ve hizmet atamaları aynı klinikteki hekim/hizmete bağlanır. Randevudan doğan muayene, randevu/hayvan/klinik/hekim/tarih birleşimiyle tutarlı kalır.
+
+[Veritabanı açıklaması ve 34 gerçek FK kısıtı](docs/VERITABANI.md), [tam ER kaynağı](docs/er-model.mmd). Aşağıdaki Mermaid blokları veritabanının klinik alanını ve Identity ilişkilerini doğrudan gösterir.
+
 
 Bir sahibin sıfır veya daha fazla evcil hayvanı olabilir. Her evcil hayvanın bir sahibi olmalıdır. `EvcilHayvanlar.HayvanSahibiId`, `HayvanSahipleri.Id` alanına bağlanır ve indekslidir. `Restrict` nedeniyle hayvanı bulunan bir sahip doğrudan silinemez; hayvan kayıtları kendiliğinden silinmez.
 
@@ -303,6 +520,12 @@ Hizmet süresi 1–1440 dakika, ücret 0–1.000.000 TL aralığındadır. Ücre
 
 Her hizmet bir kliniğe bağlıdır. Klinik ilişkileri `Restrict` kullanır; bağlı hizmetler ve çalışma saatleri kendiliğinden silinmez. Klinik silme ekranı yoktur. Pasif hizmetler yönetim listesinde kalır, yeni randevuda seçilemez. Bekleyen veya onaylı randevusu bulunan klinik, hizmet veya hekim pasifleştirilemez. Bu randevuları dışarıda bırakacak saat değişikliği veya gerekli hizmet atamasını kaldırma işlemi de reddedilir; önce ilgili randevular yönetilmelidir.
 
+Tek kliniğin çalışma saatleri ve hizmetlerin süre/ücret bilgileri:
+
+![Tek klinik bilgileri ve haftalık çalışma saatleri](docs/screenshots/05-admin-klinik-bilgileri.png)
+
+![Admin hizmet yönetimi: süre, ücret ve CRUD işlemleri](docs/screenshots/06-admin-hizmetler.png)
+
 ### Aşı kayıtları, muayene geçmişi ve klinik hasta dosyası
 
 Bir hayvanın birden fazla aşı ve muayene kaydı olabilir. `EvcilHayvanId` gerçek hayvana bağlanır. Sağlık kaydındaki `(EvcilHayvanId, KlinikId)` çifti ayrıca `KlinikHastaKayitlari` birleşik anahtarına Foreign Key ile bağlanır. Böylece hayvanın dosyası bulunmayan bir klinik adına kayıt yazılamaz. Muayenedeki `(VeterinerId, KlinikId)` çifti de hekimin aynı kliniğe ait birleşik anahtarına bağlanır; başka kliniğin hekimiyle muayene kaydı veritabanı düzeyinde reddedilir. Aynı hayvan-klinik bağlantısı iki kez oluşturulamaz. Bağlantıyı yalnız Admin ekleyebilir veya boşsa ayırabilir; sağlık ya da randevu geçmişi bulunan bağ ayrılamaz. `Restrict`, bağlı kayıtların kendiliğinden silinmesini engeller.
@@ -317,6 +540,18 @@ Kaydı oluşturan kullanıcı kimliği ve UTC oluşturulma zamanı servis taraf�
 
 `IAsiKaydiService`, `IMuayeneKaydiService`, `IKlinikHastaService` ve `IRandevuService`, aynı yetki ve doğrulama kurallarını gelecekte farklı giriş noktalarında kullanmak için tanımlandı. SQL sorguları kullanıcının yetkisine göre daraltılır; yazma izni kontrolü ve değişiklik aynı SQLite transaction'ında yürütülür. Liste/detay için güvenli DTO'lar döner; Identity parola veya token alanları ekranlara taşınmaz.
 
+Üye kendi hayvanının türünü, ırkını, doğum tarihini, kilosunu ve aşı geçmişini görebilir:
+
+![Üye Misket detayları ve tarihli aşı kayıtları](docs/screenshots/15-uye-misket-detay-ve-asi.png)
+
+Misket’in kayıtlı aşıları, sonraki doz tarihleri ve geçmiş muayenesi:
+
+![Üye ekranında Misket aşı ve muayene geçmişi](docs/screenshots/16-uye-misket-asi-ve-muayene.png)
+
+Tarçın’ın 16 Aralık 2026 tarihli tamamlanan randevusuna bağlı gerçek kurgusal muayene notu:
+
+![Veteriner ekranında tamamlanan randevuya bağlı hekim notu](docs/screenshots/22-veteriner-muayene-detayi.png)
+
 ### Randevu, uygun saat ve durumlar
 
 `Randevu`, bir hayvanın belirli klinikte, hizmet ve veterinere bağlı zaman rezervasyonudur. Tarih `DateOnly`, başlangıç ve bitiş `TimeOnly` ile tutulur. Bu değerler Europe/Istanbul yerel saatidir; oluşturulma, onay/red ve son işlem zamanları UTC `DateTimeOffset` değerleridir. Bugün ve şu an hesabı ortak `IKlinikTakvimi` üzerinden yapılır; sunucunun bulunduğu saat dilimi esas alınmaz. Başlangıç tam dakika olmalı ve şu andan ileride olmalıdır. Gece yarısını aşan randevu desteklenmez.
@@ -327,9 +562,11 @@ Uygun saat hesabı önce aktif klinik, aktif hizmet, aktif hekim, hizmet atamas�
 
 Çakışma için `[başlangıç, bitiş)` aralığı kullanılır: `yeniBaslangic < mevcutBitis && mevcutBaslangic < yeniBitis`. Önceki randevunun bittiği dakikada başlayan yeni randevu, diğer kurallar uygunsa kabul edilir. `OnayBekliyor`, `Onaylandi` ve `Tamamlandi` doluluk olarak hesaba katılır. `Reddedildi` ile `IptalEdildi` saati serbest bırakır; geçmiş satırı silinmez.
 
+Başlangıç anına ulaşmış, hâlâ `OnayBekliyor` olan taleplerin durumu otomatik değiştirilmez. Detayda Admin/ilgili Veteriner için neden artık onaylanamadığı, Üye için yeni talep oluşturabileceği açıklanır; yetkili reddetme işlemi açık kalır. Listede ayrı “Zamanı geçti” bilgisi gösterilir. Bu bilgi yeni bir veritabanı durumu değildir; mevcut `IKlinikTakvimi` ve `Europe/Istanbul` hesabından üretilir.
+
 | Başlangıç durumu | İşlem / sonuç | Yetki ve zaman koşulu |
 | --- | --- | --- |
-| Yeni talep | `OnayBekliyor` | Yetkili hayvan, hizmet ve hekim; gelecekte uygun saat |
+| Yeni talep | `OnayBekliyor` | Üye veya Admin; yetkili hayvan, hizmet ve hekim; gelecekte uygun saat |
 | `OnayBekliyor` | `Onaylandi` | Admin veya atanmış aktif Veteriner; başlangıçtan önce tüm uygunluk kuralları tekrar doğrulanır |
 | `OnayBekliyor` | `Reddedildi` | Admin veya atanmış aktif Veteriner |
 | `OnayBekliyor` / `Onaylandi` | `IptalEdildi` | Admin, atanmış aktif Veteriner veya hayvanın Üye sahibi; başlangıçtan önce |
@@ -339,6 +576,14 @@ Uygun saat hesabı önce aktif klinik, aktif hizmet, aktif hekim, hizmet atamas�
 Üye onay, red veya tamamlama yapamaz. Onay sırasında mevcut randevu kendi kendisiyle çakışma sayılmaz ve kayıtlı hizmet süresi kullanılır; güncel hizmet fiyatı eski fiyata yazılmaz. Onay/red yapan kullanıcı ve UTC zamanı saklanır. Daha sonraki iptal/tamamlamada bu alanlar korunur; son işlem için ayrı kullanıcı, zaman ve isteğe bağlı not alanları güncellenir.
 
 Boş saat listesini görmek rezervasyon oluşturmaz. Kaydetme veya durum değiştirme işleminde SQLite yazma transaction'ı kimlik ve uygunluk sorgularından önce açılır. Böylece aynı veritabanına yazan istekler sırayla kontrol edilir; uygunluk denetimi ve kayıt aynı işlemde yapılır. Durum alanı ayrıca EF Core concurrency token olarak kullanılır; izlenen eski bir entity varsa durum işlemi içinde yeniden yüklenir. Kilit, ilişki ve eşzamanlı değişiklik hataları teknik ayrıntılar yerine Türkçe işlem sonucu döndürür.
+
+Üyenin yeni talep formu aşağıdadır. Bu görüntüde seçim yapılmadığı için uygun saat sonucu gösterilmez; gerçek saat yanıtı MCP kanıtında ayrıca görülebilir.
+
+![Üye yeni randevu formu](docs/screenshots/18-uye-yeni-randevu.png)
+
+İlgili Veteriner, gelecekteki bekleyen talebin kayıtlı ücret/süresini ve onay/ret işlemlerini görebilir. Görüntüdeki düğmeler işlem sonucunun kanıtı değildir; durum geçişleri HTTP testlerinde doğrulanır.
+
+![Veterinerin kendi bekleyen randevusunda onay ve ret işlemleri](docs/screenshots/20-veteriner-randevu-onay.png)
 
 ### Veterinerler, uzmanlıklar ve hizmet atamaları
 
@@ -354,6 +599,12 @@ Uzmanlık/hizmet ataması, müsaitlik, muayene veya randevu kaydı bulunan hekim
 
 Hekim listesi ad, soyad veya atanmış uzmanlık adına göre LINQ ile filtrelenir. Bu arama SQLite'ın `Contains` davranışını kullanır ve büyük/küçük harfe duyarlıdır. Örneğin `Ayşe` ve `ayşe` aynı sonucu vermeyebilir. Uzmanlık adının tekrarını denetleyen Türkçe normalleştirme, liste aramasına uygulanmaz.
 
+Admin, hekimlerin uzmanlıklarını ve haftalık planlarına erişimi yönetir:
+
+![Veterinerler ve atanmış uzmanlıkları](docs/screenshots/07-admin-veterinerler.png)
+
+![Admin uzmanlık tanımları ve yönetim işlemleri](docs/screenshots/08-admin-uzmanliklar.png)
+
 ### Haftalık hekim planı
 
 `VeterinerMusaitlikleri`, bir hekimin haftanın belirli günündeki başlangıç ve bitiş saatini tutar. Gün `DayOfWeek`, saatler C# tarafında `TimeOnly`, SQLite'ta `TEXT` olarak saklanır. Aynı gün 09:00–12:00 ve 13:00–17:00 gibi birden fazla aralık eklenebilir; bunlar yalnız modelin nasıl kullanıldığını gösteren örneklerdir.
@@ -368,6 +619,19 @@ Klinik saatleri değiştirilirken tüm hekim planları kontrol edilir. Yeni saat
 
 ## CRUD istek akışı
 
+CRUD; ekleme, okuma, düzenleme ve silme işlemleridir. Silme ekranı önce onay ister; gerçek değişiklik antiforgery korumalı POST ile yapılır. İş kuralı nedeniyle silinemeyen bağlı kayıt hata mesajıyla korunur.
+
+| Kayıt | MVC kaynağı | Ekle / oku / düzenle / sil | Yetki ve temel sınır |
+| --- | --- | --- | --- |
+| Hizmet | [HizmetlerController](Controllers/HizmetlerController.cs) | Tam CRUD | Yazma Admin; hekim klinik kapsamından okur. Atama/geçmiş bulunan hizmet silinmez. |
+| Veteriner | [VeterinerlerController](Controllers/VeterinerlerController.cs) | Tam CRUD | Admin yönetir; hekim kendi profilini sınırlı düzenler. İlişkili hekim silinmez. |
+| Evcil hayvan | [EvcilHayvanlarController](Controllers/EvcilHayvanlarController.cs) | Tam CRUD | Admin veya kendi hayvanında Üye; sağlık/randevu ilişkileri korunur. |
+| Aşı | [AsiKayitlariController](Controllers/AsiKayitlariController.cs) | Tam CRUD | Admin/yetkili hekim ekler ve izin sınırında düzenler; silme Admin. Üye yalnız kendi hayvanını okur. |
+| Randevu | [RandevularController](Controllers/RandevularController.cs) | Tam CRUD | Gelecekteki bekleyen talep düzenlenir; fiziksel silme yalnız Admin ve iptal/red+muayenesiz kayıt. |
+| Hayvan sahibi | [HayvanSahipleriController](Controllers/HayvanSahipleriController.cs) | Tam CRUD | Admin veya kendi profilinde Üye; hayvanı bulunan sahip silinmez. |
+| Muayene | [MuayeneKayitlariController](Controllers/MuayeneKayitlariController.cs) | Tam CRUD | Admin/yetkili hekim oluşturur; hekim yalnız izinli kaydını düzenler. Silme Admin. |
+| Klinik | [KlinikYonetimiController](Controllers/KlinikYonetimiController.cs) | Tek klinik için ilk kayıt, okuma ve düzenleme | Admin çalışma saatleriyle birlikte yönetir; fiziksel klinik silme ekranı yoktur. |
+
 Önce Identity cookie'si doğrulanır, ardından Controller'ın rol veya policy koşulu değerlendirilir. Controller form verisini entity yerine input ViewModel olarak alır ve `ModelState` sonucunu kontrol eder. Yetkili servis rolü ve kaydın kime bağlı olduğunu denetler; iş servisi girdileri doğrulayıp izin verilen alanları entity'ye aktarır. `ApplicationDbContext.SaveChangesAsync` değişikliği SQLite'a yazar. Başarılı POST, detay veya liste sayfasına yönlendirilir; doğrulama hatasında form ve Türkçe hata mesajları tekrar gösterilir. Bulunamayan veya kullanıcının erişemediği kayıtlar HTTP 404 döndürür.
 
 Liste sorguları LINQ ile hazırlanıp EF Core tarafından SQL'e çevrilir. Okuma sorgularında `AsNoTracking`, ilişkili kayıtları getirmek için `Include` kullanılır. Veritabanı çağrıları `async/await` ile beklenir. Formlarda istemci doğrulaması için proje içindeki jQuery Validation dosyaları da kullanılır; sunucu doğrulaması her durumda uygulanır.
@@ -381,7 +645,7 @@ Yeni kayıt işlemi kullanıcıyı, sabit Üye rolünü ve yeni sahip profilini 
 | Rol | İzin verilen işlemler |
 | --- | --- |
 | Admin | Tüm sahip/hayvan, klinik/hizmet, hekim/uzmanlık, atama ve müsaitlik işlemleri; kullanıcı rolleri/profil bağları, klinik-hasta bağları ve aşı/muayene yönetimi; tüm randevuları yönetme |
-| Veteriner | Kendi hekim profili/planı; kendi kliniği/hizmetlerini ve sağlık geçmişini okuma; kendi oluşturduğu sağlık kaydını izin sınırında ekleme/düzenleme; yalnız kendi aktif hekim kimliğine atanmış randevuları oluşturma, görme ve izinli durum işlemleri; sağlık kaydı silemez |
+| Veteriner | Kendi hekim profili/planı; kendi kliniği/hizmetlerini ve sağlık geçmişini okuma; kendi oluşturduğu sağlık kaydını izin sınırında ekleme/düzenleme; yalnız kendi aktif hekim kimliğine atanmış randevuları görme, onaylama/reddetme ve diğer izinli durum işlemleri; yeni randevu oluşturamaz; sağlık kaydı silemez |
 | Üye | Kendi sahip profili/hayvan CRUD ve sağlık geçmişini okuma; kendi hayvanı için açık klinik dosyası üzerinden randevu oluşturma, görme ve zaman koşuluyla iptal; klinik notları ve klinik-hasta bağlarını değiştiremez |
 
 Veteriner, kendi kaydının aktiflik durumunu, kliniğini, hesap bağını veya uzmanlık/hizmet atamalarını değiştiremez. Genel sahip/hayvan CRUD yetkisi Veteriner rolüne açılmaz. Sağlık dosyasında yalnız açık Admin klinik-hasta bağı ve hesabına bağlı aktif hekim kliniği üzerinden erişir. Aynı klinikteki başka kullanıcının oluşturduğu sağlık kaydını okuyabilir; düzenleme yalnız kendi oluşturduğu kayıtta ve muayene için kendi hekim kimliğinde mümkündür. Üye başka bir sahip numarasını forma göndererek hayvan oluşturamaz veya hayvanını başka bir hesaba aktaramaz. Admin bağlantı değişiklikleri ile sahiplik denetimli yazımlar transaction içinde yapılır.
@@ -394,9 +658,15 @@ Genel parola kuralı en az 10 karakter, en az dört farklı karakter, büyük ha
 
 Giriş cookie'si HttpOnly ve SameSite=Lax kullanır; Production'da Secure zorunludur. Oturum süresi 30 dakikadır ve etkin kullanımda yenilenir. Rol veya profil bağı değiştiğinde güvenlik damgası yenilenir; her istekteki doğrulama eski cookie'yi reddeder. Çıkış yalnız antiforgery korumalı POST isteğidir. Giriş sonrasında dönüş adresi yalnız uygulama içindeki yerel bir adres olabilir.
 
-## Ekran görüntüleri
+## Gerçek ekran görüntüleri
 
-Ana sayfa, örnek hasta sayfası ve kayıt yönetimi ekranları bulunuyor. Veteriner, uzmanlık, atama ve haftalık plan ekranlarının yanında kayıt/giriş/profil, erişim engellendi, Admin kullanıcı yönetimi, klinik hasta dosyası, aşı/muayene geçmişi ve randevu ekranları mevcut. Henüz ekran görüntüsü eklenmedi. Masaüstü/mobil görsel ve klavye etkileşim kontrolleri tamamlandığında gerçek görüntüler bu bölüme eklenecek.
+Bu raporda **12 gerçek görüntü**, ilgili işlevlerin açıklamaları altında gösterilir. Kaynaklar 18 Aralık 2026 tarihinde kullanıcı tarafından sağlanan Chrome ekranları ve resmî MCP Inspector CLI Terminal görüntüsüdür. Uygulama ekranları izole `http://localhost:5086` ortamına aittir; görüntüler üzerinde içerik değişikliği yapılmamıştır.
+
+Üye, tek satırlık yönetim listesi yerine kendi sahip profilini ve birden fazla hayvanını görür:
+
+![Üye Deniz Örnek’in sahip profili ve üç hayvanı](docs/screenshots/13-uye-sahip-profilim.png)
+
+[Kontrol edilen diğer gerçek görüntüler ve kapsamları](docs/EKRAN_GORUNTULERI.md) arasında Admin yönetim menüsü, randevu listeleri, geçmiş talep uyarısı ve Veteriner muayene listesi bulunur. Parola alanı dolu giriş görüntüsü ile kişisel veri içerebilen kullanıcı listesi yayın kapsamına alınmamıştır.
 
 ## REST API
 
@@ -417,7 +687,7 @@ Tablodaki bütün adresler oturum gerektirir. Admin kayıtların tamamını; Üy
 | GET | `/api/v1/hayvanlar/{id}/muayeneler` | Klinik/sahiplik kapsamındaki muayene geçmişi |
 | GET | `/api/v1/randevular` | Randevu filtreleme ve sayfalama |
 | GET | `/api/v1/randevular/{id}` | Randevu DTO'su |
-| POST | `/api/v1/randevular` | Yeni randevu; 201 ve Location |
+| POST | `/api/v1/randevular` | Üye veya Admin: yeni randevu; 201 ve Location. Veteriner oluşturamaz |
 | GET | `/api/v1/randevular/uygun-saatler` | Yetkili hayvan/hizmet/hekim için gerçek boş saatler |
 | POST | `/api/v1/randevular/{id}/onayla` | Admin veya atanmış Veteriner |
 | POST | `/api/v1/randevular/{id}/reddet` | Admin veya atanmış Veteriner |
@@ -455,6 +725,32 @@ const yanit = await fetch("/api/v1/randevular", {
 });
 console.log(yanit.status, yanit.headers.get("Location"), await yanit.json());
 ```
+
+### Gerçek API isteği ve yanıtı
+
+18 Aralık 2026’da, izole 5086 ortamında Misket’in sahibi olan Üye hesabıyla aşağıdaki salt okunur istek gönderildi. Identity cookie değeri kayda alınmadı.
+
+```http
+GET /api/v1/hayvanlar/1 HTTP/1.1
+Host: localhost:5086
+Accept: application/json
+```
+
+Gerçek yanıt **HTTP 200**, `Content-Type: application/json; charset=utf-8`:
+
+```json
+{
+  "id": 1,
+  "ad": "Misket",
+  "tur": "Kedi",
+  "irk": "Tekir",
+  "dogumTarihi": "2023-12-17",
+  "kilo": 4.2
+}
+```
+
+[Gerçek istek/yanıt kaydı](docs/kanitlar/api-gercek-istek-yanit.json). Aynı numaralı kayıt başka bir Üye oturumundan erişilebilir değildir; IDOR regresyonları farklı sahip kayıtlarını denetler. Aşağıdaki POST/listeler ise biçimi açıklayan temsili örneklerdir.
+
 
 ### JSON, filtreler ve sayfalama
 
@@ -536,7 +832,7 @@ dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifie
 
 ## MCP
 
-MCP, bir istemcinin sunucudaki araçları isim, açıklama ve girdi şemasıyla keşfedip çağırmasını sağlayan protokoldür. REST API, kaynakları HTTP rotalarıyla sunar; MCP, istemciye keşfedilebilir araçlar sunar. Ücretli bir model aboneliği gerekmez. İki giriş de aynı uygulama servislerini ve kullanıcı erişim kurallarını kullanır.
+MCP, bir istemcinin sunucudaki araçları isim, açıklama ve girdi şemasıyla keşfedip çağırmasını sağlayan protokoldür. REST API, kaynakları HTTP rotalarıyla sunar; MCP, istemciye keşfedilebilir araçlar sunar. MCP çağrılarını Inspector ile sınamak ücretli model aboneliği gerektirmez. İki giriş de aynı uygulama servislerini ve kullanıcı erişim kurallarını kullanır.
 
 Resmî [C# MCP SDK](https://github.com/modelcontextprotocol/csharp-sdk) paketinin `ModelContextProtocol.AspNetCore` **2.4.1** sürümü, mevcut .NET 10 uygulamasında **Streamable HTTP** taşımasını kullanır. Endpoint `/mcp`; durum tutmayan çalışma biçiminde her isteğin kullanıcısı yeniden doğrulanır. Protokol sürümünü SDK yönetir; elle JSON-RPC veya sürüm taklidi yapılmaz.
 
@@ -580,7 +876,7 @@ Bu Development erişimi OAuth sunucusu değildir. MVC cookie'si tek başına `/m
 | `veterinerleri_listele` | İsteğe bağlı `uzmanlikId`, `hizmetId`, `aktif`, `arama`, `page=1`, `pageSize=20` | Kullanıcının görebildiği veteriner DTO'ları, sayfa ve toplam kayıt; sayfa en fazla 100 kayıt, arama en fazla 160 karakter |
 | `uygun_saatleri_getir` | `veterinerId`, `hizmetId`, `tarih` (`yyyy-MM-dd`), `evcilHayvanId` | Yetkili kayıt için Türkiye gününde çalışma aralıkları ve uygun başlangıç saatleri; REST ile aynı DTO ve `IRandevuService` hesabı |
 | `asi_takvimi_getir` | `evcilHayvanId` **veya** `hayvanAdi`; isteğe bağlı `page=1`, `pageSize=20` | Yetkili hayvanın adı, sayfalı kayıtlı aşıları ve bugün/sonrasındaki en yakın kayıtlı sonraki doz; aynı ad varsa güvenli aday listesi |
-| `randevu_olustur` | `evcilHayvanId`, `hizmetId`, `veterinerId`, `randevuTarihi` (`yyyy-MM-dd`), `baslangicSaati` (`HH:mm`), isteğe bağlı `aciklama` (2000 karakter) | Gerçek SQLite kaydı ve `RandevuDto`; başlangıç durumu `OnayBekliyor`. **Veri yazar**, otomatik tekrar için uygun değildir |
+| `randevu_olustur` | `evcilHayvanId`, `hizmetId`, `veterinerId`, `randevuTarihi` (`yyyy-MM-dd`), `baslangicSaati` (`HH:mm`), isteğe bağlı `aciklama` (2000 karakter) | Üye veya Admin için gerçek SQLite kaydı ve `RandevuDto`; Veteriner oluşturamaz. Başlangıç durumu `OnayBekliyor`. **Veri yazar**, otomatik tekrar için uygun değildir |
 
 Araçlar entity, parola, kullanıcı kimliği veya gereksiz iletişim alanları döndürmez. Üye başka sahibin hayvanını, Veteriner başka hekim veya yetkisiz klinik bağlamını seçerek veri okuyamaz. Yetkisiz ve olmayan nesneler aynı kontrollü 404 araç hatasını verir. Doğrulama hatası 400, doğrudan yetki hatası 403 olarak `isError=true` ve `hata: { kod, mesaj, alanlar }` içinde döner. HTTP kimlik hataları 401/403'tür; MVC giriş sayfasına yönlendirilmez. Başarılı sonuçlar `structuredContent` ve aynı verinin JSON metnini içerir.
 
@@ -609,44 +905,78 @@ Başarılı liste `kayitlar/page/pageSize/toplamKayit`, müsaitlik `tarih/calism
 {"hata":{"kod":409,"mesaj":"Seçilen saat aralığı artık uygun değil."}}
 ```
 
-### MCP Inspector ve gerçek istemci doğrulaması
+### MCP Inspector ve gerçek istemci kanıtı
 
-Resmî [MCP Inspector](https://github.com/modelcontextprotocol/inspector) arayüzünde sunucu ekleyin; taşıma **Streamable HTTP**, adres `http://localhost:5080/mcp`, kişisel başlık `Authorization: Bearer <accessToken>` olsun. Sürümün Server Settings/Headers alanından başlığı girip bağlantı ve araç listesini açın. Token süresi dolunca yenisini alın; tokenı ekran görüntülerine veya paylaşılacak yapılandırmaya koymayın. Tarayıcıdan farklı origin ile doğrudan bağlantı, bu sunucunun CORS/Origin kuralları nedeniyle reddedilir. Inspector'ın native/proxy taşıması Origin göndermemeli veya uygulamanın aynı origin'ini kullanmalıdır; bağlantı için sunucu korumalarını kaldırmayın.
+İzole Development sunucusu `http://localhost:5086/mcp` üzerinde resmî **MCP Inspector CLI 2.19.0** kullanılmıştır. Aşağıdaki gerçek Terminal görüntüsü **dört araç keşfini ve üç salt okunur araç çağrısını** gösterir: hekim listesi, Misket’in iki aşı kaydı ve 19 Aralık 2026 için uygun saatler. Bu görüntü Inspector Web UI veya Gemini model yanıtı değildir.
 
-Bu geliştirme oturumunda kullanılabilir bağlı tarayıcı bulunmadığı için **Inspector arayüz bağlantısı ve ekran görüntüsü doğrulanmadı**. Gerçek protokol kanıtı, resmî C# SDK'nın `HttpClientTransport` istemcisiyle dört aracın keşfedildiği ve çağrıldığı entegrasyon testleridir; sahte görsel üretilmedi. Son teslimde güvenli gerçek istemci ekran görüntüsü ayrıca alınmalıdır. Son arayüz doğrulaması (17 Aralık 2026): önceki 861 test korunarak **895/895 .NET testi** ve **21/21 JavaScript testi** başarılı; 34 yeni Razor/menü/form/erişilebilirlik HTTP vakası ve 10 yeni menü/hizmet özeti JS vakası bulunuyor. Build 0 hata/0 uyarı, iki doğrudan/transitif NuGet denetimi temiz. Backend/API/MCP ve yedi migration korunuyor. HTTP ve DOM taklidi testleri gerçek tarayıcı değildir; dört ekran genişliğinde görsel, native validation ve ekran okuyucu kontrolleri bekliyor.
+![Gerçek MCP Inspector CLI: dört araç keşfi ve üç canlı okuma çağrısı](docs/screenshots/23-mcp-inspector-canli-cagrilar.png)
 
-Testleri çalıştırmak için:
+Yazma aracının önceki gerçek çağrıları, resmî C# MCP SDK 2.4.1 ve Inspector CLI ile ayrı demo veritabanında doğrulanmıştır. Inspector’ın `randevu_olustur` çağrısı #8 numaralı `OnayBekliyor` kaydı oluşturmuştur. [Gerçek argümanlar, yanıtlar ve bağımsız SQLite teyidi](docs/kanitlar/mcp-gercek-cagrilar.json) ile [canlı Terminal metni](docs/kanitlar/mcp-inspector-terminal.txt) korunur. Bu JSON/metin kayıtları ekran görüntüsü olarak sunulmaz; yukarıdaki görüntüde yazma çağrısı yapılmamıştır.
+
+Stateless sunucu için Inspector istemcisinde **`suppressNotificationStream: true`** kullanılır. Bu ayar, sunucunun sunmadığı bağımsız bildirim GET’ini kapatır; araç POST’ları, Bearer/Host/Origin/IP ve kullanıcı yetkileri aynı kalır. [Token içermeyen istemci yapılandırması](docs/kanitlar/inspector-stateless.config.json) mevcuttur; gerçek Bearer yalnız istemci belleğinde tutulur. MCP saat şeması da ofsetsiz yerel `TimeOnly` değerleriyle uyumludur; saatlere sahte UTC ofseti eklenmez.
+
+MCP regresyonlarını ayrı çalıştırma komutu:
 
 ```sh
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifiedName~Mcp'
 ```
 
-## Kontroller
+### Gemini ile MCP Kullanımı
 
-- `tests/Vetsystem.Tests` içindeki önceki sahip/hayvan/klinik/hizmet ve hekim yönetimi senaryoları korunur. Veritabanı testleri bağımsız gerçek SQLite bağlantıları kullanır; mevcut yerel verileri değiştirmez.
-- İş kuralı testleri hekim CRUD, uzmanlık/hizmet atamaları, çapraz klinik atamasının reddi, güvenli silme, pasiflik, günlük plan, saat çakışması ve eşzamanlı plan yazımlarını kapsar.
-- Identity testleri kayıt, parola kuralları, sabit Üye rolü, eski e-postayla profil sahiplenmenin engellenmesi, giriş/kilitlenme, cookie, çıkış, antiforgery ve dönüş adreslerini denetler.
-- Yetki testleri Controller rol/policy koşullarının yanında servislerin sahiplik sınırlarını kontrol eder. Başka kullanıcıya ait kimlik numarası göndererek okuma, güncelleme, silme veya hayvan ekleme girişimleri ayrıca ele alınır.
-- Migration testleri Identity ve hesap bağlantısı şemasını, isteğe bağlı benzersiz bağlantıları ve eski kayıtları koruyan yükseltmeyi denetler.
-- Sağlık modülü test kapsamı aşı/muayene CRUD, tarih ve sonraki doz kuralları, klinik-hasta/hekim ilişkileri, kayıt kaynağı, sahte form kimliği ve rol/nesne sınırlarını içerir. Gerçek SQLite ilişkileri ve MVC HTTP akışı kullanılır; güncel sonuçlar son doğrulamada kaydedilir.
-- Son doğrulama (12 Aralık 2026): uygulama ve test restore başarılı; açık proje yoluyla uygulama build'i 0 hata/0 uyarı. Toplam 516/516 otomatik vaka geçti, başarısız veya atlanan yok. Önceki 371 vaka korundu; 145 yeni randevu vakasının 59'u servis, 22'si SQLite kısıtları, 3'ü ayrı disk bağlantılarıyla eşzamanlılık, 1'i veri koruyan migration ve 60'ı gerçek Identity/cookie/antiforgery MVC HTTP kontrolüdür. HTTP kapsamı Development/Production rol matrisi, URL/form ID değişiklikleri ve tamamlanan randevudan muayene notu oluşturmayı içerir. Önceki Production demo cookie engeli de başarılıdır.
-- Son API doğrulaması (15 Aralık 2026): iki restore başarılı, build 0 hata/0 uyarı; önceki 516 vaka ve 158 yeni vaka birlikte **674/674** geçti, 0 başarısız/0 atlanan. Yeni kapsam 147 gerçek Identity/cookie/antiforgery API HTTP vakası ve 11 sorgu/SQL servis vakasıdır. 200/201/400/401/403/404/409; DTO ve gizli alanlar, IDOR, kapsamdan sonra sayım, sıralama/sayfalama, tüm durum POST'larında CSRF, paralel rezervasyon, snapshot, exact para toplamı, N+1, Production/Development OpenAPI ve güvenli 500 yanıtı doğrulandı. İki projenin doğrudan/transitif NuGet denetimi temiz. SDK 10.0.405 ve runtime 10.0.16 kurulu; model farkı yok, yeni migration oluşturulmadı.
-- Son MCP 11A doğrulaması (16 Aralık 2026): iki restore ve build başarılı, 0 hata/0 uyarı. Önceki 674 test korunarak **769/769** vaka geçti; 0 başarısız/0 atlanan. Yeni 95 vaka: 33 resmî SDK protokol/araç, 24 Identity/erişim güvenliği ve 38 Host/Origin/IP/Production sınırı. Gerçek SDK keşfi ve iki araç çağrısı, REST DTO eşitliği, rol/IDOR, cookie+CSRF ile erişim üretimi, yalnız Bearer kabulü, süre sonu/stamp/rol/kilit/silinmiş kullanıcı, Admin cookie'sinin Üye erişimini genişletememesi ve Production HTTP/HTTPS kapısı doğrulandı. Testler `WebApplicationFactory` üzerinden resmî SDK'nın HTTP taşımasını kullanır; Inspector arayüzü veya public dağıtım testi değildir. İki NuGet denetimi temiz; SQLite integrity `ok`, FK ihlali 0, altı migration ve yedi trigger korunmuş, model değişikliği yok.
-- Son MCP 11B doğrulaması (16 Aralık 2026): **800/800** test başarılı, 0 başarısız/0 atlanan. Önceki 769 vaka korunup dört araç sözleşmesine uyarlandı; 31 yeni gerçek SDK/izole SQLite vakası eklendi. Toplam MCP kapsamı 126 vakadır. Üye/Veteriner/Admin ile dört aracın keşfi ve çağrısı; ID/ad ile aşı okuma, aynı isim ayrıştırma, diğer sahip/klinik kayıtlarının gizlenmesi, görünür sayfadan bağımsız en yakın kayıtlı doz, gerçek randevu yazma, OnayBekliyor ve kullanıcı/fiyat/süre/bitiş snapshot, sahte argümanlar, güvenli hata, aynı isteğin tekrarı ve iki SDK istemcisinin aynı slota yarışı doğrulandı. İki restore ve build başarılı, son derlemede hata/uyarı yok; doğrudan/transitif iki NuGet denetimi temiz. Asıl SQLite ve mevcut altı migration/yedi trigger değişmedi; integrity ok/FK ihlali 0, model farkı yok. Inspector arayüzü ve çağrı ekran görüntüsü bağlı tarayıcı bulunmadığından doğrulanmadı; bu teslim işi bekliyor.
-- Önceki sağlık sürümünde `20261209100311_AddHealthRecordsAndClinicPatients` uygulanmış ve beş migration doğrulanmıştı. Eski 17 tablonun içerikleri ve hesap bağları korunmuş; yeni üç sağlık tablosu boştu. Dolu 17 eski tabloyla yükseltme testi bütün eski kolonları, ID'leri, parola hash'lerini ve ilişkileri korudu. Randevu migration'ının güncel veri koruma ve bütünlük sonucu ayrıca doğrulanır.
-- `20261211204120_AddAppointmentSchedulingAndExamLinks` yedek sonrası yerel veritabanına uygulandı. Altı migration ve yedi trigger mevcut; bekleyen model farkı yok. Eski 20 tablonun bütün eski kolon/satır/ilişkileri korundu; randevu tablosu boş, deneme kaydı eklenmedi. SQLite integrity kontrolü `ok`, Foreign Key hatası yok. Ayrıca 20 tablonun da dolu olduğu bağımsız yükseltme testi geçti. Muayene tablosu, veriler açık kolon eşlemesiyle kopyalanarak aynı transaction içinde yenilenir; trigger'lar yenilemeden sonra kurulur ve FK kontrolleri kapatılmaz.
-- Otomatik HTTP testleri gerçek tarayıcıda görsel, native validation, klavye veya ekran okuyucu kontrolünün yerine geçmez. Public sunucuya dağıtım yapılmadı.
+Yerel resmî **Gemini CLI 0.74.0** ile izole sunucuya MCP bağlantısı ve dört araç keşfi doğrulanmıştır. İstemci çekirdeğinden hekim listesi, kayıtlı aşı takvimi ve uygun saatler gerçekten okunmuştur. **Gemini modelinden başarılı doğal dil yanıtı henüz doğrulanmamıştır.** Model erişimi/kota/hizmet hatası denemeleri, çalışan AI cevabı veya ekran kanıtı olarak sunulmaz.
 
-- Son CRUD/validation/frontend API doğrulaması (16 Aralık 2026): önceki 800 vaka adı korunarak **861/861** .NET testi geçti; 61 yeni vaka (29 servis/SQLite/migration/yarış, 26 MVC/API HTTP, 6 demo giriş sınırı), 0 başarısız/0 atlanan. Gerçek JavaScript dosyası ayrıca Node DOM taklidiyle **11/11** davranış testini geçti; bu sayı .NET toplamına dahil değildir ve gerçek tarayıcı testi değildir. İki restore/build ve iki doğrudan/transitif NuGet denetimi başarılı. Yedekli trigger migration'ı uygulandı; eski tablo içerikleri aynı, SQLite integrity ok/FK ihlali 0, 23 tablo/7 migration/7 trigger ve bekleyen model farkı yok. Bağlı tarayıcı olmadığı için görsel/mobil/ekran okuyucu doğrulaması bekliyor.
+Kişisel beş dakikalık Bearer süreç ortamından aktarılır; sunucu ayarında yalnız `Bearer ${VETSYSTEM_MCP_BEARER}` yer tutucusu kullanılır. Gerçek anahtar/token kaynak koduna veya paylaşılacak dosyaya yazılmaz. `trust: false` ve yazma aracı için kullanıcı onayı korunur. MCP Inspector’ın başarılı çağrıları bu model sınırlamasından bağımsızdır; ödev test istemcisi olarak Inspector’ı kabul eder.
+
+## Test ve kalite
+
+Son teslim denetimi mevcut kaynaklar üzerinden 18 Aralık 2026’da yeniden çalıştırılmıştır. Sonuçlar aşağıda tek güncel koşum olarak verilir; testler bağımsız SQLite veritabanları kullanır.
+
+| Kontrol | Sonuç |
+| --- | --- |
+| Ana proje restore ve build | Başarılı; build 0 hata / 0 uyarı |
+| Ana proje .NET testleri | **968/968**; önceki 958 vaka yeni rol kuralına uyarlanarak korunuyor; randevu oluşturma rol sınırı için 10 HTTP/servis/API regresyon vakası eklendi |
+| Ana proje JavaScript testleri | **21/21**; 11 uygun saat API + 10 menü/hizmet özeti davranış testi |
+| NuGet güvenlik denetimi | Uygulama ve test projesinde doğrudan/transitif denetimler temiz; NU1902/NU1903 yok |
+| Asıl SQLite | 23 tablonun verileri ve şeması korunmuş; `integrity_check=ok`, FK ihlali 0 |
+| Temiz SQLite kurulumu | 7 migration uygulandı; 7 tetikleyici ve şema asıl DB ile aynı |
+| EF model farkı | Bekleyen model değişikliği yok |
+| Gerçek Kestrel smoke | Kayıt, Identity oturumu, MVC/API, yetki ve antiforgery başarılı |
+| Development MCP smoke | Bearer ile initialize ve dört araç keşfi başarılı |
+| Production MCP | `/mcp` ve erişim üretme yolu 404; dışarı açılmadı |
+| Gerçek ekran kanıtları | 23 sağlanan PNG açıldı; 21 güvenli dosya yayın kapsamına uygun, 12 tanesi bu raporda gösteriliyor |
+| Responsive/klavye kabulü | Otomatik gerçek tarayıcı, mobil ve erişilebilirlik kabulü tamamlandı sayılmıyor |
+
+Otomatik kapsam; sahip/hayvan, klinik/hizmet, veteriner/uzmanlık/plan CRUD; istemci-sunucu validation sözleşmeleri; Identity kayıt/giriş/kilitlenme/cookie; Admin/Veteriner/Üye sınırları; URL ve form kimliğiyle IDOR girişimleri; antiforgery; sağlık dosyası kapsamı; randevu uygunluk, süre/ücret snapshot, durum geçişleri, Edit/Delete ve eşzamanlı rezervasyonları içerir. Testler bağımsız gerçek SQLite veritabanları kullanır; kişisel uygulama veritabanına test kaydı yazılmaz.
+
+REST API kapsamı DTO gizliliği, rol/kayıt kapsamından sonra filtreleme ve sayfalama, LINQ/SQL raporları ve **200/201/400/401/403/404/409** sonuçlarını kapsar. MCP testleri resmî SDK ile dört aracı, beş dakikalık erişimi, güncel Identity/stamp/rol denetimlerini, Host/Origin/IP kurallarını, veri sahipliğini ve aynı slota iki istemcinin yarışını kontrol eder. Inspector CLI gerçek çağrıları ayrıca tamamlandı; arayüz/görsel kabulü yapıldığı iddia edilmez.
+
+17 Aralık’taki önceki temiz kurulum kontrolü, herkese açık deponun `9152c3a3393594c27ae0357d63b4f57b9d124aa9` (12B) sürümü ayrı klasöre clone edilerek yapıldı. Bu eski kurulum kontrolü, güncel 968 testlik sürümün temiz clone doğrulaması değildir. Asıl veritabanı ve User Secrets kopyalanmadı. Boş SQLite şeması gerçek migration'larla oluştu; yeni kurgusal Üye hesabıyla gerçek HTTP akışı çalıştı. Eski üçüncü ve dördüncü migration'ın `PRAGMA foreign_keys` transaction uyarıları görüldü; işlem tamamlandı, son FK/bütünlük kontrolü temizdi ve eski migration kaynakları değiştirilmedi. Bu, aynı macOS arm64 ortamındaki temiz kurulum kanıtıdır; başka işletim sistemleri veya public dağıtım kabulü değildir.
 
 Testleri çalıştırmak için:
 
 ```sh
+dotnet restore Vetsystem.csproj
 dotnet restore tests/Vetsystem.Tests/Vetsystem.Tests.csproj
+dotnet build Vetsystem.csproj --no-restore
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
 node --test tests/Vetsystem.Tests/Frontend/*.test.cjs
+dotnet list Vetsystem.csproj package --vulnerable --include-transitive
+dotnet list tests/Vetsystem.Tests/Vetsystem.Tests.csproj package --vulnerable --include-transitive
+dotnet ef migrations has-pending-model-changes --project Vetsystem.csproj --no-build
 ```
 
-## Sonraki adım
+Bu makinedeki test host yapılandırma yenileme döngüsünü önlemek için tam test koşumunda yalnız o sürece `DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false` verildi. Aynı sorunla karşılaşılırsa:
 
-Son teslim: mevcut CRUD akışlarının gerçek tarayıcı/mobil/uçtan uca kontrolleri, temiz kurulum, gerçek ekran görüntüleri ve teslim belgeleri. MCP istemcisinden çağrı ekran görüntüsü ayrıca tamamlanmalıdır.
+```sh
+DOTNET_HOSTBUILDER__RELOADCONFIGONCHANGE=false dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --no-restore
+```
+
+Bu geçici test ayarı Production yapılandırmasını, uygulama güvenliğini veya test paralelliğini değiştirmez.
+
+## Sınırlılıklar ve teslim durumu
+
+- Gerçek masaüstü Chrome ve MCP Inspector CLI görüntüleri rapora eklenmiştir. Görüntü incelemesi; 375/400/768/1280/1440 px etkileşim, klavye/odak, ekran okuyucu, %200 zoom ve reduced motion kabulünün yerine geçmez. Bu kontrollerin tamamlandığı iddia edilmez.
+- Yeni randevu görüntüsünde form henüz doldurulmamıştır. Gerçek uygun saatler Inspector görüntüsünde vardır; dolu formda saat seçimini gösteren ek görsel henüz yoktur.
+- Gemini’nin MCP bağlantısı çalışır; modelin Türkçe doğal dil cevabı doğrulanmamıştır. MCP araçlarının gerçek istemci çağrıları ayrıca kanıtlanmıştır.
+- Hayvan fotoğrafı yükleme, e-posta doğrulama/gönderimi, ödeme/tahsilat, tarihe özel hekim izinleri ve gece yarısını aşan vardiyalar uygulanmamıştır. Ücret raporu tahsil edilmiş gelir değildir.
+- API’nin mevcut okuma/rapor/randevu uçları belgelenmiştir; hayvan ve sağlık CRUD ile randevu Edit/Delete işlemleri MVC’dedir. Uygulanmamış PUT/PATCH/DELETE uçları gösterilmez. MCP yalnız yerel Development ortamındadır; public deployment yapılmamıştır.

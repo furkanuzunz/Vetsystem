@@ -24,7 +24,7 @@ public class McpCalendarAndBookingTests : McpHttpTestBase
     [InlineData("member")]
     [InlineData("vet")]
     [InlineData("admin")]
-    public async Task RealSdkDiscoversFourToolsReadsCalendarAndWritesVerifiedSqliteRow(string role)
+    public async Task RealSdkDiscoversFourToolsReadsCalendarAndEnforcesBookingRole(string role)
     {
         var account = role == "admin" ? Data.Health.Admin : role == "vet"
             ? Data.Health.VetAccountA : Data.Health.MemberA;
@@ -42,7 +42,14 @@ public class McpCalendarAndBookingTests : McpHttpTestBase
         Assert.True(JsonElement.DeepEquals(calendar, byName));
         var rest = await GetJsonAsync($"/api/v1/hayvanlar/{Data.Health.PetA}/asilar");
         Assert.True(JsonElement.DeepEquals(rest, calendar.GetProperty("asilar")));
-        var result = Success(await connection.Client.CallToolAsync(Booking, BookingArgs(), cancellationToken: Ct));
+        var bookingResult = await connection.Client.CallToolAsync(Booking, BookingArgs(), cancellationToken: Ct);
+        if (role == "vet")
+        {
+            ToolError(bookingResult, 404);
+            await AssertOriginalAppointmentsAsync();
+            return;
+        }
+        var result = Success(bookingResult);
         Assert.Equal("OnayBekliyor", result.GetProperty("durum").GetString());
         var id = result.GetProperty("id").GetInt32();
         await using var db = Data.Host.Database();

@@ -13,9 +13,21 @@ public class HayvanSahipleriController(IKlinikKayitService kayitlar)
 {
     [HttpGet]
     public async Task<IActionResult> Index(
-        string? arama, CancellationToken cancellationToken) =>
-        View(new HayvanSahibiListeViewModel(arama,
-            await kayitlar.SahipleriListeleAsync(arama, cancellationToken)));
+        string? arama, CancellationToken cancellationToken)
+    {
+        if (User.IsInRole(Roller.Admin))
+            return View(new HayvanSahibiListeViewModel(arama,
+                await kayitlar.SahipleriListeleAsync(arama, cancellationToken)));
+
+        // Üyenin kişisel sayfasını arama parametresi gizleyemez.
+        // Her iki okuma da kullanıcı sahipliğini denetleyen mevcut servisten gelir.
+        var kayitlarim = await kayitlar.SahipleriListeleAsync(null, cancellationToken);
+        var satir = kayitlarim.SingleOrDefault();
+        var profil = satir is null ? null
+            : await kayitlar.SahipGetirAsync(satir.Id, cancellationToken);
+        return View(new HayvanSahibiListeViewModel(null, kayitlarim)
+        { UyeProfili = profil });
+    }
 
     [HttpGet]
     public async Task<IActionResult> Details(

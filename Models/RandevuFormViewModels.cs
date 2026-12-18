@@ -49,7 +49,7 @@ public class RandevuDuzenleViewModel : RandevuDuzenleInputModel
 
 public class RandevuSilViewModel
 {
-    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Kayıt sürümü eksik. Sayfayı yeniden açınız.")]
     public string KayitSurumu { get; set; } = string.Empty;
     [BindNever, ValidateNever]
     public RandevuGorunumu Kayit { get; set; } = null!;
