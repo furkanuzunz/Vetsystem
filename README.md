@@ -937,7 +937,7 @@ Resmî C# MCP SDK **2.4.1** üzerinden gerçek `tools/list` ve `tools/call` ça�
 
 Dördüncü araç `randevu_olustur` keşfedilir; veri yazdığı için sunum istemcisinde çağrılmaz. Sonuçlar veritabanındaki güncel kayıtlara ve giriş yapılan kullanıcının yetkilerine bağlıdır; sabit yanıt kullanılmaz. Mevcut Identity, antiforgery ve kişisel Bearer doğrulaması korunur; parola/token ekrana veya dosyaya yazılmaz.
 
-Bu istemci **Gemini ile doğal dil sohbeti değildir**; üç hazır soruyu gerçek MCP araçlarıyla sorgulayan bir terminal uygulamasıdır. Aşağıdaki gerçek Terminal görüntüsü dört araç keşfini ve üç okuma sonucunu gösterir. Yukarıdaki Inspector görüntüsü de ayrı istemcinin kanıtı olarak korunur.
+Bu istemci üç hazır soruyu gerçek MCP araçlarıyla sorgulayan bir terminal uygulamasıdır. **Sonuçlar gerçek MCP çağrılarından gelir; LLM (büyük dil modeli) tarafından üretilmiş yanıtlar değildir.** Aşağıdaki gerçek Terminal görüntüsü dört araç keşfini ve üç okuma sonucunu gösterir. Yukarıdaki Inspector görüntüsü de ayrı istemcinin teknik kanıtı olarak korunur.
 
 ![MCP canlı sunum istemcisi: dört araç keşfi ve üç gerçek okuma sonucu](docs/screenshots/24-mcp-canli-sunum.png)
 
