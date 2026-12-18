@@ -905,13 +905,9 @@ Başarılı liste `kayitlar/page/pageSize/toplamKayit`, müsaitlik `tarih/calism
 {"hata":{"kod":409,"mesaj":"Seçilen saat aralığı artık uygun değil."}}
 ```
 
-### MCP Inspector ve gerçek istemci kanıtı
+### Önceki gerçek yazma testi kanıtları
 
-İzole Development sunucusu `http://localhost:5086/mcp` üzerinde resmî **MCP Inspector CLI 2.19.0** kullanılmıştır. Aşağıdaki gerçek Terminal görüntüsü **dört araç keşfini ve üç salt okunur araç çağrısını** gösterir: hekim listesi, Misket’in iki aşı kaydı ve 19 Aralık 2026 için uygun saatler. Bu görüntü Inspector Web UI veya Gemini model yanıtı değildir.
-
-![Gerçek MCP Inspector CLI: dört araç keşfi ve üç canlı okuma çağrısı](docs/screenshots/23-mcp-inspector-canli-cagrilar.png)
-
-Yazma aracının önceki gerçek çağrıları, resmî C# MCP SDK 2.4.1 ve Inspector CLI ile ayrı demo veritabanında doğrulanmıştır. Inspector’ın `randevu_olustur` çağrısı #8 numaralı `OnayBekliyor` kaydı oluşturmuştur. [Gerçek argümanlar, yanıtlar ve bağımsız SQLite teyidi](docs/kanitlar/mcp-gercek-cagrilar.json) ile [canlı Terminal metni](docs/kanitlar/mcp-inspector-terminal.txt) korunur. Bu JSON/metin kayıtları ekran görüntüsü olarak sunulmaz; yukarıdaki görüntüde yazma çağrısı yapılmamıştır.
+Yazma aracının önceki gerçek çağrıları, resmî C# MCP SDK 2.4.1 ve Inspector CLI ile ayrı demo veritabanında doğrulanmıştır. Inspector’ın `randevu_olustur` çağrısı #8 numaralı `OnayBekliyor` kaydı oluşturmuştur. [Gerçek argümanlar, yanıtlar ve bağımsız SQLite teyidi](docs/kanitlar/mcp-gercek-cagrilar.json) ile [canlı Terminal metni](docs/kanitlar/mcp-inspector-terminal.txt) korunur. Bu önceki yazma testi, aşağıdaki salt okunur canlı sunumdan ayrıdır.
 
 Stateless sunucu için Inspector istemcisinde **`suppressNotificationStream: true`** kullanılır. Bu ayar, sunucunun sunmadığı bağımsız bildirim GET’ini kapatır; araç POST’ları, Bearer/Host/Origin/IP ve kullanıcı yetkileri aynı kalır. [Token içermeyen istemci yapılandırması](docs/kanitlar/inspector-stateless.config.json) mevcuttur; gerçek Bearer yalnız istemci belleğinde tutulur. MCP saat şeması da ofsetsiz yerel `TimeOnly` değerleriyle uyumludur; saatlere sahte UTC ofseti eklenmez.
 
@@ -937,7 +933,7 @@ Resmî C# MCP SDK **2.4.1** üzerinden gerçek `tools/list` ve `tools/call` ça�
 
 Dördüncü araç `randevu_olustur` keşfedilir; veri yazdığı için sunum istemcisinde çağrılmaz. Sonuçlar veritabanındaki güncel kayıtlara ve giriş yapılan kullanıcının yetkilerine bağlıdır; sabit yanıt kullanılmaz. Mevcut Identity, antiforgery ve kişisel Bearer doğrulaması korunur; parola/token ekrana veya dosyaya yazılmaz.
 
-Bu istemci üç hazır soruyu gerçek MCP araçlarıyla sorgulayan bir terminal uygulamasıdır. **Sonuçlar gerçek MCP çağrılarından gelir; LLM (büyük dil modeli) tarafından üretilmiş yanıtlar değildir.** Aşağıdaki gerçek Terminal görüntüsü dört araç keşfini ve üç okuma sonucunu gösterir. Yukarıdaki Inspector görüntüsü de ayrı istemcinin teknik kanıtı olarak korunur.
+Bu istemci üç hazır soruyu gerçek MCP araçlarıyla sorgulayan bir terminal uygulamasıdır. **Sonuçlar gerçek MCP çağrılarından gelir; Gemini veya başka bir LLM (büyük dil modeli) tarafından doğal dilde üretilmiş yanıtlar değildir.** Aşağıdaki Türkçe demo görüntüsü, gerçek MCP istemcisinin `tools/list` ile dört aracı keşfetmesini ve `tools/call` ile üç okuma aracından aldığı sonuçları gösterir. Veri yazan `randevu_olustur` bu demoda çağrılmamıştır.
 
 ![MCP canlı sunum istemcisi: dört araç keşfi ve üç gerçek okuma sonucu](docs/screenshots/24-mcp-canli-sunum.png)
 
