@@ -1,0 +1,244 @@
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using ModelContextProtocol.Client;
+
+namespace VetsystemMcpDemo;
+
+internal static class Demo
+{
+    private static readonly Uri Server = new("http://localhost:5086");
+    private static readonly TimeZoneInfo Istanbul = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+    private static readonly HashSet<string> ReadTools =
+        ["veterinerleri_listele", "asi_takvimi_getir", "uygun_saatleri_getir"];
+    private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
+
+    public static async Task<int> Main()
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.WriteLine("VETSYSTEM — MCP CANLI SUNUM");
+        Console.WriteLine("Sunucu: http://localhost:5086/mcp");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; timeout.Cancel(); };
+        try
+        {
+            return await Present(timeout.Token);
+        }
+        catch (DemoProblem e)
+        {
+            Console.WriteLine("\n" + e.Message);
+            return 1;
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("\nİşlem iptal edildi veya bağlantı zaman aşımına uğradı.");
+            return 1;
+        }
+        catch (Exception)
+        {
+            // HTTP/SDK hata ayrıntıları kimlik bilgisi içerebilir; yazdırılmaz.
+            Console.WriteLine("\nMCP bağlantısı tamamlanamadı. 5086 uygulamasının Development ortamında açık olduğunu kontrol edin.");
+            return 1;
+        }
+    }
+
+    private static async Task<int> Present(CancellationToken ct)
+    {
+        var (user, password) = Credentials();
+        var bearer = await Authenticate(user, password, ct);
+        using var http = new HttpClient(new HttpClientHandler
+            { AllowAutoRedirect = false, UseProxy = false, UseCookies = false });
+        await using var transport = new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(Server, "/mcp"),
+            TransportMode = HttpTransportMode.StreamableHttp,
+            EnableStandaloneGetStream = false,
+            AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = "Bearer " + bearer }
+        }, http, loggerFactory: null, ownsHttpClient: false);
+        await using var client = await McpClient.CreateAsync(transport, cancellationToken: ct);
+        var tools = await client.ListToolsAsync(cancellationToken: ct);
+        if (!ReadTools.All(name => tools.Any(t => t.Name == name)) ||
+            !tools.Any(t => t.Name == "randevu_olustur"))
+            throw new DemoProblem("Sunucuda beklenen dört MCP aracı bulunamadı; sonuç üretilmedi.");
+        Console.WriteLine("Bağlantı: Başarılı");
+        Console.WriteLine($"Bulunan MCP aracı: {tools.Count}");
+        Console.WriteLine("Veriler: Giriş yapılan hesabın erişebildiği canlı kayıtlar. Yapay zekâ yanıtı değildir.");
+
+        Question(1, "Kliniğimizde hangi veterinerler var?", "veterinerleri_listele");
+        var vetResult = (await Read(client, "veterinerleri_listele", new()
+            { ["aktif"] = true, ["pageSize"] = 100 }, ct))!.Value;
+        var vets = vetResult.GetProperty("kayitlar").EnumerateArray().ToArray();
+        if (vets.Length == 0) Console.WriteLine("SONUÇ: Bu hesabın erişebildiği aktif veteriner bulunamadı.");
+        else
+        {
+            Console.WriteLine("SONUÇ:");
+            foreach (var vet in vets.Take(15))
+                Console.WriteLine("  • " + Name(vet));
+            var total = vetResult.GetProperty("toplamKayit").GetInt32();
+            if (total > 15) Console.WriteLine($"  İlk 15 hekim gösterildi; toplam {total} kayıt var.");
+        }
+
+        Question(2, "Misket'in kayıtlı aşıları neler?", "asi_takvimi_getir");
+        var calendar = await Read(client, "asi_takvimi_getir", new()
+            { ["hayvanAdi"] = "Misket", ["pageSize"] = 100 }, ct, allowNotFound: true);
+        if (calendar is null)
+        {
+            Console.WriteLine("SONUÇ: Misket bu hesabın erişebildiği kayıtlarda bulunamadı.");
+            return MissingPatient();
+        }
+        var animal = calendar.Value;
+        if (animal.GetProperty("durum").GetString() == "SecimGerekli")
+        {
+            var candidate = animal.GetProperty("adaylar").EnumerateArray()
+                .OrderBy(a => a.GetProperty("id").GetInt32()).First();
+            Console.WriteLine($"Birden fazla Misket bulundu; erişilebilir #{candidate.GetProperty("id")} seçildi.");
+            animal = (await Read(client, "asi_takvimi_getir", new()
+                { ["evcilHayvanId"] = candidate.GetProperty("id").GetInt32(), ["pageSize"] = 100 }, ct))!.Value;
+        }
+        var animalId = animal.GetProperty("evcilHayvanId").GetInt32();
+        var vaccines = animal.GetProperty("asilar");
+        var vaccineRows = vaccines.GetProperty("kayitlar").EnumerateArray().ToArray();
+        Console.WriteLine("SONUÇ: " + Clean(animal.GetProperty("hayvanAdi").GetString()));
+        if (vaccineRows.Length == 0) Console.WriteLine("  Kayıtlı aşı bulunmuyor.");
+        foreach (var vaccine in vaccineRows.Take(10))
+            Console.WriteLine("  • " + Clean(vaccine.GetProperty("asiAdi").GetString()) +
+                " — Yapıldığı tarih: " + Date(vaccine.GetProperty("uygulamaTarihi")) +
+                " | Sonraki doz: " + Date(vaccine.GetProperty("sonrakiDozTarihi")));
+        if (vaccines.GetProperty("toplamKayit").GetInt32() > 10)
+            Console.WriteLine("  İlk 10 aşı kaydı gösterildi.");
+
+        Question(3, "Seçilen hekim hangi saatlerde müsait?", "uygun_saatleri_getir");
+        // Hekim/hizmet ID'si manifestten veya SQLite'tan alınmaz; canlı MCP yanıtından seçilir.
+        var eligible = vets.OrderBy(v => v.GetProperty("id").GetInt32())
+            .Where(v => v.GetProperty("hizmetler").EnumerateArray().Any(h => h.GetProperty("aktif").GetBoolean())).ToArray();
+        if (eligible.Length == 0)
+        {
+            Console.WriteLine("SONUÇ: Aktif hizmeti olan erişilebilir hekim bulunamadı.");
+            ExplainWriting();
+            return 2;
+        }
+        var selectedVet = eligible[0];
+        var service = selectedVet.GetProperty("hizmetler").EnumerateArray()
+            .Where(h => h.GetProperty("aktif").GetBoolean()).OrderBy(h => h.GetProperty("id").GetInt32()).First();
+        Console.WriteLine("Hekim: " + Name(selectedVet) + " | Hizmet: " + Clean(service.GetProperty("ad").GetString()));
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Istanbul).DateTime);
+        // Yarından başlanır; kapalı/dolu günlerde en çok 14 gelecek gün okunur.
+        for (var offset = 1; offset <= 14; offset++)
+        {
+            var date = today.AddDays(offset);
+            var slots = await Read(client, "uygun_saatleri_getir", new()
+            {
+                ["evcilHayvanId"] = animalId, ["veterinerId"] = selectedVet.GetProperty("id").GetInt32(),
+                ["hizmetId"] = service.GetProperty("id").GetInt32(), ["tarih"] = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            }, ct, allowNotFound: true);
+            if (slots is null)
+            {
+                Console.WriteLine("SONUÇ: Seçilen kayıt artık mevcut değil veya bu hesap için uygun değil. Komutu yeniden çalıştırarak güncel kayıtları seçin.");
+                ExplainWriting();
+                return 2;
+            }
+            var times = slots.Value.GetProperty("baslangicSaatleri").EnumerateArray().ToArray();
+            if (times.Length == 0) continue;
+            Console.WriteLine("Tarih: " + date.ToString("dd MMMM yyyy dddd", Turkish) + " (Türkiye saati)");
+            Console.WriteLine($"SONUÇ: {times.Length} uygun başlangıç saati bulundu; ilk {Math.Min(10, times.Length)}:");
+            Console.WriteLine("  " + string.Join(" · ", times.Take(10).Select(t =>
+                TimeOnly.Parse(t.GetString()!, CultureInfo.InvariantCulture).ToString("HH:mm"))));
+            Console.WriteLine("  Saatleri görüntülemek rezervasyon oluşturmaz.");
+            ExplainWriting();
+            return 0;
+        }
+        Console.WriteLine("SONUÇ: Önümüzdeki 14 günde bu seçim için uygun saat bulunamadı.");
+        ExplainWriting();
+        return 0;
+    }
+
+    private static async Task<JsonElement?> Read(McpClient client, string name,
+        Dictionary<string, object?> arguments, CancellationToken ct, bool allowNotFound = false)
+    {
+        if (!ReadTools.Contains(name)) throw new DemoProblem("Bu sunum istemcisi yalnız üç okuma aracını çağırabilir.");
+        var result = await client.CallToolAsync(name, arguments, cancellationToken: ct);
+        if (!result.StructuredContent.HasValue) throw new DemoProblem("Sunucudan okunabilir araç sonucu alınamadı.");
+        var json = result.StructuredContent.Value;
+        if (result.IsError == true)
+        {
+            if (allowNotFound && json.TryGetProperty("hata", out var error) && error.GetProperty("kod").GetInt32() == 404)
+                return null;
+            throw new DemoProblem("MCP okuma işlemi tamamlanamadı. Hesabın yetkisini ve güncel kayıtları kontrol edin.");
+        }
+        return json.Clone();
+    }
+
+    private static async Task<string> Authenticate(string user, string password, CancellationToken ct)
+    {
+        using var http = new HttpClient(new HttpClientHandler
+        { AllowAutoRedirect = false, UseProxy = false, CookieContainer = new CookieContainer() }) { BaseAddress = Server };
+        var html = await http.GetStringAsync("/Hesap/Giris", ct);
+        var csrf = WebUtility.HtmlDecode(Regex.Match(html,
+            "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value);
+        if (string.IsNullOrWhiteSpace(csrf)) throw new DemoProblem("Giriş doğrulaması alınamadı; 5086 uygulamasını kontrol edin.");
+        using var login = await http.PostAsync("/Hesap/Giris", new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["KullaniciAdi"] = user, ["Parola"] = password, ["__RequestVerificationToken"] = csrf }), ct);
+        if (login.StatusCode != HttpStatusCode.Redirect)
+            throw new DemoProblem("Demo girişi başarısız. Hesabı ve yerel gizli ayarı kontrol edin; otomatik yeniden deneme yapılmadı.");
+        using var antiResponse = await http.GetAsync("/api/v1/oturum/antiforgery", ct);
+        if (!antiResponse.IsSuccessStatusCode) throw new DemoProblem("Oturum doğrulanamadı.");
+        using var anti = JsonDocument.Parse(await antiResponse.Content.ReadAsStringAsync(ct));
+        using var issue = new HttpRequestMessage(HttpMethod.Post, "/api/v1/mcp/erisim")
+            { Content = new StringContent("{}", Encoding.UTF8, "application/json") };
+        issue.Headers.Add(anti.RootElement.GetProperty("headerName").GetString()!, anti.RootElement.GetProperty("token").GetString());
+        using var response = await http.SendAsync(issue, ct);
+        if (!response.IsSuccessStatusCode)
+            throw new DemoProblem($"Bu hesap için MCP erişimi alınamadı (HTTP {(int)response.StatusCode}).");
+        using var ticket = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+        return ticket.RootElement.GetProperty("accessToken").GetString()
+            ?? throw new DemoProblem("Kişisel MCP erişimi alınamadı.");
+    }
+
+    private static (string User, string Password) Credentials()
+    {
+        var user = Environment.GetEnvironmentVariable("VETSYSTEM_DEMO_USER");
+        var password = Environment.GetEnvironmentVariable("VETSYSTEM_DEMO_PASSWORD");
+        if (!string.IsNullOrWhiteSpace(user) && !string.IsNullOrEmpty(password)) return (user, password);
+        if (!string.IsNullOrEmpty(user) || !string.IsNullOrEmpty(password))
+            throw new DemoProblem("Farklı hesap için kullanıcı ve parola birlikte sağlanmalıdır; varsayılan hesaba geçilmedi.");
+        var root = new DirectoryInfo(Directory.GetCurrentDirectory());
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Vetsystem.csproj"))) root = root.Parent;
+        if (root is null) throw new DemoProblem("İstemciyi tools/McpDemo/run.command üzerinden başlatın.");
+        var id = XDocument.Load(Path.Combine(root.FullName, "Vetsystem.csproj"))
+            .Descendants("UserSecretsId").Single().Value;
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            ".microsoft", "usersecrets", id, "secrets.json");
+        if (!File.Exists(path)) throw new DemoProblem("Mevcut Development demo User Secrets ayarı bulunamadı; bu klasördeki README'ye bakın.");
+        using var secrets = JsonDocument.Parse(File.ReadAllText(path));
+        var enabled = secrets.RootElement.GetProperty("DemoAdmin:Enabled");
+        if (!(enabled.ValueKind == JsonValueKind.True || enabled.ValueKind == JsonValueKind.String &&
+              bool.TryParse(enabled.GetString(), out var isEnabled) && isEnabled))
+            throw new DemoProblem("Development demo hesabı etkin değil; istemci ayarı kendiliğinden değiştirmez.");
+        user = secrets.RootElement.GetProperty("DemoAdmin:StudentNumber").GetString() + "@sakarya.edu.tr";
+        password = secrets.RootElement.GetProperty("DemoAdmin:Password").GetString();
+        if (string.IsNullOrEmpty(password)) throw new DemoProblem("Mevcut Development demo giriş ayarı eksik.");
+        return (user, password);
+    }
+
+    private static string Name(JsonElement vet) => Clean(vet.GetProperty("ad").GetString()) + " " + Clean(vet.GetProperty("soyad").GetString());
+    private static string Clean(string? value) => new((value ?? "").Where(c => !char.IsControl(c)).Take(150).ToArray());
+    private static string Date(JsonElement value) => value.ValueKind == JsonValueKind.String &&
+        DateOnly.TryParseExact(value.GetString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+        ? date.ToString("dd.MM.yyyy") : "Kayıtlı değil";
+    private static void Question(int number, string question, string tool) =>
+        Console.WriteLine($"\nSORU {number}: {question}\nKullanılan araç: {tool}");
+    private static void ExplainWriting() => Console.WriteLine(
+        "\nDÖRDÜNCÜ ARAÇ: randevu_olustur\nKeşfedildi; onay bekleyen yeni bir randevu oluşturur. Bu sunumda çağrılmadı.\nYalnız okuma yapıldı; randevu veya sağlık kaydı değiştirilmedi.");
+    private static int MissingPatient()
+    {
+        Question(3, "Seçilen hekim hangi saatlerde müsait?", "uygun_saatleri_getir");
+        Console.WriteLine("SONUÇ: Yetkili hayvan kaydı bulunamadığından saat sorgusu yapılmadı; başka hayvanın bilgisi kullanılmadı.");
+        ExplainWriting();
+        return 2;
+    }
+
+    private sealed class DemoProblem(string message) : Exception(message) { }
+}

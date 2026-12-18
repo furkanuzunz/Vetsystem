@@ -660,7 +660,7 @@ Giriş cookie'si HttpOnly ve SameSite=Lax kullanır; Production'da Secure zorunl
 
 ## Gerçek ekran görüntüleri
 
-Bu raporda **12 gerçek görüntü**, ilgili işlevlerin açıklamaları altında gösterilir. Kaynaklar 18 Aralık 2026 tarihinde kullanıcı tarafından sağlanan Chrome ekranları ve resmî MCP Inspector CLI Terminal görüntüsüdür. Uygulama ekranları izole `http://localhost:5086` ortamına aittir; görüntüler üzerinde içerik değişikliği yapılmamıştır.
+Bu raporda **13 gerçek görüntü**, ilgili işlevlerin açıklamaları altında gösterilir. Kaynaklar 18 Aralık 2026 tarihinde kullanıcı tarafından sağlanan Chrome ekranları, resmî MCP Inspector CLI ve MCP canlı sunum istemcisi Terminal görüntüleridir. Uygulama ekranları izole `http://localhost:5086` ortamına aittir; görüntüler üzerinde içerik değişikliği yapılmamıştır.
 
 Üye, tek satırlık yönetim listesi yerine kendi sahip profilini ve birden fazla hayvanını görür:
 
@@ -920,6 +920,26 @@ MCP regresyonlarını ayrı çalıştırma komutu:
 ```sh
 dotnet test tests/Vetsystem.Tests/Vetsystem.Tests.csproj --filter 'FullyQualifiedName~Mcp'
 ```
+
+### MCP Canlı Sunum İstemcisi
+
+[MCP sunum istemcisi](tools/McpDemo/README.md), çalışan izole `http://localhost:5086/mcp` Development sunucusundan sonuçları kısa Türkçe açıklamalarla gösterir. .NET 10 SDK ve mevcut güvenli Development demo giriş ayarı gerekir. Proje kökünde çalıştırın:
+
+```bash
+/bin/zsh tools/McpDemo/run.command
+```
+
+Resmî C# MCP SDK **2.4.1** üzerinden gerçek `tools/list` ve `tools/call` çağrıları yapılır:
+
+- `veterinerleri_listele`: Erişilebilir aktif hekimlerin isimlerini gösterir.
+- `asi_takvimi_getir`: Misket'in kayıtlı aşılarını, uygulama ve sonraki doz tarihlerini gösterir. Yetkili kayıt bulunamazsa bunu açıklar.
+- `uygun_saatleri_getir`: Canlı veriden seçilen hekim ve hizmet için Türkiye saatine göre yarından başlayarak en çok 14 gün içinde ilk uygun günü bulur; ilk 10 gerçek başlangıç saatini gösterir.
+
+Dördüncü araç `randevu_olustur` keşfedilir; veri yazdığı için sunum istemcisinde çağrılmaz. Sonuçlar veritabanındaki güncel kayıtlara ve giriş yapılan kullanıcının yetkilerine bağlıdır; sabit yanıt kullanılmaz. Mevcut Identity, antiforgery ve kişisel Bearer doğrulaması korunur; parola/token ekrana veya dosyaya yazılmaz.
+
+Bu istemci **Gemini ile doğal dil sohbeti değildir**; üç hazır soruyu gerçek MCP araçlarıyla sorgulayan bir terminal uygulamasıdır. Aşağıdaki gerçek Terminal görüntüsü dört araç keşfini ve üç okuma sonucunu gösterir. Yukarıdaki Inspector görüntüsü de ayrı istemcinin kanıtı olarak korunur.
+
+![MCP canlı sunum istemcisi: dört araç keşfi ve üç gerçek okuma sonucu](docs/screenshots/24-mcp-canli-sunum.png)
 
 ### Gemini ile MCP Kullanımı
 

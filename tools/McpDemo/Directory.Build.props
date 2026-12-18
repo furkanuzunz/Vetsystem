@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <McpDemoBuildRoot Condition="'$(McpDemoBuildRoot)' == ''">$([System.IO.Path]::GetTempPath())vetsystem-mcp-demo-build</McpDemoBuildRoot>
+    <BaseIntermediateOutputPath>$(McpDemoBuildRoot)/obj/</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <BaseOutputPath>$(McpDemoBuildRoot)/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>
